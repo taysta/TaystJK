@@ -2977,7 +2977,15 @@ void S_GetSoundtime(void)
 #endif
 
 	if ( dma.submission_chunk < 256 ) {
-		s_paintedtime = (int)(s_soundtime + s_mixPreStepSeconds * dma.speed);
+		// never start mixing earlier than last update, or sounds started then are read from before their data
+		static int iLastSoundtime = 0, iLastMixStart = 0;
+		int iMixStart = s_soundtime + (int)( s_mixPreStepSeconds * dma.speed );
+		if ( s_soundtime >= iLastSoundtime && iMixStart < iLastMixStart ) {
+			iMixStart = iLastMixStart;
+		}
+		iLastSoundtime = s_soundtime;
+		iLastMixStart = iMixStart;
+		s_paintedtime = iMixStart;
 	} else {
 		s_paintedtime = s_soundtime + dma.submission_chunk;
 	}
