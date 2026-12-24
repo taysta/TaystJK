@@ -154,6 +154,13 @@ typedef struct clipMap_s {
 #define	SURFACE_CLIP_EPSILON	(0.125)
 
 extern	clipMap_t	cmg; //rwwRMG - changed from cm
+// Experimental degenerate horizontal-face contact validation (world only).
+// Original brush planes and solid volumes remain unchanged.
+qboolean CM_RejectInvalidFlatContact(const struct traceWork_s *tw,
+    const cbrush_t *brush, const cbrushside_t *side, float fraction);
+extern	clipMap_t	SubBSP[MAX_SUB_BSP];
+extern	int			NumSubBSP;
+extern	int			TotalSubModels;
 extern	int			c_pointcontents;
 extern	int			c_traces, c_brush_traces, c_patch_traces;
 extern	cvar_t		*cm_noAreas;
