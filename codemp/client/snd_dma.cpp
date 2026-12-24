@@ -930,14 +930,17 @@ sfx_t *S_FindName( const char *name ) {
 	sfx_t	*sfx;
 
 	if (!name) {
-		Com_Error (ERR_FATAL, "S_FindName: NULL");
+		Com_Printf (S_COLOR_RED "S_FindName: NULL\n");
+		name = "sound/null.wav";
 	}
 	if (!name[0]) {
-		Com_Error (ERR_FATAL, "S_FindName: empty name");
+		Com_Printf (S_COLOR_RED "S_FindName: empty name\n");
+		name = "sound/null.wav";
 	}
 
 	if (strlen(name) >= MAX_QPATH) {
-		Com_Error (ERR_FATAL, "Sound name too long: %s", name);
+		Com_Printf (S_COLOR_RED "Sound name too long: %s\n", name);
+		name = "sound/null.wav";
 	}
 
 	char sSoundNameNoExt[MAX_QPATH];
@@ -1257,7 +1260,7 @@ channel_t *S_PickChannel(int entnum, int entchannel)
 			else if ( ch->entnum == entnum && S_CheckChannelStomp( ch->entchannel, entchannel ) )
 			{
 				// always override sound from same entity
-				if ( s_show->integer == 1 && ch->thesfx ) {
+				if ( (s_show->integer == 1 || s_show->integer == 4) && ch->thesfx ) {
 					Com_Printf( S_COLOR_YELLOW"...overrides %s\n", ch->thesfx->sSoundName );
 					ch->thesfx = 0;	//just to clear the next error msg
 				}
@@ -1282,7 +1285,7 @@ channel_t *S_PickChannel(int entnum, int entchannel)
 		}
 	}
 
-	if ( s_show->integer == 1 && firstToDie->thesfx ) {
+	if ( (s_show->integer == 1 || s_show->integer == 4) && firstToDie->thesfx ) {
 		Com_Printf( S_COLOR_RED"***kicking %s\n", firstToDie->thesfx->sSoundName );
 	}
 
@@ -1319,7 +1322,7 @@ channel_t *S_OpenALPickChannel(int entnum, int entchannel)
 		if ( ch->entnum == entnum && S_CheckChannelStomp( ch->entchannel, entchannel ) )
 		{
 			// always override sound from same entity
-			if ( s_show->integer == 1 && ch->thesfx ) {
+			if ( (s_show->integer == 1 || s_show->integer == 4) && ch->thesfx ) {
 				Com_Printf( S_COLOR_YELLOW"...overrides %s\n", ch->thesfx->sSoundName );
 				ch->thesfx = 0;	//just to clear the next error msg
 			}
@@ -1452,7 +1455,7 @@ channel_t *S_OpenALPickChannel(int entnum, int entchannel)
 
 	if (ch_firstToDie->bPlaying)
 	{
-		if (s_show->integer == 1  && ch_firstToDie->thesfx )
+		if ( (s_show->integer == 1 || s_show->integer == 4) && ch_firstToDie->thesfx )
 		{
 			Com_Printf(S_COLOR_RED"***kicking %s\n", ch_firstToDie->thesfx->sSoundName );
 		}
@@ -2058,7 +2061,7 @@ void S_StopLoopingSound( int entityNum )
 	}
 }
 
-#define MAX_DOPPLER_SCALE 50.0f //arbitrary
+#define MAX_DOPPLER_SCALE 5.0f //arbitrary
 
 /*
 ==================
