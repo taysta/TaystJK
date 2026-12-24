@@ -3085,7 +3085,7 @@ void S_Update_(void) {
 							else
 							{
 #ifdef _DEBUG
-								Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+								Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 							}
 						}
@@ -3141,7 +3141,7 @@ void S_Update_(void) {
 					else
 					{
 #ifdef _DEBUG
-						Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+						Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 					}
 				}
@@ -3174,7 +3174,7 @@ void S_Update_(void) {
 					else
 					{
 #ifdef _DEBUG
-						Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+						Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 					}
 				}
@@ -3327,7 +3327,7 @@ void UpdateSingleShotSounds()
 										else
 										{
 #ifdef _DEBUG
-											Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+											Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 										}
 									}
@@ -3379,7 +3379,7 @@ void UpdateSingleShotSounds()
 					{
 						alSourcePlay(ch->alSource);
 #ifdef _DEBUG
-						Com_OPrintf("[%d] Restarting playback of single-shot streaming MP3 sample - still have %d bytes to decode\n", i, ch->MP3StreamHeader.iSourceBytesRemaining);
+						Com_DPrintf("[%d] Restarting playback of single-shot streaming MP3 sample - still have %d bytes to decode\n", i, ch->MP3StreamHeader.iSourceBytesRemaining);
 #endif
 					}
 				}
@@ -3604,7 +3604,7 @@ void AL_UpdateRawSamples()
 		size = (s_rawend - s_paintedtime)<<2;
 		if (size > (MAX_RAW_SAMPLES<<2))
 		{
-			Com_OPrintf("UpdateRawSamples :- Raw Sample buffer has overflowed !!!\n");
+			Com_DPrintf("UpdateRawSamples :- Raw Sample buffer has overflowed !!!\n");
 			size = MAX_RAW_SAMPLES<<2;
 			s_paintedtime = s_rawend - MAX_RAW_SAMPLES;
 		}
@@ -3661,7 +3661,7 @@ void AL_UpdateRawSamples()
 		{
 
 #ifdef _DEBUG
-			Com_OPrintf("Restarting / Starting playback of Raw Samples\n");
+			Com_DPrintf("Restarting / Starting playback of Raw Samples\n");
 #endif
 			alSourcePlay(s_channels[0].alSource);
 		}
@@ -3669,7 +3669,7 @@ void AL_UpdateRawSamples()
 
 #ifdef _DEBUG
 	if (alGetError() != AL_NO_ERROR)
-		Com_OPrintf("OAL Error : UpdateRawSamples\n");
+		Com_DPrintf("OAL Error : UpdateRawSamples\n");
 #endif
 }
 #endif
@@ -3734,7 +3734,7 @@ void S_SetLipSyncs()
 				if (ch->thesfx->lipSyncData == NULL)
 				{
 #ifdef _DEBUG
-					Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+					Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 				}
 
@@ -3758,7 +3758,7 @@ void S_SetLipSyncs()
 				if (ch->thesfx->lipSyncData == NULL)
 				{
 #ifdef _DEBUG
-					Com_OPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
+					Com_DPrintf("Missing lip-sync info. for %s\n", ch->thesfx->sSoundName);
 #endif
 				}
 
@@ -5194,7 +5194,7 @@ static int SND_FreeSFXMem(sfx_t *sfx)
 #ifdef _DEBUG
 			if (alGetError() != AL_NO_ERROR)
 			{
-				Com_OPrintf("Failed to delete AL Buffer (%s) ... !\n", sfx->sSoundName);
+				Com_DPrintf("Failed to delete AL Buffer (%s) ... !\n", sfx->sSoundName);
 			}
 #endif
 			sfx->Buffer = 0;
@@ -5989,7 +5989,7 @@ void UpdateEAXListener()
 				// Mute it
 				lVolume = -10000;
 				if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXFXSLOT_VOLUME, NULL, &lVolume, sizeof(lVolume))!=AL_NO_ERROR)
-					Com_OPrintf("Failed to Mute FX Slot\n");
+					Com_DPrintf("Failed to Mute FX Slot\n");
 
 				// If any source is sending to this Slot ID then we need to stop them sending to the slot
 				for (j = 1; j < s_numChannels; j++)
@@ -5998,7 +5998,7 @@ void UpdateEAXListener()
 					{
 						if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, s_channels[j].alSource, (void*)&EAX_NULL_GUID, sizeof(GUID))!=AL_NO_ERROR)
 						{
-							Com_OPrintf("Failed to set Source ActiveFXSlotID to NULL\n");
+							Com_DPrintf("Failed to set Source ActiveFXSlotID to NULL\n");
 						}
 
 						s_channels[j].lSlotID = -1;
@@ -6083,13 +6083,13 @@ void UpdateEAXListener()
 
 								// Get Source Environment point
 								if (s_lpEAXManager->GetListenerDynamicAttributes(0, &EMSourcePoint, &lSourceID, 0)!=EM_OK)
-									Com_OPrintf("Failed to get environment zone for Source\n");
+									Com_DPrintf("Failed to get environment zone for Source\n");
 
 								if (lSourceID == i)
 								{
 									if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, ch->alSource, (void*)&(s_FXSlotInfo[i].FXSlotGuid), sizeof(GUID))!=AL_NO_ERROR)
 									{
-										Com_OPrintf("Failed to set Source ActiveFXSlotID to new environment\n");
+										Com_DPrintf("Failed to set Source ActiveFXSlotID to new environment\n");
 									}
 
 									ch->lSlotID = i;
@@ -6204,10 +6204,10 @@ void UpdateEAXListener()
 				Pan.z *= -flMagnitude;
 
 				if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXREVERB_REVERBPAN, NULL, &Pan, sizeof(EAXVECTOR))!=AL_NO_ERROR)
-					Com_OPrintf("Failed to set Listener Reverb Pan\n");
+					Com_DPrintf("Failed to set Listener Reverb Pan\n");
 
 				if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXREVERB_REFLECTIONSPAN, NULL, &Pan, sizeof(EAXVECTOR))!=AL_NO_ERROR)
-					Com_OPrintf("Failed to set Listener Reflections Pan\n");
+					Com_DPrintf("Failed to set Listener Reflections Pan\n");
 			}
 			else
 			{
@@ -6255,10 +6255,10 @@ void UpdateEAXListener()
 				Pan.z *= flMagnitude;
 
 				if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXREVERB_REVERBPAN, NULL, &Pan, sizeof(EAXVECTOR))!=AL_NO_ERROR)
-					Com_OPrintf("Failed to set Reverb Pan\n");
+					Com_DPrintf("Failed to set Reverb Pan\n");
 
 				if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXREVERB_REFLECTIONSPAN, NULL, &Pan, sizeof(EAXVECTOR))!=AL_NO_ERROR)
-					Com_OPrintf("Failed to set Reflections Pan\n");
+					Com_DPrintf("Failed to set Reflections Pan\n");
 			}
 		}
 
@@ -6266,7 +6266,7 @@ void UpdateEAXListener()
 		for (i = 0; i < s_NumFXSlots; i++)
 		{
 			if (s_eaxSet(&s_FXSlotInfo[i].FXSlotGuid, EAXFXSLOT_VOLUME, NULL, &lVolume, sizeof(lVolume))!=AL_NO_ERROR)
-				Com_OPrintf("Failed to set FX Slot Volume to 0\n");
+				Com_DPrintf("Failed to set FX Slot Volume to 0\n");
 		}
 	}
 
@@ -6348,7 +6348,7 @@ void UpdateEAXBuffer(channel_t *ch)
 				{
 					// Set this
 					if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, ch->alSource, &s_FXSlotInfo[i].FXSlotGuid, sizeof(GUID))!=AL_NO_ERROR)
-						Com_OPrintf("UpdateEAXBuffer = failed to set ActiveFXSlotID\n");
+						Com_DPrintf("UpdateEAXBuffer = failed to set ActiveFXSlotID\n");
 
 					ch->lSlotID = i;
 				}
@@ -6359,7 +6359,7 @@ void UpdateEAXBuffer(channel_t *ch)
 	}
 	else
 	{
-		Com_OPrintf("UpdateEAXBuffer::Failed to get Source environment zone\n");
+		Com_DPrintf("UpdateEAXBuffer::Failed to get Source environment zone\n");
 	}
 
 	// Add some Exclusion to sounds that are not located in the Listener's environment
@@ -6367,13 +6367,13 @@ void UpdateEAXBuffer(channel_t *ch)
 	{
 		lExclusion = 0;
 		if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_EXCLUSION, ch->alSource, &lExclusion, sizeof(lExclusion))!=AL_NO_ERROR)
-			Com_OPrintf("UpdateEAXBuffer : Failed to set exclusion to 0\n");
+			Com_DPrintf("UpdateEAXBuffer : Failed to set exclusion to 0\n");
 	}
 	else
 	{
 		lExclusion = -1000;
 		if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_EXCLUSION, ch->alSource, &lExclusion, sizeof(lExclusion))!=AL_NO_ERROR)
-			Com_OPrintf("UpdateEAXBuffer : Failed to set exclusion to -1000\n");
+			Com_DPrintf("UpdateEAXBuffer : Failed to set exclusion to -1000\n");
 	}
 
 	if ((ch->entchannel == CHAN_VOICE) || (ch->entchannel == CHAN_VOICE_ATTEN) || (ch->entchannel == CHAN_VOICE_GLOBAL))
