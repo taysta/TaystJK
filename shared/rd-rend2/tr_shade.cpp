@@ -905,20 +905,12 @@ static UniformBlockBinding GetPreviousBonesBlockUniformBinding()
 	binding.block = UNIFORM_BLOCK_PREVIOUS_BONES;
 
 	if (glState.skeletalAnimation && tr.previousAnimationBoneUboOffset >= 0)
-	{
 		binding.offset = tr.previousAnimationBoneUboOffset;
-	}
-	else if (glState.skeletalAnimation && tr.animationBoneUboOffset >= 0)
-	{
-		// No bones cached from the previous frame, so use this frame's
-		// bones instead of binding an invalid range
-		binding.ubo = backEndData->currentFrame->ubo[frameScene];
-		binding.offset = tr.animationBoneUboOffset;
-	}
+	// TaystJK binds the current bone ubo to the previous bones slot if the block wasn't found.
+	// We just set the offset to 0 and call it a day. Block should only be invalid in cases when
+	// velocity is not needed, so we just skip the overhead of binding different ranges when not even used.
 	else
-	{
 		binding.offset = 0;
-	}
 
 	return binding;
 }
