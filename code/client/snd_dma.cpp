@@ -3685,7 +3685,7 @@ void AL_UpdateRawSamples()
 
 		// Need to generate more than 1 buffer for music playback
 		// iterations = 0;
-		// largestBufferSize = (MAX_RAW_SAMPLES / 4) * 4
+		// largestBufferSize = (MUSIC_RAW_LOOKAHEAD / 4) * 4
 		// while (size)
 		//	generate a buffer
 		//	if size > largestBufferSize
@@ -3698,7 +3698,9 @@ void AL_UpdateRawSamples()
 		//  iterations++;
 
 		int iterations = 0;
-		int largestBufferSize = MAX_RAW_SAMPLES;	// in bytes (== quarter of Raw Samples data)
+		// in bytes: a quarter of the music look-ahead. s_soundtime only advances when a buffer has finished, so the
+		// look-ahead has to span several buffers or music underruns between them.
+		int largestBufferSize = MUSIC_RAW_LOOKAHEAD;
 		while (size)
 		{
 			alGenBuffers(1, &buffer);
