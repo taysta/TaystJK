@@ -198,6 +198,7 @@ extern cvar_t *s_testsound;
 extern cvar_t *s_volume;
 extern cvar_t *s_volumeVoice;
 extern cvar_t *snd_mute_losefocus;
+extern cvar_t *volume;
 
 wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength);
 

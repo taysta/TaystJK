@@ -190,6 +190,7 @@ cvar_t *s_testsound;
 cvar_t *s_volume;
 cvar_t *s_volumeVoice;
 cvar_t *snd_mute_losefocus;
+cvar_t *volume;
 
 typedef struct
 {
@@ -540,13 +541,19 @@ void S_Init( void ) {
 	s_lip_threshold_4   = Cvar_Get( "s_threshold4",        "8.0",     0 );
 	s_mixahead          = Cvar_Get( "s_mixahead",          "0.2",     CVAR_ARCHIVE );
 	s_mixPreStep        = Cvar_Get( "s_mixPreStep",        "0.05",    CVAR_ARCHIVE );
-	s_musicVolume       = Cvar_Get( "s_musicvolume",       "0.25",    CVAR_ARCHIVE, "Music Volume" );
+	s_musicVolume       = Cvar_Get( "s_musicvolume",       "0.25",    CVAR_ARCHIVE, "Music volume" );
 	s_separation        = Cvar_Get( "s_separation",        "0.5",     CVAR_ARCHIVE );
 	s_show              = Cvar_Get( "s_show",              "0",       CVAR_CHEAT );
 	s_testsound         = Cvar_Get( "s_testsound",         "0",       CVAR_CHEAT );
-	s_volume            = Cvar_Get( "s_volume",            "0.5",     CVAR_ARCHIVE, "Volume" );
-	s_volumeVoice       = Cvar_Get( "s_volumeVoice",       "1.0",     CVAR_ARCHIVE, "Volume for voice channels" );
+	s_volume            = Cvar_Get( "s_volume",            "0.5",     CVAR_ARCHIVE, "Sound effects volume" );
+	s_volumeVoice       = Cvar_Get( "s_volumeVoice",       "1.0",     CVAR_ARCHIVE, "Voice channel volume" );
 	snd_mute_losefocus  = Cvar_Get( "snd_mute_losefocus",  "1",       CVAR_ARCHIVE, "Mute sound when the game window is unfocused or minimized" );
+	volume              = Cvar_Get( "volume",              "1.0",     CVAR_ARCHIVE, "Master volume" );
+
+	Cvar_CheckRange( volume, 0, 1, qfalse );
+	Cvar_CheckRange( s_volume, 0, 1, qfalse );
+	Cvar_CheckRange( s_volumeVoice, 0, 1, qfalse );
+	Cvar_CheckRange( s_musicVolume, 0, 1, qfalse );
 
 	MP3_InitCvars();
 
@@ -3021,11 +3028,11 @@ void S_Update_(void) {
 				alSourcei(s_channels[source].alSource, AL_SOURCE_RELATIVE, AL_TRUE);
 				if (ch->entchannel == CHAN_ANNOUNCER)
 				{
-					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.0f);
+					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.0f);
 				}
 				else
 				{
-					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volumeVoice->value) / 255.0f);
+					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volumeVoice->value * volume->value) / 255.0f);
 				}
 			}
 			else
@@ -3072,7 +3079,7 @@ void S_Update_(void) {
 				S_AL_SetSourceAttenuation(s_channels[source].alSource, ch->entchannel);
 
 				const bool voice = ch->entchannel == CHAN_VOICE || ch->entchannel == CHAN_VOICE_ATTEN;
-				alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * (voice ? s_volumeVoice : s_volume)->value) / 255.0f);
+				alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * (voice ? s_volumeVoice : s_volume)->value * volume->value) / 255.0f);
 			}
 
 			if (s_bEALFileLoaded)
@@ -3456,7 +3463,7 @@ void UpdateLoopingSounds()
 						if (ch->master_vol != loop->volume)
 						{
 							ch->master_vol = loop->volume;
-							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 						}
 
 						ch->bProcessed = true;
@@ -3472,7 +3479,7 @@ void UpdateLoopingSounds()
 						if (ch->master_vol != loop->volume)
 						{
 							ch->master_vol = loop->volume;
-							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 						}
 
 						break;
@@ -3505,7 +3512,7 @@ void UpdateLoopingSounds()
 					alSourcefv(s_channels[i].alSource, AL_POSITION, pos);
 
 					ch->master_vol = loop->volume;
-					alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+					alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 
 					if (s_bEALFileLoaded)
 						UpdateEAXBuffer(ch);
@@ -3578,7 +3585,7 @@ void UpdateLoopingSounds()
 			alSourcefv(s_channels[source].alSource, AL_POSITION, pos);
 			alSourcei(s_channels[source].alSource, AL_LOOPING, AL_TRUE);
 			S_AL_SetSourceAttenuation(s_channels[source].alSource, ch->entchannel);
-			alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.0f);
+			alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.0f);
 			alSourcei(s_channels[source].alSource, AL_SOURCE_RELATIVE, ch->fixed_origin ? AL_TRUE : AL_FALSE);
 
 			if (s_bEALFileLoaded)
@@ -5050,7 +5057,7 @@ static void S_UpdateBackgroundTrack( void )
 			if ( pMusicInfoCurrent->s_backgroundFile == -1)
 			{
 				int iRawEnd = s_rawend;
-				S_UpdateBackgroundTrack_Actual( pMusicInfoCurrent, qtrue, s_musicVolume->value );
+				S_UpdateBackgroundTrack_Actual( pMusicInfoCurrent, qtrue, s_musicVolume->value * volume->value );
 
 	/*			static int iPrevFrontVol = 0;
 				if (iPrevFrontVol != pMusicInfoCurrent->iXFadeVolume)
@@ -5062,7 +5069,7 @@ static void S_UpdateBackgroundTrack( void )
 				if (pMusicInfoFadeOut->bActive)
 				{
 					s_rawend = iRawEnd;
-					S_UpdateBackgroundTrack_Actual( pMusicInfoFadeOut, qfalse, s_musicVolume->value );	// inactive-checked internally
+					S_UpdateBackgroundTrack_Actual( pMusicInfoFadeOut, qfalse, s_musicVolume->value * volume->value );	// inactive-checked internally
 	/*
 					static int iPrevFadeVol = 0;
 					if (iPrevFadeVol != pMusicInfoFadeOut->iXFadeVolume)
@@ -5122,7 +5129,7 @@ static void S_UpdateBackgroundTrack( void )
 			MusicInfo_t *pMusicInfoFadeOut = &tMusic_Info[ eBGRNDTRACK_FADE ];
 			if (pMusicInfoFadeOut->bActive)
 			{
-				S_UpdateBackgroundTrack_Actual( pMusicInfoFadeOut, qtrue, s_musicVolume->value );
+				S_UpdateBackgroundTrack_Actual( pMusicInfoFadeOut, qtrue, s_musicVolume->value * volume->value );
 				if (pMusicInfoFadeOut->iXFadeVolume == 0)
 				{
 					pMusicInfoFadeOut->bActive = qfalse;
@@ -5136,7 +5143,7 @@ static void S_UpdateBackgroundTrack( void )
 		//
 		const char *psCommand = S_Music_GetRequestedState();	// special check just for "silence" case...
 		qboolean bShouldBeSilent = (qboolean)(psCommand && !Q_stricmp(psCommand,"silence"));
-		float fDesiredVolume = bShouldBeSilent ? 0.0f : s_musicVolume->value;
+		float fDesiredVolume = bShouldBeSilent ? 0.0f : s_musicVolume->value * volume->value;
 		//
 		// internal to this code is a volume-smoother...
 		//
