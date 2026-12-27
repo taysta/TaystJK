@@ -30,14 +30,14 @@ Disable/enable rendering in HDR
 | Confidence | `high` |
 | Added | 2021-05-25 in [`c4a9c87ef`](https://github.com/taysta/TaystJK/commit/c4a9c87ef0e3171c80fd8c4e24df94e0fa1bcbe4) ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_setup.menu:1840](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_setup.menu#L1840), [setup.menu:1630](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/setup.menu#L1630) |
+| In-game menu | Yes: [ingame_setup.menu:1840](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L1840), [setup.menu:1630](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/setup.menu#L1630) |
 
 ## Values
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/vk_instance.cpp#L365) |
-| `1` | Enabled. | [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/vk_instance.cpp#L365) |
+| `0` | Disabled. | [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_instance.cpp#L365) |
+| `1` | Enabled. | [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_instance.cpp#L365) |
 
 ## Flags
 
@@ -57,7 +57,7 @@ Origin: <span class="label ref-origin ref-origin-rend2">rend2</span>
 
 - Ultimate-origin introduction: [`be28b4edd6c7`](https://github.com/SomaZ/OpenJK/commit/be28b4edd6c7a97ff6484518099dfa72f13b783e) in <span class="label ref-origin ref-origin-rend2">rend2</span> (content authored `2013-10-08`, integrated `2023-10-03`)
 - TaystJK integration evidence: [`c4a9c87ef0e3`](https://github.com/taysta/TaystJK/commit/c4a9c87ef0e3171c80fd8c4e24df94e0fa1bcbe4)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1504](https://github.com/SomaZ/OpenJK/blame/788c19e97f02c0b68db29d63060305b6ad1580e5/codemp/rd-rend2/tr_init.cpp#L1504)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1504](https://github.com/SomaZ/OpenJK/blame/3ad01bffe426ba771438d23393a4e5a5b98b28a1/codemp/rd-rend2/tr_init.cpp#L1504)
 - Attribution method: `introduction-commit-explicit-credit`
 - Attribution confidence: `high`
 - Notes: rend2 retains origin because content authorship and PR submission predate the project that merged the work first. The TaystJK integration evidence credits vulkan as an immediate port source, but rend2 has an earlier dated introduction and remains the ultimate origin. Dated commit evidence identifies later registration changes relative to the origin snapshot.
@@ -93,12 +93,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1539](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1539) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:927](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L927) (Cvar_Get)
-- behavior: [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/vk_instance.cpp#L365)
-- behavior: [shared/rd-rend2/tr_backend.cpp:2075](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L2075)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3042](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3042)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3230](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3230)
-- behavior: [shared/rd-rend2/tr_bsp.cpp:922](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_bsp.cpp#L922)
+- registration: [codemp/rd-rend2/tr_init.cpp:1539](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1539) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:927](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L927) (Cvar_Get)
+- behavior: [codemp/rd-vulkan/vk_instance.cpp:365](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_instance.cpp#L365)
+- behavior: [shared/rd-rend2/tr_backend.cpp:2072](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L2072)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3039](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3039)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3227](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3227)
+- behavior: [shared/rd-rend2/tr_bsp.cpp:922](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_bsp.cpp#L922)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

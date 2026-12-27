@@ -40,7 +40,7 @@ No verified argument schema is available beyond the syntax shown above.
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`6af6b30a2658`](https://github.com/JACoders/OpenJK/commit/6af6b30a26589bf375b01c5d1e1a0490fb3c9074) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2014-08-17`, integrated `2014-08-17`)
-- Upstream registration evidence: [code/client/snd_dma.cpp:480](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/code/client/snd_dma.cpp#L480)
+- Upstream registration evidence: [code/client/snd_dma.cpp:480](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/code/client/snd_dma.cpp#L480)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk.
@@ -71,7 +71,7 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/snd_dma.cpp:525](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L525) (Cmd_AddCommand)
-- handler: [codemp/client/snd_dma.cpp:3824](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L3824)
+- registration: [codemp/client/snd_dma.cpp:561](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L561) (Cmd_AddCommand)
+- handler: [codemp/client/snd_dma.cpp:3849](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L3849)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

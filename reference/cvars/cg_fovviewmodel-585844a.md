@@ -31,7 +31,7 @@ Controls `cg_fovViewmodel` in the cgame module. Consult the cited behavior reads
 | Confidence | `medium` |
 | Added | 2013-08-04 in [`004c73dcf`](https://github.com/taysta/TaystJK/commit/004c73dcfeb386fb520067d21963db250e6bdd2d) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_camera.menu:191](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_camera.menu#L191), [ingame_camera.menu:211](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_camera.menu#L211), [ingame_camera.menu:234](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_camera.menu#L234) |
+| In-game menu | Yes: [ingame_camera.menu:191](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_camera.menu#L191), [ingame_camera.menu:211](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_camera.menu#L211), [ingame_camera.menu:234](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_camera.menu#L234) |
 
 ## Values
 
@@ -46,7 +46,7 @@ No discrete value list is enforced or documented in the inspected source.
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`004c73dcfeb3`](https://github.com/JACoders/OpenJK/commit/004c73dcfeb386fb520067d21963db250e6bdd2d) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2013-08-04`, integrated `2013-08-04`)
-- Upstream registration evidence: [code/cgame/cg_main.cpp:458](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/code/cgame/cg_main.cpp#L458)
+- Upstream registration evidence: [code/cgame/cg_main.cpp:458](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/code/cgame/cg_main.cpp#L458)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk. Dated commit evidence identifies later registration changes relative to the origin snapshot.
@@ -79,8 +79,8 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:307](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_xcvar.h#L307) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_weapons.c:887](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_weapons.c#L887)
-- behavior: [codemp/cgame/cg_weapons.c:821](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_weapons.c#L821)
+- registration: [codemp/cgame/cg_xcvar.h:307](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L307) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_weapons.c:887](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_weapons.c#L887)
+- behavior: [codemp/cgame/cg_weapons.c:821](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_weapons.c#L821)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

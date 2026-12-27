@@ -37,8 +37,8 @@ Controls `s_doppler` in the engine-client module. Consult the cited behavior rea
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/snd_dma.cpp:2061](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L2061) |
-| `1` | Enabled. | [codemp/client/snd_dma.cpp:2061](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L2061) |
+| `0` | Disabled. | [codemp/client/snd_dma.cpp:2098](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L2098) |
+| `1` | Enabled. | [codemp/client/snd_dma.cpp:2098](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L2098) |
 
 ## Flags
 
@@ -49,7 +49,7 @@ Controls `s_doppler` in the engine-client module. Consult the cited behavior rea
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`69800e894dff`](https://github.com/JACoders/OpenJK/commit/69800e894dff5ea9fcad22c26cc41c9bbf250216) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2013-10-22`, integrated `2013-10-22`)
-- Upstream registration evidence: [codemp/client/snd_dma.cpp:452](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/client/snd_dma.cpp#L452)
+- Upstream registration evidence: [codemp/client/snd_dma.cpp:452](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/client/snd_dma.cpp#L452)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk.
@@ -79,7 +79,7 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/snd_dma.cpp:509](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L509) (Cvar_Get)
-- behavior: [codemp/client/snd_dma.cpp:2061](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/snd_dma.cpp#L2061)
+- registration: [codemp/client/snd_dma.cpp:545](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L545) (Cvar_Get)
+- behavior: [codemp/client/snd_dma.cpp:2098](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L2098)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

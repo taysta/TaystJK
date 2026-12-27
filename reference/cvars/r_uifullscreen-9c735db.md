@@ -37,8 +37,8 @@ Controls `r_uiFullScreen` in the renderer module. Consult the cited behavior rea
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_shader.cpp#L2872) |
-| `1` | Enabled. | [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_shader.cpp#L2872) |
+| `0` | Disabled. | [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_shader.cpp#L2872) |
+| `1` | Enabled. | [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_shader.cpp#L2872) |
 
 ## Flags
 
@@ -80,14 +80,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:353](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_init.cpp#L353) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1530](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1530) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1662](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_init.cpp#L1662) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:814](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L814) (Cvar_Get)
-- behavior: [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_shader.cpp#L2872)
-- behavior: [codemp/rd-vanilla/tr_shade.cpp:1725](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_shade.cpp#L1725)
-- behavior: [codemp/rd-vanilla/tr_shader.cpp:3151](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_shader.cpp#L3151)
-- behavior: [codemp/rd-vulkan/tr_shader.cpp:4281](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_shader.cpp#L4281)
-- behavior: [shared/rd-rend2/tr_shader.cpp:4287](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_shader.cpp#L4287)
+- registration: [codemp/rd-dedicated/tr_init.cpp:353](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L353) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1530](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1530) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1662](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1662) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:814](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L814) (Cvar_Get)
+- behavior: [codemp/rd-dedicated/tr_shader.cpp:2872](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_shader.cpp#L2872)
+- behavior: [codemp/rd-vanilla/tr_shade.cpp:1725](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_shade.cpp#L1725)
+- behavior: [codemp/rd-vanilla/tr_shader.cpp:3151](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_shader.cpp#L3151)
+- behavior: [codemp/rd-vulkan/tr_shader.cpp:4281](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_shader.cpp#L4281)
+- behavior: [shared/rd-rend2/tr_shader.cpp:4290](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_shader.cpp#L4290)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

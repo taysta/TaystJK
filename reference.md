@@ -13,9 +13,9 @@ description: "Search and filter every cvar and console command available in Tays
 
 <h1>Console reference</h1>
 
-<p class="page-lede">Search 2,018 cvars and commands across the client, dedicated server, game, cgame, UI, platform code, and every renderer backend.</p>
+<p class="page-lede">Search 2,019 cvars and commands across the client, dedicated server, game, cgame, UI, platform code, and every renderer backend.</p>
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
 </div>
 
 <section class="reference-catalog" id="catalog" data-reference-app data-mode="all" data-catalog-url="{{ '/assets/data/catalog.json' | relative_url }}" aria-labelledby="catalog-title">

@@ -38,9 +38,9 @@ Disable/enable SMAA
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Selects the code path tested for value 1. | [shared/rd-rend2/tr_backend.cpp:3187](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3187) |
-| `2` | Selects the code path tested for value 2. | [shared/rd-rend2/tr_backend.cpp:2369](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L2369) |
-| `3` | Selects the code path tested for value 3. | [shared/rd-rend2/tr_backend.cpp:3187](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3187) |
+| `1` | Selects the code path tested for value 1. | [shared/rd-rend2/tr_backend.cpp:3184](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3184) |
+| `2` | Selects the code path tested for value 2. | [shared/rd-rend2/tr_backend.cpp:2366](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L2366) |
+| `3` | Selects the code path tested for value 3. | [shared/rd-rend2/tr_backend.cpp:3184](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3184) |
 
 ## Flags
 
@@ -54,7 +54,7 @@ Origin: <span class="label ref-origin ref-origin-rend2">rend2</span>
 - Ultimate-origin introduction: [`0cf7bbabc92f`](https://github.com/SomaZ/OpenJK/commit/0cf7bbabc92f1cfd409f415abc4bf630d3592f6e) in <span class="label ref-origin ref-origin-rend2">rend2</span> (content authored `2025-01-08`, integrated `2025-01-08`)
 - TaystJK integration evidence: [`c98ecf977bd3`](https://github.com/taysta/TaystJK/commit/c98ecf977bd3b652b1a7974cd21ee1f80a1b7aad)
 - Origin pull request: [#217](https://github.com/taysta/TaystJK/pull/217)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1470](https://github.com/SomaZ/OpenJK/blame/788c19e97f02c0b68db29d63060305b6ad1580e5/codemp/rd-rend2/tr_init.cpp#L1470)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1470](https://github.com/SomaZ/OpenJK/blame/3ad01bffe426ba771438d23393a4e5a5b98b28a1/codemp/rd-rend2/tr_init.cpp#L1470)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits rend2.
@@ -72,11 +72,11 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1504](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1504) (Cvar_Get)
-- behavior: [shared/rd-rend2/tr_backend.cpp:2369](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L2369)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3170](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3170)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3187](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3187)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3189](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3189)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3202](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_backend.cpp#L3202)
+- registration: [codemp/rd-rend2/tr_init.cpp:1504](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1504) (Cvar_Get)
+- behavior: [shared/rd-rend2/tr_backend.cpp:2366](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L2366)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3167](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3167)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3184](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3184)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3186](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3186)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3199](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3199)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

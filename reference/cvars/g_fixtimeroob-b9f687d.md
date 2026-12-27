@@ -37,8 +37,8 @@ Controls `g_fixTimerOOB` in the game module. Consult the cited behavior reads be
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_trigger.c#L1467) |
-| `1` | Enabled. | [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_trigger.c#L1467) |
+| `0` | Disabled. | [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_trigger.c#L1467) |
+| `1` | Enabled. | [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_trigger.c#L1467) |
 
 ## Flags
 
@@ -49,7 +49,7 @@ Controls `g_fixTimerOOB` in the game module. Consult the cited behavior reads be
 Origin: <span class="label ref-origin ref-origin-japro">jaPRO</span>
 
 - Ultimate-origin introduction: [`0bfdb71aee77`](https://github.com/videoP/jaPRO/commit/0bfdb71aee77ef4f66a7dbd4ec968946ac230e8d) in <span class="label ref-origin ref-origin-japro">jaPRO</span> (content authored `2020-05-10`, integrated `2020-05-16`)
-- Upstream registration evidence: [codemp/game/g_xcvar.h:354](https://github.com/videoP/jaPRO/blame/24408c702a83557ee29333ea4a747af624aa5cff/codemp/game/g_xcvar.h#L354)
+- Upstream registration evidence: [codemp/game/g_xcvar.h:354](https://github.com/videoP/jaPRO/blame/06fc44ddc34706c38b7e5dd210a702d72a021d51/codemp/game/g_xcvar.h#L354)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by eternaljk, taystjk, japro, vulkan; fork-lineage order selects eternaljk. The identifier's single-prefix squash feature group explicitly credits japro.
@@ -67,8 +67,8 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:353](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_xcvar.h#L353) (XCVAR_DEF)
-- behavior: [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_trigger.c#L1467)
-- behavior: [codemp/game/g_trigger.c:1712](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_trigger.c#L1712)
+- registration: [codemp/game/g_xcvar.h:353](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L353) (XCVAR_DEF)
+- behavior: [codemp/game/g_trigger.c:1467](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_trigger.c#L1467)
+- behavior: [codemp/game/g_trigger.c:1712](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_trigger.c#L1712)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

@@ -39,7 +39,7 @@ No discrete value list is enforced or documented in the inspected source.
 
 ## Enforced ranges
 
-- `0.f` through `0.3f` (numeric; Cvar_CheckRange). Evidence: [codemp/rd-rend2/tr_init.cpp:1597](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1597)
+- `0.f` through `0.3f` (numeric; Cvar_CheckRange). Evidence: [codemp/rd-rend2/tr_init.cpp:1597](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1597)
 
 ## Flags
 
@@ -52,7 +52,7 @@ Origin: <span class="label ref-origin ref-origin-rend2">rend2</span>
 - Ultimate-origin introduction: [`c062d953fb4c`](https://github.com/SomaZ/OpenJK/commit/c062d953fb4cd205437abcae5d792445c979e7f9) in <span class="label ref-origin ref-origin-rend2">rend2</span> (content authored `2026-07-17`, integrated `2026-07-17`)
 - TaystJK integration evidence: [`aac7dcccc4e7`](https://github.com/taysta/TaystJK/commit/aac7dcccc4e72797666b42058e5d58a6805c1462)
 - Origin pull request: [#350](https://github.com/taysta/TaystJK/pull/350)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1561](https://github.com/SomaZ/OpenJK/blame/788c19e97f02c0b68db29d63060305b6ad1580e5/codemp/rd-rend2/tr_init.cpp#L1561)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1561](https://github.com/SomaZ/OpenJK/blame/3ad01bffe426ba771438d23393a4e5a5b98b28a1/codemp/rd-rend2/tr_init.cpp#L1561)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits rend2.
@@ -69,8 +69,8 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1596](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1596) (Cvar_Get)
-- behavior: [shared/rd-rend2/tr_shade.cpp:1866](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_shade.cpp#L1866)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1597](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1597)
+- registration: [codemp/rd-rend2/tr_init.cpp:1596](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1596) (Cvar_Get)
+- behavior: [shared/rd-rend2/tr_shade.cpp:1858](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_shade.cpp#L1858)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1597](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1597)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

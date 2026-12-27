@@ -37,8 +37,8 @@ Draw download info overlay
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L1551) |
-| `1` | Enabled. | [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L1551) |
+| `0` | Disabled. | [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L1551) |
+| `1` | Enabled. | [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L1551) |
 
 ## Flags
 
@@ -52,7 +52,7 @@ Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 - TaystJK integration evidence: [`596ae40cc9aa`](https://github.com/taysta/TaystJK/commit/596ae40cc9aa24600f282fdac79b79b2ebef0be0)
 - Origin pull request: [#1185](https://github.com/JACoders/OpenJK/pull/1185)
 - TaystJK integration pull request: [#52](https://github.com/taysta/TaystJK/pull/52)
-- Upstream registration evidence: [codemp/client/cl_main.cpp:2834](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/client/cl_main.cpp#L2834)
+- Upstream registration evidence: [codemp/client/cl_main.cpp:2834](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/client/cl_main.cpp#L2834)
 - Attribution method: `authored-pr-chronology+cross-project-pr-link`
 - Attribution confidence: `high`
 - Notes: openjk retains origin because content authorship and PR submission predate the project that merged the work first.
@@ -70,8 +70,8 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/client/cl_main.cpp:3418](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L3418) (Cvar_Get)
-- behavior: [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L1551)
-- behavior: [codemp/client/cl_main.cpp:1697](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L1697)
+- registration: [codemp/client/cl_main.cpp:3418](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L3418) (Cvar_Get)
+- behavior: [codemp/client/cl_main.cpp:1551](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L1551)
+- behavior: [codemp/client/cl_main.cpp:1697](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L1697)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

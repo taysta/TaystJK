@@ -37,8 +37,8 @@ Controls `g_fixSaberDisarmBonus` in the game module. Consult the cited behavior 
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/w_saber.c#L7170) |
-| `1` | Enabled. | [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/w_saber.c#L7170) |
+| `0` | Disabled. | [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/w_saber.c#L7170) |
+| `1` | Enabled. | [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/w_saber.c#L7170) |
 
 ## Flags
 
@@ -52,7 +52,7 @@ Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 - TaystJK integration evidence: [`530446764ef0`](https://github.com/taysta/TaystJK/commit/530446764ef05a4c0cff2b29b9eb2b514c5c2b2a)
 - Origin pull request: [#1178](https://github.com/JACoders/OpenJK/pull/1178)
 - TaystJK integration pull request: [#29](https://github.com/taysta/TaystJK/pull/29)
-- Upstream registration evidence: [codemp/game/g_xcvar.h:95](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/game/g_xcvar.h#L95)
+- Upstream registration evidence: [codemp/game/g_xcvar.h:95](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/game/g_xcvar.h#L95)
 - Attribution method: `curated-historical-attribution`
 - Attribution confidence: `high`
 - Notes: Razish introduced g_fixSaberDisarmBonus in OpenJK PR #1178 on 2023-10-08; TaystJK PR #29 imported the still-open OpenJK work later that month. The cvar optionally restores Base JKA behavior but is not itself present in the Base JKA source snapshot.
@@ -70,8 +70,8 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:92](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_xcvar.h#L92) (XCVAR_DEF)
-- behavior: [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/w_saber.c#L7170)
-- behavior: [codemp/game/w_saber.c:7261](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/w_saber.c#L7261)
+- registration: [codemp/game/g_xcvar.h:92](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L92) (XCVAR_DEF)
+- behavior: [codemp/game/w_saber.c:7170](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/w_saber.c#L7170)
+- behavior: [codemp/game/w_saber.c:7261](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/w_saber.c#L7261)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

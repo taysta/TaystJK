@@ -28,7 +28,7 @@ Runs `Cmd_TribesPack_f` in the game module.
 | Confidence | `high` |
 | Added | 2024-01-26 in [`cd07288a3`](https://github.com/taysta/TaystJK/commit/cd07288a30a6aa276afdb11f1ae81e5e338134c3) ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_tribes.menu:109](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_tribes.menu#L109), [ingame_tribes.menu:136](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_tribes.menu#L136), [ingame_tribes.menu:157](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_tribes.menu#L157) |
+| In-game menu | Yes: [ingame_tribes.menu:109](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_tribes.menu#L109), [ingame_tribes.menu:136](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_tribes.menu#L136), [ingame_tribes.menu:157](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_tribes.menu#L157) |
 
 ## Arguments and gating
 
@@ -41,7 +41,7 @@ Origin: <span class="label ref-origin ref-origin-japro">jaPRO</span>
 
 - Ultimate-origin introduction: [`cd07288a30a6`](https://github.com/videoP/jaPRO/commit/cd07288a30a6aa276afdb11f1ae81e5e338134c3) in <span class="label ref-origin ref-origin-japro">jaPRO</span> (content authored `2024-01-25`, integrated `2024-01-25`)
 - Origin pull request: [#116](https://github.com/taysta/TaystJK/pull/116)
-- Upstream registration evidence: [codemp/game/g_cmds.c:9018](https://github.com/videoP/jaPRO/blame/24408c702a83557ee29333ea4a747af624aa5cff/codemp/game/g_cmds.c#L9018)
+- Upstream registration evidence: [codemp/game/g_cmds.c:9018](https://github.com/videoP/jaPRO/blame/06fc44ddc34706c38b7e5dd210a702d72a021d51/codemp/game/g_cmds.c#L9018)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `high`
 - Notes: The identifier's single-prefix squash feature group explicitly credits japro.
@@ -65,7 +65,7 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_cmds.c:9020](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_cmds.c#L9020) (game command table)
-- handler: [codemp/game/g_cmds.c:7048](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_cmds.c#L7048)
+- registration: [codemp/game/g_cmds.c:9020](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L9020) (game command table)
+- handler: [codemp/game/g_cmds.c:7048](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L7048)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

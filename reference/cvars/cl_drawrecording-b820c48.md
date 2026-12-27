@@ -31,15 +31,15 @@ Controls `cl_drawRecording` in the engine-client module. Consult the cited behav
 | Confidence | `medium` |
 | Added | 2017-08-31 in [`913e3cc57`](https://github.com/taysta/TaystJK/commit/913e3cc57ec761400db576456e91d71e70a2485f) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_setup.menu:5063](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_setup.menu#L5063) |
+| In-game menu | Yes: [ingame_setup.menu:5063](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L5063) |
 
 ## Values
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Selects the code path tested for value 1. | [codemp/client/cl_scrn.cpp:404](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L404) |
-| `2` | Selects the code path tested for value 2. | [codemp/client/cl_scrn.cpp:406](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L406) |
-| `3` | Selects the code path tested for value 3. | [codemp/client/cl_scrn.cpp:408](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L408) |
+| `1` | Selects the code path tested for value 1. | [codemp/client/cl_scrn.cpp:404](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L404) |
+| `2` | Selects the code path tested for value 2. | [codemp/client/cl_scrn.cpp:406](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L406) |
+| `3` | Selects the code path tested for value 3. | [codemp/client/cl_scrn.cpp:408](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L408) |
 
 ## Flags
 
@@ -51,7 +51,7 @@ Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`dac8819e51c0`](https://github.com/JACoders/OpenJK/commit/dac8819e51c00b048db00f88fef5d8b3555623fa) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2016-01-22`, integrated `2017-07-30`)
 - TaystJK integration evidence: [`913e3cc57ec7`](https://github.com/taysta/TaystJK/commit/913e3cc57ec761400db576456e91d71e70a2485f)
-- Upstream registration evidence: [codemp/client/cl_main.cpp:2819](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/client/cl_main.cpp#L2819)
+- Upstream registration evidence: [codemp/client/cl_main.cpp:2819](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/client/cl_main.cpp#L2819)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: openjk retains origin because content authorship and PR submission predate the project that merged the work first. The identifier's single-prefix squash feature group explicitly credits openjk.
@@ -83,11 +83,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/cl_main.cpp:3405](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_main.cpp#L3405) (Cvar_Get)
-- behavior: [codemp/client/cl_scrn.cpp:399](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L399)
-- behavior: [codemp/client/cl_scrn.cpp:404](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L404)
-- behavior: [codemp/client/cl_scrn.cpp:406](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L406)
-- behavior: [codemp/client/cl_scrn.cpp:408](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L408)
-- behavior: [codemp/client/cl_scrn.cpp:410](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_scrn.cpp#L410)
+- registration: [codemp/client/cl_main.cpp:3405](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L3405) (Cvar_Get)
+- behavior: [codemp/client/cl_scrn.cpp:399](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L399)
+- behavior: [codemp/client/cl_scrn.cpp:404](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L404)
+- behavior: [codemp/client/cl_scrn.cpp:406](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L406)
+- behavior: [codemp/client/cl_scrn.cpp:408](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L408)
+- behavior: [codemp/client/cl_scrn.cpp:410](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L410)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

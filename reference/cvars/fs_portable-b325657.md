@@ -47,7 +47,7 @@ Origin: <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span>
 
 - Ultimate-origin introduction: [`f993b7c81891`](https://github.com/jkanewmod/NewJK/commit/f993b7c81891704b9798e079a9e89b42ea649ebf) in <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> (content authored `2017-05-21`, integrated `2017-05-21`)
 - TaystJK integration evidence: [`fae0fd307416`](https://github.com/taysta/TaystJK/commit/fae0fd30741627a4c90fec92d4ba5c07c826410a)
-- Upstream registration evidence: [codemp/qcommon/files.cpp:3625](https://github.com/jkanewmod/NewJK/blame/40e10bbd5efee7a57db8f41b4f54cf4ce2e166d3/codemp/qcommon/files.cpp#L3625)
+- Upstream registration evidence: [codemp/qcommon/files.cpp:3625](https://github.com/jkanewmod/NewJK/blame/b9a99759a249efce4ede673fbef6adf289bc1d98/codemp/qcommon/files.cpp#L3625)
 - Attribution method: `earliest-authored-project-introduction`
 - Attribution confidence: `high`
 
@@ -65,10 +65,10 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/qcommon/files.cpp:3921](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3921) (Cvar_Get)
-- behavior: [shared/sys/sys_win32.cpp:176](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sys/sys_win32.cpp#L176)
-- behavior: [shared/sys/sys_win32.cpp:172](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sys/sys_win32.cpp#L172)
-- behavior: [shared/sys/sys_win32.cpp:174](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sys/sys_win32.cpp#L174)
-- behavior: [shared/sys/sys_win32.cpp:187](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sys/sys_win32.cpp#L187)
+- registration: [codemp/qcommon/files.cpp:3921](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3921) (Cvar_Get)
+- behavior: [shared/sys/sys_win32.cpp:176](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sys/sys_win32.cpp#L176)
+- behavior: [shared/sys/sys_win32.cpp:172](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sys/sys_win32.cpp#L172)
+- behavior: [shared/sys/sys_win32.cpp:174](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sys/sys_win32.cpp#L174)
+- behavior: [shared/sys/sys_win32.cpp:187](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sys/sys_win32.cpp#L187)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

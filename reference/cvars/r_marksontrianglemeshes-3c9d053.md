@@ -37,8 +37,8 @@ Controls `r_marksOnTriangleMeshes` in the renderer module. Consult the cited beh
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_marks.cpp#L428) |
-| `1` | Enabled. | [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_marks.cpp#L428) |
+| `0` | Disabled. | [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_marks.cpp#L428) |
+| `1` | Enabled. | [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_marks.cpp#L428) |
 
 ## Flags
 
@@ -58,7 +58,7 @@ Controls `r_marksOnTriangleMeshes` in the renderer module. Consult the cited beh
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`b858635e7298`](https://github.com/JACoders/OpenJK/commit/b858635e72986ef57c393eaf4e5c1cf4a07f9ca2) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2014-03-18`, integrated `2014-03-18`)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1613](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/rd-rend2/tr_init.cpp#L1613)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1613](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/rd-rend2/tr_init.cpp#L1613)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk. Dated commit evidence identifies later registration changes relative to the origin snapshot.
@@ -92,11 +92,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1689](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1689) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1741](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_init.cpp#L1741) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:903](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L903) (Cvar_Get)
-- behavior: [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_marks.cpp#L428)
-- behavior: [codemp/rd-vulkan/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_marks.cpp#L428)
-- behavior: [shared/rd-rend2/tr_marks.cpp:436](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_marks.cpp#L436)
+- registration: [codemp/rd-rend2/tr_init.cpp:1689](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1689) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1741](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1741) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:903](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L903) (Cvar_Get)
+- behavior: [codemp/rd-vanilla/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_marks.cpp#L428)
+- behavior: [codemp/rd-vulkan/tr_marks.cpp:428](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_marks.cpp#L428)
+- behavior: [shared/rd-rend2/tr_marks.cpp:436](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_marks.cpp#L436)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
