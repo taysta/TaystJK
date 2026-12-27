@@ -36,8 +36,8 @@ While on, the client sends the talk button whenever the console, chat field or a
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Never show your chat bubble. | [codemp/client/cl_input.cpp:1265](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_input.cpp#L1265) |
-| `1` | Show your chat bubble while typing or in a menu. | [codemp/client/cl_input.cpp:1266](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_input.cpp#L1266) |
+| `0` | Never show your chat bubble. | [codemp/client/cl_input.cpp:1265](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_input.cpp#L1265) |
+| `1` | Show your chat bubble while typing or in a menu. | [codemp/client/cl_input.cpp:1266](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_input.cpp#L1266) |
 
 ## Flags
 
@@ -64,7 +64,7 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/client/cl_input.cpp:1835](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_input.cpp#L1835) (Cvar_Get)
-- behavior: [codemp/client/cl_input.cpp:1265](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/client/cl_input.cpp#L1265)
+- registration: [codemp/client/cl_input.cpp:1835](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_input.cpp#L1835) (Cvar_Get)
+- behavior: [codemp/client/cl_input.cpp:1265](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_input.cpp#L1265)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

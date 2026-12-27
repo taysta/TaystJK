@@ -38,12 +38,12 @@ Set dithering mode: 0 - disabled. 1 - ordered. Requires r_fbo 1
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L934) |
-| `1` | Ordered. Requires r_fbo 1. | [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L934) |
+| `0` | Disabled. | [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L934) |
+| `1` | Ordered. Requires r_fbo 1. | [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L934) |
 
 ## Enforced ranges
 
-- `0` through `1` (integer; Cvar_CheckRange). Evidence: [codemp/rd-vulkan/tr_init.cpp:935](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L935)
+- `0` through `1` (integer; Cvar_CheckRange). Evidence: [codemp/rd-vulkan/tr_init.cpp:935](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L935)
 
 ## Flags
 
@@ -54,7 +54,7 @@ Set dithering mode: 0 - disabled. 1 - ordered. Requires r_fbo 1
 Origin: <span class="label ref-origin ref-origin-vulkan">Vulkan</span>
 
 - Ultimate-origin introduction: [`c4a9c87ef0e3`](https://github.com/JKSunny/EternalJK/commit/c4a9c87ef0e3171c80fd8c4e24df94e0fa1bcbe4) in <span class="label ref-origin ref-origin-vulkan">Vulkan</span> (content authored `2021-05-25`, integrated `2021-05-25`)
-- Upstream registration evidence: [codemp/rd-vulkan/tr_init.cpp:933](https://github.com/JKSunny/EternalJK/blame/362b28150b83e1d077137c5ea67ebb8a123629ba/codemp/rd-vulkan/tr_init.cpp#L933)
+- Upstream registration evidence: [codemp/rd-vulkan/tr_init.cpp:933](https://github.com/JKSunny/EternalJK/blame/92f1af15c5d4091165ecbb605a75afc145f13287/codemp/rd-vulkan/tr_init.cpp#L933)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits vulkan.
@@ -80,10 +80,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L934) (Cvar_Get)
-- behavior: [codemp/rd-vulkan/vk_pipelines.cpp:1526](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/vk_pipelines.cpp#L1526)
-- behavior: [codemp/rd-vulkan/tr_cmds.cpp:381](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_cmds.cpp#L381)
-- behavior: [codemp/rd-vulkan/tr_cmds.cpp:384](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_cmds.cpp#L384)
-- behavior: [codemp/rd-vulkan/tr_init.cpp:935](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L935)
+- registration: [codemp/rd-vulkan/tr_init.cpp:934](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L934) (Cvar_Get)
+- behavior: [codemp/rd-vulkan/vk_pipelines.cpp:1526](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_pipelines.cpp#L1526)
+- behavior: [codemp/rd-vulkan/tr_cmds.cpp:381](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_cmds.cpp#L381)
+- behavior: [codemp/rd-vulkan/tr_cmds.cpp:384](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_cmds.cpp#L384)
+- behavior: [codemp/rd-vulkan/tr_init.cpp:935](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L935)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

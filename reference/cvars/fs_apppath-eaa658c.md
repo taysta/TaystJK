@@ -48,7 +48,7 @@ No discrete value list is enforced or documented in the inspected source.
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`2229f7cb1aba`](https://github.com/JACoders/OpenJK/commit/2229f7cb1aba359eed397f76f466fe4e2dcabae4) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2013-06-29`, integrated `2013-11-12`)
-- Upstream registration evidence: [code/qcommon/files.cpp:2906](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/code/qcommon/files.cpp#L2906)
+- Upstream registration evidence: [code/qcommon/files.cpp:2906](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/code/qcommon/files.cpp#L2906)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk.
@@ -83,11 +83,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/qcommon/files.cpp:3941](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3941) (Cvar_Get); condition `defined(MACOS_X)`
-- behavior: [codemp/qcommon/files.cpp:3943](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3943)
-- behavior: [codemp/qcommon/files.cpp:3964](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3964)
-- behavior: [codemp/qcommon/files.cpp:3944](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3944)
-- behavior: [codemp/qcommon/files.cpp:3965](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3965)
-- behavior: [codemp/qcommon/files.cpp:3816](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/files.cpp#L3816)
+- registration: [codemp/qcommon/files.cpp:3941](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3941) (Cvar_Get); condition `defined(MACOS_X)`
+- behavior: [codemp/qcommon/files.cpp:3943](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3943)
+- behavior: [codemp/qcommon/files.cpp:3964](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3964)
+- behavior: [codemp/qcommon/files.cpp:3944](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3944)
+- behavior: [codemp/qcommon/files.cpp:3965](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3965)
+- behavior: [codemp/qcommon/files.cpp:3816](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/files.cpp#L3816)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

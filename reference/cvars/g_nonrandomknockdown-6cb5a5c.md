@@ -38,10 +38,10 @@ description: "1=Nonrandom knockdowns based on forcepoints. 2=Pseudorandom with l
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Nonrandom knockdowns based on forcepoints. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/docs/japro_docs.md#L49) |
-| `2` | Pseudorandom with less variance. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/docs/japro_docs.md#L49) |
-| `3` | Nonrandom based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/docs/japro_docs.md#L49) |
-| `4` | Random based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/docs/japro_docs.md#L49) |
+| `1` | Nonrandom knockdowns based on forcepoints. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
+| `2` | Pseudorandom with less variance. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
+| `3` | Nonrandom based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
+| `4` | Random based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
 
 ## Flags
 
@@ -52,7 +52,7 @@ description: "1=Nonrandom knockdowns based on forcepoints. 2=Pseudorandom with l
 Origin: <span class="label ref-origin ref-origin-japro">jaPRO</span>
 
 - Ultimate-origin introduction: [`d9d510063ce6`](https://github.com/videoP/jaPRO/commit/d9d510063ce680639e6ba060021b6d40ee0c1419) in <span class="label ref-origin ref-origin-japro">jaPRO</span> (content authored `2014-11-04`, integrated `2018-01-01`)
-- Upstream registration evidence: [codemp/game/g_xcvar.h:231](https://github.com/videoP/jaPRO/blame/24408c702a83557ee29333ea4a747af624aa5cff/codemp/game/g_xcvar.h#L231)
+- Upstream registration evidence: [codemp/game/g_xcvar.h:231](https://github.com/videoP/jaPRO/blame/06fc44ddc34706c38b7e5dd210a702d72a021d51/codemp/game/g_xcvar.h#L231)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by eternaljk, taystjk, japro, vulkan; fork-lineage order selects eternaljk. The identifier's single-prefix squash feature group explicitly credits japro.
@@ -78,12 +78,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:230](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_xcvar.h#L230) (XCVAR_DEF)
-- behavior: [codemp/game/g_active.c:5673](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_active.c#L5673)
-- behavior: [codemp/game/g_active.c:5680](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_active.c#L5680)
-- behavior: [codemp/game/g_active.c:5687](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_active.c#L5687)
-- behavior: [codemp/game/g_active.c:5710](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_active.c#L5710)
-- behavior: [codemp/game/g_active.c:5731](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_active.c#L5731)
-- documentation: [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/docs/japro_docs.md#L49)
+- registration: [codemp/game/g_xcvar.h:230](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L230) (XCVAR_DEF)
+- behavior: [codemp/game/g_active.c:5673](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5673)
+- behavior: [codemp/game/g_active.c:5680](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5680)
+- behavior: [codemp/game/g_active.c:5687](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5687)
+- behavior: [codemp/game/g_active.c:5710](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5710)
+- behavior: [codemp/game/g_active.c:5731](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5731)
+- documentation: [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

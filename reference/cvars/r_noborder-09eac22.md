@@ -32,14 +32,14 @@ Controls `r_noborder` in the renderer module. Consult the cited behavior reads b
 | Confidence | `medium` |
 | Added | 2013-05-11 in [`f203e799b`](https://github.com/taysta/TaystJK/commit/f203e799b14c0716833793eed611c272111c3cb6) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_setup.menu:1261](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/assets/japro/ui/jamp/ingame_setup.menu#L1261) |
+| In-game menu | Yes: [ingame_setup.menu:1261](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L1261) |
 
 ## Values
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sdl/sdl_window.cpp#L822) |
-| `1` | Enabled. | [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sdl/sdl_window.cpp#L822) |
+| `0` | Disabled. | [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L822) |
+| `1` | Enabled. | [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L822) |
 
 ## Flags
 
@@ -58,7 +58,7 @@ Controls `r_noborder` in the renderer module. Consult the cited behavior reads b
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`f203e799b14c`](https://github.com/JACoders/OpenJK/commit/f203e799b14c0716833793eed611c272111c3cb6) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2013-05-06`, integrated `2013-05-11`)
-- Upstream registration evidence: [codemp/rd-dedicated/tr_init.cpp:348](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/rd-dedicated/tr_init.cpp#L348)
+- Upstream registration evidence: [codemp/rd-dedicated/tr_init.cpp:348](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/rd-dedicated/tr_init.cpp#L348)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits openjk.
@@ -95,10 +95,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:347](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_init.cpp#L347) (Cvar_Get)
-- registration: [shared/sdl/sdl_window.cpp:799](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sdl/sdl_window.cpp#L799) (Cvar_Get)
-- behavior: [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/sdl/sdl_window.cpp#L822)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1293](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1293)
-- behavior: [codemp/rd-vanilla/tr_init.cpp:1458](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_init.cpp#L1458)
+- registration: [codemp/rd-dedicated/tr_init.cpp:347](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L347) (Cvar_Get)
+- registration: [shared/sdl/sdl_window.cpp:799](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L799) (Cvar_Get)
+- behavior: [shared/sdl/sdl_window.cpp:822](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L822)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1293](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1293)
+- behavior: [codemp/rd-vanilla/tr_init.cpp:1458](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1458)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

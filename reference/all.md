@@ -1159,6 +1159,7 @@ description: "A no-JavaScript index of every TaystJK cvar and console command."
 <a href="/TaystJK/reference/cvars/s_allowdynamicmusic-a2b0b0a/"><code>s_allowDynamicMusic</code></a>
 <a href="/TaystJK/reference/cvars/s_debugdynamic-6580034/"><code>s_debugdynamic</code></a>
 <a href="/TaystJK/reference/cvars/s_doppler-affddec/"><code>s_doppler</code></a>
+<a href="/TaystJK/reference/cvars/s_externaleaxman-44dff40/"><code>s_externalEaxMan</code></a>
 <a href="/TaystJK/reference/cvars/s_initsound-b12dffe/"><code>s_initsound</code></a>
 <a href="/TaystJK/reference/cvars/s_khz-72a60cb/"><code>s_khz</code></a>
 <a href="/TaystJK/reference/cvars/s_language-52bf4ed/"><code>s_language</code></a>

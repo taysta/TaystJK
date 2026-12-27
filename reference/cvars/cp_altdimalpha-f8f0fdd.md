@@ -38,7 +38,7 @@ No discrete value list is enforced or documented in the inspected source.
 
 ## Enforced ranges
 
-- `1` through `255` (integer; manual clamp, not enforced on every path). Evidence: [codemp/cgame/cg_players.c:13229](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_players.c#L13229)
+- `1` through `255` (integer; manual clamp, not enforced on every path). Evidence: [codemp/cgame/cg_players.c:13229](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L13229)
 
 ## Flags
 
@@ -50,7 +50,7 @@ Origin: <span class="label ref-origin ref-origin-taystjk">TaystJK</span>
 
 - Ultimate-origin introduction: [`1158d82810c4`](https://github.com/taysta/TaystJK/commit/1158d82810c44a055f16d59d89240469b0cfeb66) in <span class="label ref-origin ref-origin-taystjk">TaystJK</span> (content authored `2026-09-27`, PR opened `2026-09-27`, integrated `2026-09-28`)
 - Origin pull request: [#396](https://github.com/taysta/TaystJK/pull/396)
-- Upstream registration evidence: [codemp/cgame/cg_xcvar.h:196](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_xcvar.h#L196)
+- Upstream registration evidence: [codemp/cgame/cg_xcvar.h:196](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L196)
 - Attribution method: `earliest-authored-project-introduction`
 - Attribution confidence: `high`
 
@@ -64,7 +64,7 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:196](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_xcvar.h#L196) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_players.c:13229](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/cgame/cg_players.c#L13229)
+- registration: [codemp/cgame/cg_xcvar.h:196](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L196) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_players.c:13229](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L13229)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

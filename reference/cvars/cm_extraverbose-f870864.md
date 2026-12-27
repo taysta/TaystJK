@@ -37,8 +37,8 @@ Controls `cm_extraVerbose` in the engine-shared module. Consult the cited behavi
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/cm_patch.cpp#L585) |
-| `1` | Enabled. | [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/cm_patch.cpp#L585) |
+| `0` | Disabled. | [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/cm_patch.cpp#L585) |
+| `1` | Enabled. | [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/cm_patch.cpp#L585) |
 
 ## Flags
 
@@ -49,7 +49,7 @@ Controls `cm_extraVerbose` in the engine-shared module. Consult the cited behavi
 Origin: <span class="label ref-origin ref-origin-openjk">OpenJK</span>
 
 - Ultimate-origin introduction: [`cd9bd8d9c874`](https://github.com/JACoders/OpenJK/commit/cd9bd8d9c8746b0043d9a561eeea03f83107d705) in <span class="label ref-origin ref-origin-openjk">OpenJK</span> (content authored `2014-02-06`, integrated `2014-02-06`)
-- Upstream registration evidence: [codemp/qcommon/cm_load.cpp:637](https://github.com/JACoders/OpenJK/blame/260c59c2907187af555a676fe0cc798893bf7757/codemp/qcommon/cm_load.cpp#L637)
+- Upstream registration evidence: [codemp/qcommon/cm_load.cpp:637](https://github.com/JACoders/OpenJK/blame/e0d2d8ed1901bd274dfff43bfd8ec293e069714b/codemp/qcommon/cm_load.cpp#L637)
 - Attribution method: `shared-earliest-commit-lineage-order`
 - Attribution confidence: `medium`
 - Notes: The earliest authored/submitted introduction is shared by openjk, eternaljk, rend2, taystjk, japro, newjk, vulkan; fork-lineage order selects openjk.
@@ -70,7 +70,7 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/qcommon/cm_load.cpp:637](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/cm_load.cpp#L637) (Cvar_Get); condition `!defined(BSPC)`
-- behavior: [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/qcommon/cm_patch.cpp#L585)
+- registration: [codemp/qcommon/cm_load.cpp:637](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/cm_load.cpp#L637) (Cvar_Get); condition `!defined(BSPC)`
+- behavior: [codemp/qcommon/cm_patch.cpp:585](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/cm_patch.cpp#L585)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

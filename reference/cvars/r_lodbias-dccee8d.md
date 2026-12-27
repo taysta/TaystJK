@@ -37,8 +37,8 @@ Controls `r_lodbias` in the renderer module. Consult the cited behavior reads be
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_model.cpp#L1321) |
-| `1` | Enabled. | [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_model.cpp#L1321) |
+| `0` | Disabled. | [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_model.cpp#L1321) |
+| `1` | Enabled. | [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_model.cpp#L1321) |
 
 ## Flags
 
@@ -90,14 +90,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:361](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_init.cpp#L361) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1611](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-rend2/tr_init.cpp#L1611) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1670](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_init.cpp#L1670) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:822](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_init.cpp#L822) (Cvar_Get)
-- behavior: [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-dedicated/tr_model.cpp#L1321)
-- behavior: [codemp/rd-vanilla/tr_ghoul2.cpp:903](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_ghoul2.cpp#L903)
-- behavior: [codemp/rd-vanilla/tr_model.cpp:1389](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vanilla/tr_model.cpp#L1389)
-- behavior: [codemp/rd-vulkan/tr_ghoul2.cpp:925](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/rd-vulkan/tr_ghoul2.cpp#L925)
-- behavior: [shared/rd-rend2/tr_ghoul2.cpp:1005](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/shared/rd-rend2/tr_ghoul2.cpp#L1005)
+- registration: [codemp/rd-dedicated/tr_init.cpp:361](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L361) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1611](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1611) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1670](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1670) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:822](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L822) (Cvar_Get)
+- behavior: [codemp/rd-dedicated/tr_model.cpp:1321](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_model.cpp#L1321)
+- behavior: [codemp/rd-vanilla/tr_ghoul2.cpp:903](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_ghoul2.cpp#L903)
+- behavior: [codemp/rd-vanilla/tr_model.cpp:1389](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_model.cpp#L1389)
+- behavior: [codemp/rd-vulkan/tr_ghoul2.cpp:925](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_ghoul2.cpp#L925)
+- behavior: [shared/rd-rend2/tr_ghoul2.cpp:1005](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_ghoul2.cpp#L1005)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

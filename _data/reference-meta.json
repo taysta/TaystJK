@@ -2,20 +2,20 @@
   "basejka_commit": "14cea1563762076974bee277afadbd5bf234c494",
   "counts": {
     "commands": 573,
-    "cvars": 1445
+    "cvars": 1446
   },
   "extractor_version": 7,
-  "source_commit": "77851b2c2d224004cb476a275fe4e4998f714230",
-  "source_commit_date": "2026-11-10T01:39:46+08:00",
+  "source_commit": "22e0467c3fd8ce055e4eb2df947812ba2f69586f",
+  "source_commit_date": "2026-12-27T00:49:34+08:00",
   "upstream_commits": {
     "14cea1563762076974bee277afadbd5bf234c494": "14cea1563762076974bee277afadbd5bf234c494",
-    "Sunny/master": "362b28150b83e1d077137c5ea67ebb8a123629ba",
+    "Sunny/master": "92f1af15c5d4091165ecbb605a75afc145f13287",
     "eternaljk/master": "a40e793a802c8db8df6132b711eea2fc846e5dd1",
-    "japro/main": "24408c702a83557ee29333ea4a747af624aa5cff",
+    "japro/main": "06fc44ddc34706c38b7e5dd210a702d72a021d51",
     "jk2mv/master": "7d601454c3db68492289d4d4e3dc30bff39e4246",
-    "newjk/master": "40e10bbd5efee7a57db8f41b4f54cf4ce2e166d3",
-    "openjk/master": "260c59c2907187af555a676fe0cc798893bf7757",
-    "origin/master": "77851b2c2d224004cb476a275fe4e4998f714230",
-    "somaz/rend2-unified-wip": "788c19e97f02c0b68db29d63060305b6ad1580e5"
+    "newjk/master": "b9a99759a249efce4ede673fbef6adf289bc1d98",
+    "openjk/master": "e0d2d8ed1901bd274dfff43bfd8ec293e069714b",
+    "origin/master": "22e0467c3fd8ce055e4eb2df947812ba2f69586f",
+    "somaz/rend2-unified-wip": "3ad01bffe426ba771438d23393a4e5a5b98b28a1"
   }
 }

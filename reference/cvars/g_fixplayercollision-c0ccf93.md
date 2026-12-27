@@ -37,8 +37,8 @@ Controls `g_fixPlayerCollision` in the game module. Consult the cited behavior r
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/bg_slidemove.c#L857) |
-| `1` | Enabled. | [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/bg_slidemove.c#L857) |
+| `0` | Disabled. | [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_slidemove.c#L857) |
+| `1` | Enabled. | [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_slidemove.c#L857) |
 
 ## Flags
 
@@ -49,7 +49,7 @@ Controls `g_fixPlayerCollision` in the game module. Consult the cited behavior r
 Origin: <span class="label ref-origin ref-origin-japro">jaPRO</span>
 
 - Ultimate-origin introduction: [`fb24d6a98965`](https://github.com/videoP/jaPRO/commit/fb24d6a989657d508aa3c722e53dc203d6327e69) in <span class="label ref-origin ref-origin-japro">jaPRO</span> (content authored `2020-06-14`, integrated `2020-06-14`)
-- Upstream registration evidence: [codemp/game/g_xcvar.h:242](https://github.com/videoP/jaPRO/blame/24408c702a83557ee29333ea4a747af624aa5cff/codemp/game/g_xcvar.h#L242)
+- Upstream registration evidence: [codemp/game/g_xcvar.h:242](https://github.com/videoP/jaPRO/blame/06fc44ddc34706c38b7e5dd210a702d72a021d51/codemp/game/g_xcvar.h#L242)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits japro.
@@ -75,9 +75,9 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:241](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_xcvar.h#L241) (XCVAR_DEF)
-- behavior: [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/bg_slidemove.c#L857)
-- behavior: [codemp/game/g_cmds.c:8522](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_cmds.c#L8522)
-- behavior: [codemp/game/g_cvar.c:95](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/game/g_cvar.c#L95)
+- registration: [codemp/game/g_xcvar.h:241](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L241) (XCVAR_DEF)
+- behavior: [codemp/game/bg_slidemove.c:857](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_slidemove.c#L857)
+- behavior: [codemp/game/g_cmds.c:8522](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L8522)
+- behavior: [codemp/game/g_cvar.c:95](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cvar.c#L95)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>

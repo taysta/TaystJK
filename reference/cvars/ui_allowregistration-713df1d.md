@@ -40,8 +40,8 @@ Menu-only state the UI keeps while reading server info. `UI_UpdateCurrentServerI
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | The server does not advertise account registration, or its info has not been read yet. | [codemp/ui/ui_main.c:631](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/ui/ui_main.c#L631) |
-| `1` | The connected jaPRO server accepts account registration. | [codemp/ui/ui_main.c:662](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/ui/ui_main.c#L662) |
+| `0` | The server does not advertise account registration, or its info has not been read yet. | [codemp/ui/ui_main.c:631](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L631) |
+| `1` | The connected jaPRO server accepts account registration. | [codemp/ui/ui_main.c:662](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L662) |
 
 ## Flags
 
@@ -77,7 +77,7 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/ui/ui_main.c:631](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/ui/ui_main.c#L631) (implicit Cvar_Set)
-- registration: [codemp/ui/ui_main.c:662](https://github.com/taysta/TaystJK/blame/77851b2c2d224004cb476a275fe4e4998f714230/codemp/ui/ui_main.c#L662) (implicit Cvar_Set)
+- registration: [codemp/ui/ui_main.c:631](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L631) (implicit Cvar_Set)
+- registration: [codemp/ui/ui_main.c:662](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L662) (implicit Cvar_Set)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/77851b2c2d224004cb476a275fe4e4998f714230"><code>77851b2c2d22</code></a> on 2026-11-10. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
