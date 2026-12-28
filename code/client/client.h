@@ -207,6 +207,7 @@ typedef struct {
 	qhandle_t	whiteShader;
 	qhandle_t	consoleShader;
 	int			consoleFont;
+	int			gridFont;		// outline remake of the charset grid's typeface, 0 if there is none
 
 	// Cursor
 	qboolean	cursorActive;
@@ -310,6 +311,9 @@ extern	cvar_t	*cl_consoleShiftRequirement;
 //
 
 void CL_Init (void);
+qboolean CL_ReadsUTF8( void );
+unsigned int CL_LegacyByteToUnicode( byte ch );
+unsigned int CL_AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation );
 
 void CL_AddReliableCommand( const char *cmd );
 
@@ -373,6 +377,18 @@ void Con_Top( void );
 void Con_Bottom( void );
 void Con_Close( void );
 
+// text in fonts on the console's grid
+int Con_FontMode(void);
+float Con_FontAspect(void);
+float Con_FontScale(int iFontIndex);
+float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float fAspect);
+void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, float *pfScale, float *pfAspect, float *pfRise);
+qboolean Con_GridHasChar(byte ch);
+qboolean Con_FontIsMono(int iFontIndex);
+int Con_CharLength(const char *psText, int iLen, int iFontIndex);
+int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWidth, float fLetterAspect, float fNaturalAspect, float *pfAspect, float *pfOffset);
+int Field_ClusterEnd(const char *psBuffer, int iPos, int iLen);
+
 
 //
 // cl_scrn.c
@@ -394,6 +410,7 @@ void	SCR_DrawBigStringColor( int x, int y, const char *s, vec4_t color, qboolean
 void	SCR_DrawSmallStringExt( int x, int y, const char *string, float *setColor, qboolean forceColor, qboolean noColorEscape );
 void	SCR_DrawBigChar( int x, int y, int ch );
 void	SCR_DrawSmallChar( int x, int y, int ch );
+void	SCR_DrawFontString( float x, float y, const char *text, const float *rgba, int font, int iCharLimit, float scale, float aspect );	// virtual 640x480 units, fractions kept
 
 #ifdef JK2_MODE
 void	SCR_PrecacheScreenshot();

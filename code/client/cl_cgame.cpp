@@ -984,9 +984,15 @@ intptr_t CL_CgameSystemCalls( intptr_t *args ) {
 	case CG_LANGUAGE_USESSPACES:
 		return re.Language_UsesSpaces();
 	case CG_ANYLANGUAGE_READFROMSTRING:
-		return re.AnyLanguage_ReadCharFromString( (char *) VMA(1), (int *) VMA(2), (qboolean *) VMA(3) );
+		return CL_AnyLanguage_ReadCharFromString( (char *) VMA(1), (int *) VMA(2), (qboolean *) VMA(3) );
 	case CG_ANYLANGUAGE_READFROMSTRING2:
-		return re.AnyLanguage_ReadCharFromString2( (char **) VMA(1), (qboolean *) VMA(3) );
+		{
+			char **ppsText = (char **) VMA(1);
+			int iAdvanceCount;
+			const unsigned int uiLetter = CL_AnyLanguage_ReadCharFromString( *ppsText, &iAdvanceCount, (qboolean *) VMA(3) );
+			*ppsText += iAdvanceCount;
+			return uiLetter;
+		}
 	case CG_R_SETREFRACTIONPROP:
 		*(re.tr_distortionAlpha()) = VMF(1);
 		*(re.tr_distortionStretch()) = VMF(2);

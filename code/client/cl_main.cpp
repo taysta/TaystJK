@@ -925,6 +925,53 @@ void CL_StartSound( void ) {
 }
 
 /*
+====================
+CL_ReadsUTF8
+
+Whether the renderer reads text as UTF-8. It does when there is a TTF/OTF font
+to draw it with, otherwise a byte is a character, as it always was.
+====================
+*/
+qboolean CL_ReadsUTF8( void ) {
+	return re.Font_ReadsUTF8();
+}
+
+/*
+====================
+CL_LegacyByteToUnicode
+
+What a lone byte above 0x7F stands for in this client: that depends on the
+game's language and r_fontCodepage.
+====================
+*/
+unsigned int CL_LegacyByteToUnicode( byte ch ) {
+	const char	text[2] = { (char)ch, 0 };
+	int			advance;
+
+	return re.AnyLanguage_ReadCharFromString( (char *)text, &advance, NULL );
+}
+
+/*
+====================
+CL_AnyLanguage_ReadCharFromString
+
+The renderer returns characters as Unicode. Game modules have always been given
+the character's own bytes instead, and existing mods rebuild strings from that,
+so give them those for everything they can hold (up to two bytes).
+====================
+*/
+unsigned int CL_AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation ) {
+	const unsigned int	uiLetter = re.AnyLanguage_ReadCharFromString( psText, piAdvanceCount, pbIsTrailingPunctuation );
+	const byte			*b = (const byte *)psText;
+
+	switch ( *piAdvanceCount ) {
+		case 1:		return b[0];
+		case 2:		return ( b[0] << 8 ) | b[1];
+		default:	return uiLetter;
+	}
+}
+
+/*
 ============
 CL_InitRenderer
 ============
@@ -935,7 +982,17 @@ void CL_InitRenderer( void ) {
 
 	// load character sets
 	cls.charSetShader = re.RegisterShaderNoMip("gfx/2d/charsgrid_med");
-	cls.consoleFont = re.RegisterFont( "ocr_a" );
+	cvar_t *con_fontName = Cvar_Get( "con_fontName", "ocr_a", CVAR_ARCHIVE | CVAR_LATCH );	// name or name@size
+	cls.consoleFont = re.RegisterFont( con_fontName->string );
+	if ( !cls.consoleFont ) {
+		cls.consoleFont = re.RegisterFont( "ocr_a" );	// safety net: never leave the console fontless
+	}
+	// the console is drawn from the charset grid image; an outline font of the
+	// same name lets it be drawn in the same typeface at full resolution
+	cls.gridFont = 0;
+	if ( FS_ReadFile( "fonts/charsgrid_med.ttf", NULL ) > 0 || FS_ReadFile( "fonts/charsgrid_med.otf", NULL ) > 0 ) {
+		cls.gridFont = re.RegisterFont( "charsgrid_med" );
+	}
 	cls.whiteShader = re.RegisterShader( "white" );
 	cls.consoleShader = re.RegisterShader( "console" );
 	g_console_field_width = cls.glconfig.vidWidth / SMALLCHAR_WIDTH - 2;

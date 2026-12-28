@@ -71,19 +71,26 @@ GetClipboardData
 ====================
 */
 static void GetClipboardData( char *buf, int buflen ) {
-	char	*cbd, *c;
-
-	c = cbd = Sys_GetClipboardData();
+	char	*cbd = Sys_GetClipboardData();
 	if ( !cbd ) {
 		*buf = 0;
 		return;
 	}
 
-	for ( int i = 0, end = buflen - 1; *c && i < end; i++ )
+	// encoded the same way as typed text (see Sys_EncodeInputChar), never
+	// leaving a partial character at the end of the buffer...
+	char *c = cbd;
+	int len = 0;
+	while ( *c )
 	{
-		uint32_t utf32 = ConvertUTF8ToUTF32( c, &c );
-		buf[i] = ConvertUTF32ToExpectedCharset( utf32 );
+		char encoded[4];
+		const int bytes = Sys_EncodeInputChar( ConvertUTF8ToUTF32( c, &c ), encoded );
+		if ( len + bytes > buflen - 1 )
+			break;
+		Com_Memcpy( buf + len, encoded, bytes );
+		len += bytes;
 	}
+	buf[len] = 0;
 
 	Z_Free( cbd );
 }
@@ -248,7 +255,7 @@ void CL_InitUI( void ) {
 	uii.R_Font_StrLenChars		= re.Font_StrLenChars;
 	uii.Language_IsAsian		= re.Language_IsAsian;
 	uii.Language_UsesSpaces		= re.Language_UsesSpaces;
-	uii.AnyLanguage_ReadCharFromString = re.AnyLanguage_ReadCharFromString;
+	uii.AnyLanguage_ReadCharFromString = CL_AnyLanguage_ReadCharFromString;
 
 #ifdef JK2_MODE
 	uii.SG_GetSaveImage			= SG_GetSaveImage;

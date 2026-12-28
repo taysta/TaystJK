@@ -26,9 +26,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "sys/sys_local.h"
 
 static cvar_t *in_keyboardDebug     = NULL;
-#ifndef _JK2EXE
 static cvar_t *in_utf8              = NULL;
-#endif
 
 static SDL_Joystick *stick = NULL;
 
@@ -624,12 +622,10 @@ void IN_Init( void *windowData )
 
 	// joystick variables
 	in_keyboardDebug = Cvar_Get( "in_keyboardDebug", "0", CVAR_ARCHIVE_ND );
-#ifndef _JK2EXE
 	// typed and pasted non-ASCII characters: 0 = always a legacy codepage byte,
 	// 1 = legacy byte when it reads back as the same character, UTF-8 otherwise,
 	// 2 = always UTF-8
 	in_utf8 = Cvar_Get( "in_utf8", "1", CVAR_ARCHIVE_ND );
-#endif
 
 	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE_ND|CVAR_LATCH );
 
@@ -833,11 +829,6 @@ in_utf8 0 never uses UTF-8, in_utf8 2 always does.
 */
 int Sys_EncodeInputChar( uint32_t utf32, char *out )
 {
-#ifdef _JK2EXE
-	// single player has no UTF-8 text
-	out[0] = (char)ConvertUTF32ToExpectedCharset( utf32 );
-	return 1;
-#else
 	const int mode = in_utf8 ? in_utf8->integer : 1;
 
 	if ( utf32 >= 128 && mode < 2 )
@@ -852,7 +843,6 @@ int Sys_EncodeInputChar( uint32_t utf32, char *out )
 	}
 
 	return Q_UTF8_Encode( utf32, out );
-#endif
 }
 
 /*
