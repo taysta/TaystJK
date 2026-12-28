@@ -2658,6 +2658,21 @@ static void CL_ShutdownRef( qboolean restarting ) {
 
 /*
 ====================
+CL_LegacyByteToUnicode
+
+What a lone byte above 0x7F stands for in this client: that depends on the
+game's language and r_fontCodepage.
+====================
+*/
+unsigned int CL_LegacyByteToUnicode( byte ch ) {
+	const char	text[2] = { (char)ch, 0 };
+	int			advance;
+
+	return re->AnyLanguage_ReadCharFromString( text, &advance, NULL );
+}
+
+/*
+====================
 CL_AnyLanguage_ReadCharFromString
 
 The renderer returns characters as Unicode. Game modules have always been given

@@ -638,7 +638,7 @@ void IN_Init( void *windowData )
 
 	// joystick variables
 	in_keyboardDebug = Cvar_Get( "in_keyboardDebug", "0", CVAR_ARCHIVE_ND );
-	in_utf8 = Cvar_Get( "in_utf8", "1", CVAR_ARCHIVE, "Typed and pasted non-ASCII characters: 0 = always a legacy codepage byte, 1 = legacy byte when there is one and UTF-8 otherwise, 2 = always UTF-8" );
+	in_utf8 = Cvar_Get( "in_utf8", "1", CVAR_ARCHIVE, "Typed and pasted non-ASCII characters: 0 = always a legacy codepage byte, 1 = legacy byte when it reads back as the same character and UTF-8 otherwise, 2 = always UTF-8" );
 
 	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE_ND|CVAR_LATCH );
 
@@ -837,9 +837,10 @@ How a typed or pasted character goes into text (chat, names, cvars).
 
 Other clients, and older builds of this one, only understand one byte per
 character in a Windows codepage (see ConvertUTF32ToExpectedCharset), so by
-default a character that has such a byte is still sent that way, and only
-the ones that never could be sent before (emoji, greek, CJK...) go out as
-UTF-8. in_utf8 0 never uses UTF-8, in_utf8 2 always does.
+default a character is still sent that way when this client, with its
+language and r_fontCodepage, shows that byte as the same character. All
+others go out as UTF-8: Cyrillic typed in an English game, emoji, CJK...
+in_utf8 0 never uses UTF-8, in_utf8 2 always does.
 ===============
 */
 int Sys_EncodeInputChar( uint32_t utf32, char *out )
@@ -849,10 +850,8 @@ int Sys_EncodeInputChar( uint32_t utf32, char *out )
 	if ( utf32 >= 128 && mode < 2 )
 	{
 		const uint8_t legacy = ConvertUTF32ToExpectedCharset( utf32 );
-		// (no codepage byte: the conversion just returns the low byte)
-		const bool hasLegacy = ( utf32 <= 0xFF || legacy != (uint8_t)utf32 );
 
-		if ( hasLegacy || mode <= 0 )
+		if ( mode <= 0 || CL_LegacyByteToUnicode( legacy ) == utf32 )
 		{
 			out[0] = (char)legacy;
 			return 1;

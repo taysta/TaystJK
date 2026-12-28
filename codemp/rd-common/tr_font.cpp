@@ -20,11 +20,19 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 ===========================================================================
 */
 
-#include "qcommon/sstring.h"	// stl string class won't compile in here (MS shite), so use Gil's.
+#include "../server/exe_headers.h"
+
+#include <limits.h>
+#include <string>
+#include "../qcommon/sstring.h"	// stl string class won't compile in here (MS shite), so use Gil's.
 #include "tr_local.h"
 #include "tr_font.h"
 
-#include "qcommon/stringed_ingame.h"
+#include "../qcommon/stringed_ingame.h"
+
+#ifdef JK2_MODE
+#include "../qcommon/strippublic.h"
+#endif
 
 cvar_t *r_fontSharpness;
 
@@ -327,25 +335,41 @@ static void Font_SplitSizedName(const char* psName, char* psBaseName, int iBaseN
 typedef enum
 {
 	eWestern,	// ( I only care about asian languages in here at the moment )
+#ifndef JK2_MODE
 	eRussian,	//  .. but now I need to care about this, since it uses a different TP
 	ePolish,	// ditto
 	eHungarian,	// Windows-1250 like Polish, but never had a font of its own
 	eCzech,		// ditto
 	eSlovak,	// ditto
 	eUkrainian,	// Windows-1251 like Russian, ditto
+#endif
 	eKorean,
 	eTaiwanese,	// 15x15 glyphs tucked against BR of 16x16 space
 	eJapanese,	// 15x15 glyphs tucked against TL of 16x16 space
+#ifndef JK2_MODE
 	eChinese,	// 15x15 glyphs tucked against TL of 16x16 space
 	eThai,		// 16x16 cells with glyphs against left edge, special file (tha_widths.dat) for variable widths
+#endif
 } Language_e;
 
 // this is to cut down on all the stupid string compares I've been doing, and convert asian stuff to switch-case
 //
-Language_e GetLanguageEnum()
+static Language_e GetLanguageEnum()
 {
-	static int			iSE_Language_ModificationCount = -1234;	// any old silly value that won't match the cvar mod count
 	static Language_e	eLanguage = eWestern;
+#ifdef JK2_MODE
+	if ( !sp_language )
+		return eLanguage;
+	else if ( sp_language->integer == SP_LANGUAGE_KOREAN )
+		eLanguage = eKorean;
+	else if ( sp_language->integer == SP_LANGUAGE_JAPANESE )
+		eLanguage = eJapanese;
+	else if ( sp_language->integer == SP_LANGUAGE_TAIWANESE )
+		eLanguage = eTaiwanese;
+
+	return eLanguage;
+#else
+	static int			iSE_Language_ModificationCount = -1234;	// any old silly value that won't match the cvar mod count
 
 	// only re-strcmp() when language string has changed from what we knew it as...
 	//
@@ -353,7 +377,7 @@ Language_e GetLanguageEnum()
 	{
 		iSE_Language_ModificationCount  = se_language->modificationCount;
 
-				if ( Language_IsRussian()	)	eLanguage = eRussian;
+		if ( Language_IsRussian()	)	eLanguage = eRussian;
 		else	if ( Language_IsPolish()	)	eLanguage = ePolish;
 		else	if ( Language_IsHungarian() )	eLanguage = eHungarian;
 		else	if ( Language_IsCzech()		)	eLanguage = eCzech;
@@ -366,10 +390,11 @@ Language_e GetLanguageEnum()
 		else	if ( Language_IsThai()		)	eLanguage = eThai;
 		else	eLanguage = eWestern;
 	}
-
 	return eLanguage;
+#endif
 }
 
+#ifndef JK2_MODE
 struct SBCSOverrideLanguages_t
 {
 	const char *m_psName;
@@ -397,7 +422,7 @@ struct ThaiCodes_t
 {
 	std::map <int, int>	m_mapValidCodes;
 	std::vector<int>		m_viGlyphWidths;
-	sstring_t		m_strInitFailureReason;	// so we don't have to keep retrying to work this out
+	std::string			m_strInitFailureReason;	// so we don't have to keep retrying to work this out
 
 	void Clear( void )
 	{
@@ -483,6 +508,7 @@ struct ThaiCodes_t
 		return m_strInitFailureReason.c_str();
 	}
 };
+#endif
 
 
 #define GLYPH_MAX_KOREAN_SHADERS	3
@@ -510,9 +536,15 @@ private:
 	int				m_iAsianGlyphsAcross;	// needed to dynamically calculate S,T coords
 	int				m_iAsianPagesLoaded;
 	bool			m_bAsianLastPageHalfHeight;
+#ifdef JK2_MODE
+	int				m_iAsianLanguageLoaded;	// doesn't matter what this is, so long as it's comparable as being changed
+#else
 	int				m_iLanguageModificationCount;	// doesn't matter what this is, so long as it's comparable as being changed
+#endif
 
+#ifndef JK2_MODE
 	ThaiCodes_t		*m_pThaiData;
+#endif
 
 #ifdef USE_FREETYPE
 	FT_Face			m_ftFace;
@@ -545,10 +577,12 @@ public:
 	int				mDescender;
 
 	bool			mbRoundCalcs;	// trying to make this !@#$%^ thing work with scaling
+#ifndef JK2_MODE
 	int				m_iThisFont;	// handle to itself
 	int				m_iAltSBCSFont;	// -1 == NULL // alternative single-byte font for languages like russian/polish etc that need to override high characters ?
 	int				m_iOriginalFontWhenSBCSOverriden;
 	float			m_fAltSBCSFontScaleFactor;	// -1, else amount to adjust returned values by to make them fit the master western font they're substituting for
+#endif
 	bool			m_bIsFakeAlienLanguage;	// ... if true, don't process as MBCS or override as SBCS etc
 
 	CFontInfo		*m_variants[MAX_FONT_VARIANTS];
@@ -600,7 +634,11 @@ public:
 	const int GetShader(void) const { return(mShader); }
 	bool IsScaledSBCSGlyph(const glyphInfo_t *pGlyph) const { return m_fAltSBCSFontScaleFactor != -1 && pGlyph == &m_AsianGlyph; }
 
+#ifdef JK2_MODE
+	void FlagNoAsianGlyphs(void) { m_hAsianShaders[0] = 0; m_iAsianLanguageLoaded = -1; }	// used during constructor
+#else
 	void FlagNoAsianGlyphs(void) { m_hAsianShaders[0] = 0; m_iLanguageModificationCount = -1; }	// used during constructor
+#endif
 	bool AsianGlyphsAvailable(void) const { return !!(m_hAsianShaders[0]); }
 
 	void UpdateAsianIfNeeded( bool bForceReEval = false);
@@ -628,7 +666,7 @@ float RoundTenth( float fValue )
 int							g_iCurrentFontIndex;	// entry 0 is reserved index for missing/invalid, else ++ with each new font registered
 std::vector<CFontInfo *>			g_vFontArray;
 typedef std::map<sstring_t, int>	FontIndexMap_t;
-							FontIndexMap_t g_mapFontIndexes;
+FontIndexMap_t g_mapFontIndexes;
 int g_iNonScaledCharRange;	// this is used with auto-scaling of asian fonts, anything below this number is preserved in scale, anything above is scaled down by 0.75f
 
 //paletteRGBA_c				lastcolour;
@@ -643,16 +681,16 @@ int g_iNonScaledCharRange;	// this is used with auto-scaling of asian fonts, any
 
 extern qboolean Language_IsKorean( void );
 
-static inline bool Korean_ValidKSC5601Hangul( byte _iHi, byte _iLo )
+static inline qboolean Korean_ValidKSC5601Hangul( byte _iHi, byte _iLo )
 {
-	return (_iHi >=KSC5601_HANGUL_HIBYTE_START		&&
-			_iHi <=KSC5601_HANGUL_HIBYTE_STOP		&&
-			_iLo > KSC5601_HANGUL_LOBYTE_LOBOUND	&&
-			_iLo < KSC5601_HANGUL_LOBYTE_HIBOUND
-			);
+	return (qboolean)(
+		_iHi >=KSC5601_HANGUL_HIBYTE_START		&&
+		_iHi <=KSC5601_HANGUL_HIBYTE_STOP		&&
+		_iLo > KSC5601_HANGUL_LOBYTE_LOBOUND	&&
+		_iLo < KSC5601_HANGUL_LOBYTE_HIBOUND);
 }
 
-static inline bool Korean_ValidKSC5601Hangul( unsigned int uiCode )
+static inline qboolean Korean_ValidKSC5601Hangul( unsigned int uiCode )
 {
 	return Korean_ValidKSC5601Hangul( uiCode >> 8, uiCode & 0xFF );
 }
@@ -727,7 +765,7 @@ static int Korean_InitFields(int &iGlyphTPs, const char *&psLang)
 
 extern qboolean Language_IsTaiwanese( void );
 
-static bool Taiwanese_ValidBig5Code( unsigned int uiCode )
+static qboolean Taiwanese_ValidBig5Code( unsigned int uiCode )
 {
 	const byte _iHi = (uiCode >> 8)&0xFF;
 	if (	(_iHi >= BIG5_HIBYTE_START0 && _iHi <= BIG5_HIBYTE_STOP0)
@@ -740,17 +778,17 @@ static bool Taiwanese_ValidBig5Code( unsigned int uiCode )
 			 (_iLo >= BIG5_LOBYTE_LOBOUND1 && _iLo <= BIG5_LOBYTE_HIBOUND1)
 			)
 		{
-			return true;
+			return qtrue;
 		}
 	}
 
-	return false;
+	return qfalse;
 }
 
 
 // only call this when Taiwanese_ValidBig5Code() has already returned true...
 //
-static bool Taiwanese_IsTrailingPunctuation( unsigned int uiCode )
+static qboolean Taiwanese_IsTrailingPunctuation( unsigned int uiCode )
 {
 	// so far I'm just counting the first 21 chars, those seem to be all the basic punctuation...
 	//
@@ -758,10 +796,10 @@ static bool Taiwanese_IsTrailingPunctuation( unsigned int uiCode )
 			uiCode <  (((BIG5_HIBYTE_START0<<8)|BIG5_LOBYTE_LOBOUND0)+20)
 		)
 	{
-		return true;
+		return qtrue;
 	}
 
-	return false;
+	return qfalse;
 }
 
 
@@ -812,7 +850,7 @@ static int Taiwanese_InitFields(int &iGlyphTPs, const char *&psLang)
 
 extern qboolean Language_IsJapanese( void );
 
-static bool Japanese_ValidShiftJISCode( byte _iHi, byte _iLo )
+static qboolean Japanese_ValidShiftJISCode( byte _iHi, byte _iLo )
 {
 	if (	(_iHi >= SHIFTJIS_HIBYTE_START0 && _iHi <= SHIFTJIS_HIBYTE_STOP0)
 		||	(_iHi >= SHIFTJIS_HIBYTE_START1 && _iHi <= SHIFTJIS_HIBYTE_STOP1)
@@ -822,14 +860,14 @@ static bool Japanese_ValidShiftJISCode( byte _iHi, byte _iLo )
 			 (_iLo >= SHIFTJIS_LOBYTE_START1 && _iLo <= SHIFTJIS_LOBYTE_STOP1)
 			)
 		{
-			return true;
+			return qtrue;
 		}
 	}
 
-	return false;
+	return qfalse;
 }
 
-static inline bool Japanese_ValidShiftJISCode( unsigned int uiCode )
+static inline qboolean Japanese_ValidShiftJISCode( unsigned int uiCode )
 {
 	return Japanese_ValidShiftJISCode( uiCode >> 8, uiCode & 0xFF );
 }
@@ -837,7 +875,7 @@ static inline bool Japanese_ValidShiftJISCode( unsigned int uiCode )
 
 // only call this when Japanese_ValidShiftJISCode() has already returned true...
 //
-static bool Japanese_IsTrailingPunctuation( unsigned int uiCode )
+static qboolean Japanese_IsTrailingPunctuation( unsigned int uiCode )
 {
 	// so far I'm just counting the first 18 chars, those seem to be all the basic punctuation...
 	//
@@ -845,10 +883,10 @@ static bool Japanese_IsTrailingPunctuation( unsigned int uiCode )
 			uiCode <  (((SHIFTJIS_HIBYTE_START0<<8)|SHIFTJIS_LOBYTE_START0)+18)
 		)
 	{
-		return true;
+		return qtrue;
 	}
 
-	return false;
+	return qfalse;
 }
 
 
@@ -955,6 +993,7 @@ static int Japanese_InitFields(int &iGlyphTPs, const char *&psLang)
 	return 64;	// m_iAsianGlyphsAcross
 }
 
+#ifndef JK2_MODE
 // ======================== some Chinese stuff ==============================
 
 #define GB_HIBYTE_START		0xA1	// range is...
@@ -965,24 +1004,23 @@ static int Japanese_InitFields(int &iGlyphTPs, const char *&psLang)
 
 extern qboolean Language_IsChinese( void );
 
-static inline bool Chinese_ValidGBCode( byte _iHi, byte _iLo )
+static inline qboolean Chinese_ValidGBCode( byte _iHi, byte _iLo )
 {
-	return (_iHi >=GB_HIBYTE_START		&&
-			_iHi <=GB_HIBYTE_STOP		&&
-			_iLo > GB_LOBYTE_LOBOUND	&&
-			_iLo < GB_LOBYTE_HIBOUND
-			);
+	return (qboolean)(
+		_iHi >=GB_HIBYTE_START		&&
+		_iHi <=GB_HIBYTE_STOP		&&
+		_iLo > GB_LOBYTE_LOBOUND	&&
+		_iLo < GB_LOBYTE_HIBOUND);
 }
 
-static inline bool Chinese_ValidGBCode( unsigned int uiCode)
+static inline qboolean Chinese_ValidGBCode( unsigned int uiCode)
 {
 	return Chinese_ValidGBCode( uiCode >> 8, uiCode & 0xFF );
 }
 
-
 // only call this when Chinese_ValidGBCode() has already returned true...
 //
-static bool Chinese_IsTrailingPunctuation( unsigned int uiCode )
+static qboolean Chinese_IsTrailingPunctuation( unsigned int uiCode )
 {
 	// so far I'm just counting the first 13 chars, those seem to be all the basic punctuation...
 	//
@@ -990,12 +1028,11 @@ static bool Chinese_IsTrailingPunctuation( unsigned int uiCode )
 			uiCode <  (((GB_HIBYTE_START<<8)|GB_LOBYTE_LOBOUND)+14)
 		)
 	{
-		return true;
+		return qtrue;
 	}
 
-	return false;
+	return qfalse;
 }
-
 
 // takes a GB double-byte code and collapses down to a 0..n glyph index...
 // Assumes rows are 96 wide (glyph slots), not 94 wide (actual glyphs), so I can ignore boundary markers
@@ -1068,8 +1105,8 @@ static int Thai_ValidTISCode( const byte *psString, int &iThaiBytes )
 
 		// thai codes can be up to 3 bytes long, so see how high we can get...
 		//
-		int i;
-		for (i=0; i<3; i++)
+		int i = 0;
+		for (i = 0; i<3; i++)
 		{
 			CodeToTry.sChars[i] = psString[i];
 
@@ -1094,9 +1131,9 @@ static int Thai_ValidTISCode( const byte *psString, int &iThaiBytes )
 //	we tell the translators to put an underscore ('_') between each word even though in Thai they're
 //	all jammed together at final output onscreen...
 //
-static inline bool Thai_IsTrailingPunctuation( unsigned int uiCode )
+static inline qboolean Thai_IsTrailingPunctuation( unsigned int uiCode )
 {
-	return uiCode == '_';
+	return (qboolean)(uiCode == '_');
 }
 
 // takes a TIS 1,2 or 3 byte code and collapse down to a 0..n glyph index...
@@ -1124,6 +1161,7 @@ static int Thai_InitFields(int &iGlyphTPs, const char *&psLang)
 	g_iNonScaledCharRange = INT_MAX;	// in other words, don't scale any thai chars down
 	return 32;	// m_iAsianGlyphsAcross
 }
+#endif
 
 
 // ============================================================================
@@ -1254,8 +1292,90 @@ static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 //
 // Note that I have to have this 3-param form instead of advancing a passed-in "const char **psText" because of VM-crap where you can only change ptr-contents, not ptrs themselves. Bleurgh. Ditto the qtrue:qfalse crap instead of just returning stuff straight through.
 //
-unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation /* = NULL */)
+unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation /* = NULL */)
 {
+#ifdef JK2_MODE
+	// JK2 does this func a little differently --eez
+	const byte *psString = (const byte *) psText;	// avoid sign-promote bug
+	unsigned int uiLetter;
+
+	if ( Language_IsKorean() )
+	{
+		if ( Korean_ValidKSC5601Hangul( psString[0], psString[1] ))
+		{
+			uiLetter = (psString[0] * 256) + psString[1];
+			psText += 2;
+			*piAdvanceCount = 2;
+
+			// not going to bother testing for korean punctuation here, since korean already
+			//	uses spaces, and I don't have the punctuation glyphs defined, only the basic 2350 hanguls
+			//
+			if ( pbIsTrailingPunctuation)
+			{
+				*pbIsTrailingPunctuation = qfalse;
+			}
+
+			return uiLetter;
+		}
+	}
+	else
+	if ( Language_IsTaiwanese() )
+	{
+		if ( Taiwanese_ValidBig5Code( (psString[0] * 256) + psString[1] ))
+		{
+			uiLetter = (psString[0] * 256) + psString[1];
+			psText += 2;
+			*piAdvanceCount = 2;
+
+			// need to ask if this is a trailing (ie like a comma or full-stop) punctuation?...
+			//
+			if ( pbIsTrailingPunctuation)
+			{
+				*pbIsTrailingPunctuation = Taiwanese_IsTrailingPunctuation( uiLetter );
+			}
+
+			return uiLetter;
+		}
+	}
+	else
+	if ( Language_IsJapanese() )
+	{
+		if ( Japanese_ValidShiftJISCode( psString[0], psString[1] ))
+		{
+			uiLetter = (psString[0] * 256) + psString[1];
+			psText += 2;
+			*piAdvanceCount = 2;
+
+			// need to ask if this is a trailing (ie like a comma or full-stop) punctuation?...
+			//
+			if ( pbIsTrailingPunctuation)
+			{
+				*pbIsTrailingPunctuation = Japanese_IsTrailingPunctuation( uiLetter );
+			}
+
+			return uiLetter;
+		}
+	}
+
+	// ... must not have been an MBCS code...
+	//
+	uiLetter = psString[0];
+	psText += 1;	// NOT ++
+	*piAdvanceCount = 1;
+
+	if (pbIsTrailingPunctuation)
+	{
+		*pbIsTrailingPunctuation = (qboolean)(
+			uiLetter == '!' ||
+			uiLetter == '?' ||
+			uiLetter == ',' ||
+			uiLetter == '.' ||
+			uiLetter == ';' ||
+			uiLetter == ':');
+	}
+
+	return uiLetter;
+#else
 	const byte *psString = (const byte *) psText;	// avoid sign-promote bug
 	unsigned int uiLetter;
 
@@ -1382,15 +1502,18 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	// sequences decode as raw bytes, so legacy cp1251/SBCS text keeps working...
 	//
 	// (...except straight after a legacy byte: a capital and a symbol in the
-	// middle of a codepage word can pass for one UTF-8 character)
+	// middle of a codepage word can pass for one UTF-8 character. Not in the
+	// western codepage, which has no letters there that go together like that,
+	// and emoji are always taken: nothing in a codepage looks like those)
 	//
 	static const byte *psLegacyRunNext = NULL;
 
-	if ((psString[0] & 0x80) && psString != psLegacyRunNext)
+	if (psString[0] & 0x80)
 	{
 		int iUTF8Advance = 1;
 		unsigned int uiCode = Q_UTF8_ReadCharFromString((const char*)psString, &iUTF8Advance);
-		if (iUTF8Advance > 1)
+		if (iUTF8Advance > 1 && (psString != psLegacyRunNext || iUTF8Advance == 4
+			|| (uiCode >= 0x2600 && uiCode <= 0x27BF) || Font_LegacyLanguage() == eWestern))
 		{
 			*piAdvanceCount = iUTF8Advance;
 			if (pbIsTrailingPunctuation)
@@ -1417,8 +1540,19 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	}
 
 	return uiLetter;
+#endif
 }
 
+#ifdef JK2_MODE
+unsigned int AnyLanguage_ReadCharFromString( char **psText, qboolean *pbIsTrailingPunctuation /* = NULL */)
+{
+	int advance = 0;
+	unsigned int advance2 = AnyLanguage_ReadCharFromString (*psText, &advance, pbIsTrailingPunctuation);
+	*psText += advance;
+
+	return advance2;
+}
+#endif
 
 // needed for subtitle printing since original code no longer worked once camera bar height was changed to 480/10
 //	rather than refdef height / 10. I now need to bodge the coords to come out right.
@@ -1430,8 +1564,10 @@ qboolean Language_IsAsian(void)
 		case eKorean:
 		case eTaiwanese:
 		case eJapanese:
+#ifndef JK2_MODE
 		case eChinese:
 		case eThai:	// this is asian, but the query is normally used for scaling
+#endif
 			return qtrue;
 		default:
 			break;
@@ -1447,8 +1583,10 @@ qboolean Language_UsesSpaces(void)
 	{
 		case eTaiwanese:
 		case eJapanese:
+#ifndef JK2_MODE
 		case eChinese:
 		case eThai:
+#endif
 			return qfalse;
 		default:
 			break;
@@ -1465,7 +1603,7 @@ qboolean Language_UsesSpaces(void)
 //
 static const char *FontDatPath( const char *_fontName ) {
 	static char fontName[MAX_QPATH];
-	Com_sprintf( fontName,sizeof(fontName), "fonts/%s.fontdat",COM_SkipPath(const_cast<char*>(_fontName)) );	// COM_SkipPath should take a const char *, but it's just possible people use it as a char * I guess, so I have to hack around like this <groan>
+	sprintf( fontName,"fonts/%s.fontdat",COM_SkipPath(const_cast<char*>(_fontName)) );	// COM_SkipPath should take a const char *, but it's just possible people use it as a char * I guess, so I have to hack around like this <groan>
 	return fontName;
 }
 CFontInfo::CFontInfo(const char *_fontName)
@@ -1480,11 +1618,13 @@ CFontInfo::CFontInfo(const char *_fontName)
 
 	// clear some general things...
 	//
+#ifndef JK2_MODE
 	m_pThaiData = NULL;
 	m_iAltSBCSFont = -1;
 	m_iThisFont = -1;
 	m_iOriginalFontWhenSBCSOverriden = -1;
 	m_fAltSBCSFontScaleFactor = -1;
+#endif
 	{
 		char sBaseName[MAX_QPATH];
 		int iDummy;
@@ -1608,7 +1748,8 @@ CFontInfo::CFontInfo(const char *_fontName)
 	g_vFontArray[g_iCurrentFontIndex++] = this;
 
 
-	if ( ri.Cvar_VariableIntegerValue( "com_buildScript" ) == 2)
+	extern cvar_t *com_buildScript;
+	if (com_buildScript->integer == 2)
 	{
 		Com_Printf( "com_buildScript(2): Registering foreign fonts...\n" );
 		static qboolean bDone = qfalse;	// Do this once only (for speed)...
@@ -1623,28 +1764,36 @@ CFontInfo::CFontInfo(const char *_fontName)
 			// SBCS override languages...
 			//
 			fileHandle_t f;
+#ifndef JK2_MODE
 			for (int i=0; g_SBCSOverrideLanguages[i].m_psName ;i++)
 			{
 				char sTemp[MAX_QPATH];
 
-				Com_sprintf(sTemp, sizeof(sTemp), "fonts/%s.tga", g_SBCSOverrideLanguages[i].m_psName );
+				sprintf(sTemp,"fonts/%s.tga", g_SBCSOverrideLanguages[i].m_psName );
 				ri.FS_FOpenFileRead( sTemp, &f, qfalse );
 				if (f) ri.FS_FCloseFile( f );
 
-				Com_sprintf(sTemp, sizeof(sTemp), "fonts/%s.fontdat", g_SBCSOverrideLanguages[i].m_psName );
+				sprintf(sTemp,"fonts/%s.fontdat", g_SBCSOverrideLanguages[i].m_psName );
 				ri.FS_FOpenFileRead( sTemp, &f, qfalse );
 				if (f) ri.FS_FCloseFile( f );
 			}
+#endif
 
 			// asian MBCS override languages...
 			//
+#ifdef JK2_MODE
+			for (int iLang=0; iLang<3; iLang++)
+#else
 			for (int iLang=0; iLang<5; iLang++)
+#endif
+
 			{
 				switch (iLang)
 				{
 					case 0:	m_iAsianGlyphsAcross = Korean_InitFields	(iGlyphTPs, psLang);	break;
 					case 1: m_iAsianGlyphsAcross = Taiwanese_InitFields	(iGlyphTPs, psLang);	break;
 					case 2: m_iAsianGlyphsAcross = Japanese_InitFields	(iGlyphTPs, psLang);	break;
+#ifndef JK2_MODE
 					case 3: m_iAsianGlyphsAcross = Chinese_InitFields	(iGlyphTPs, psLang);	break;
 					case 4: m_iAsianGlyphsAcross = Thai_InitFields		(iGlyphTPs, psLang);
 					{
@@ -1661,6 +1810,7 @@ CFontInfo::CFontInfo(const char *_fontName)
 						}
 					}
                     break;
+#endif
 				}
 
 				for (int i=0; i<iGlyphTPs; i++)
@@ -1695,7 +1845,7 @@ bool CFontInfo::TTF_Init(const char* psName)
 	int				iPointSize;
 	int				iLen = -1;
 	const char* psExtensions[] = { "ttf", "otf" };
-	fileBuffer_t	buff;
+	void			*pBuff;
 
 	if (!g_FTLibrary || !r_useFreeType || !r_useFreeType->integer)
 	{
@@ -1713,9 +1863,9 @@ bool CFontInfo::TTF_Init(const char* psName)
 		Com_sprintf(sPath, sizeof(sPath), "fonts/%s.fontdat", COM_SkipPath(sBaseName));
 		if (ri.FS_ReadFile(sPath, NULL) == sizeof(dfontdat_t))
 		{
-			ri.FS_ReadFile(sPath, &buff.v);
-			const int iBitmapPointSize = LittleShort(((dfontdat_t*)buff.v)->mPointSize);
-			ri.FS_FreeFile(buff.v);
+			ri.FS_ReadFile(sPath, &pBuff);
+			const int iBitmapPointSize = LittleShort(((dfontdat_t*)pBuff)->mPointSize);
+			ri.FS_FreeFile(pBuff);
 			if (iBitmapPointSize > 0)
 			{
 				iPointSize = iBitmapPointSize;
@@ -1738,10 +1888,10 @@ bool CFontInfo::TTF_Init(const char* psName)
 		return false;
 	}
 
-	ri.FS_ReadFile(sPath, &buff.v);
+	ri.FS_ReadFile(sPath, &pBuff);
 	m_pFaceData = new byte[iLen];
-	memcpy(m_pFaceData, buff.b, iLen);
-	ri.FS_FreeFile(buff.v);
+	memcpy(m_pFaceData, pBuff, iLen);
+	ri.FS_FreeFile(pBuff);
 
 	if (FT_New_Memory_Face(g_FTLibrary, m_pFaceData, iLen, 0, &m_ftFace) != 0)
 	{
@@ -2167,7 +2317,7 @@ const glyphInfo_t* CFontInfo::GetSequenceGlyph(unsigned int uiFirst, const char*
 
 	const char* ps = *ppsText;
 	int iAdvance;
-	unsigned int cp = AnyLanguage_ReadCharFromString(ps, &iAdvance, NULL);
+	unsigned int cp = AnyLanguage_ReadCharFromString((char *)ps, &iAdvance, NULL);
 
 	const bool bRegionalPair = Font_IsRegionalIndicator(uiFirst) && Font_IsRegionalIndicator(cp);
 	if (!bRegionalPair && !Font_IsSeqLinker(cp))
@@ -2188,12 +2338,12 @@ const glyphInfo_t* CFontInfo::GetSequenceGlyph(unsigned int uiFirst, const char*
 	{
 		while (seq.size() < 24)
 		{
-			cp = AnyLanguage_ReadCharFromString(ps, &iAdvance, NULL);
+			cp = AnyLanguage_ReadCharFromString((char *)ps, &iAdvance, NULL);
 			if (cp == 0x200D)
 			{
 				// joiner must be followed by another emoji...
 				int iAdvance2;
-				const unsigned int cpNext = AnyLanguage_ReadCharFromString(ps + iAdvance, &iAdvance2, NULL);
+				const unsigned int cpNext = AnyLanguage_ReadCharFromString((char *)ps + iAdvance, &iAdvance2, NULL);
 				if (!cpNext || Font_IsSeqLinker(cpNext))
 				{
 					break;
@@ -2762,13 +2912,24 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 	{
 		Language_e eLanguage = GetLanguageEnum();
 
+#ifdef JK2_MODE
+		if (eLanguage == eKorean || eLanguage == eTaiwanese || eLanguage == eJapanese)
+#else
 		if (eLanguage == eKorean || eLanguage == eTaiwanese || eLanguage == eJapanese || eLanguage == eChinese || eLanguage == eThai)
+#endif
 		{
 			int iCappedHeight = mHeight < 16 ? 16: mHeight;	// arbitrary limit on small char sizes because Asian chars don't squash well
 
+#ifdef JK2_MODE
+			const int iThisLanguage = Language_GetIntegerValue();
+			if (m_iAsianLanguageLoaded != iThisLanguage || !AsianGlyphsAvailable() || bForceReEval)
+			{
+				m_iAsianLanguageLoaded  = iThisLanguage;
+#else
 			if (m_iLanguageModificationCount != se_language->modificationCount || !AsianGlyphsAvailable() || bForceReEval)
 			{
 				m_iLanguageModificationCount  = se_language->modificationCount;
+#endif
 
 				int iGlyphTPs = 0;
 				const char *psLang = NULL;
@@ -2778,6 +2939,7 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 					case eKorean:		m_iAsianGlyphsAcross = Korean_InitFields(iGlyphTPs, psLang);	break;
 					case eTaiwanese:	m_iAsianGlyphsAcross = Taiwanese_InitFields(iGlyphTPs, psLang);	break;
 					case eJapanese:		m_iAsianGlyphsAcross = Japanese_InitFields(iGlyphTPs, psLang);	break;
+#ifndef JK2_MODE
 					case eChinese:		m_iAsianGlyphsAcross = Chinese_InitFields(iGlyphTPs, psLang);	break;
 					case eThai:
 					{
@@ -2807,7 +2969,9 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 						}
 					}
 					break;
-					default: break;
+#endif
+					default:
+					break;
 				}
 
 				// textures need loading...
@@ -2853,7 +3017,10 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 
 					case eTaiwanese:
 					case eJapanese:
-					case eChinese:	m_AsianGlyph.horizAdvance	= iCappedHeight + 3;	// need to force some spacing for these
+#ifndef JK2_MODE
+					case eChinese:
+#endif
+									m_AsianGlyph.horizAdvance	= iCappedHeight + 3;	// need to force some spacing for these
 //					case eThai:	// this is done dynamically elsewhere, since Thai glyphs are variable width
 				}
 				m_AsianGlyph.horizOffset	= 0;				// ""
@@ -2971,7 +3138,9 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 					iTexturePageIndex = 0;
 				}
 
+#ifndef JK2_MODE
 				int iOriginalCollapsedAsianCode = iCollapsedAsianCode;	// need to back this up (if Thai) for later
+#endif
 				iCollapsedAsianCode -= iTexturePageIndex *  (m_iAsianGlyphsAcross * m_iAsianGlyphsAcross);
 
 				const int iColumn	= iCollapsedAsianCode % m_iAsianGlyphsAcross;
@@ -3001,7 +3170,9 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 					break;
 
 					case eJapanese:
+#ifndef JK2_MODE
 					case eChinese:
+#endif
 					{
 						m_AsianGlyph.s  = (float)(((1024 / m_iAsianGlyphsAcross) * ( iColumn    ))  ) / 1024.0f;
 						m_AsianGlyph.t  = (float)(((1024 / iAsianGlyphsDown    ) * ( iRow       ))  ) / 1024.0f;
@@ -3010,6 +3181,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 					}
 					break;
 
+#ifndef JK2_MODE
 					case eThai:
 					{
 						int iGlyphXpos = (1024 / m_iAsianGlyphsAcross) * ( iColumn );
@@ -3037,6 +3209,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 						m_AsianGlyph.horizAdvance = iGlyphWidth + 1;
 					}
 					break;
+#endif
 				}
 				*piShader = m_hAsianShaders[ iTexturePageIndex ];
 			}
@@ -3070,6 +3243,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 	//
 	// SBCS language substitution?...
 	//
+#ifndef JK2_MODE
 	if ( m_fAltSBCSFontScaleFactor != -1 )
 	{
 		// sod it, use the asian glyph, that's fine...
@@ -3085,10 +3259,11 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 		ASSIGN_WITH_ROUNDING( m_AsianGlyph.height,		pGlyph->height );
 		ASSIGN_WITH_ROUNDING( m_AsianGlyph.horizAdvance,pGlyph->horizAdvance );
 //		m_AsianGlyph.horizOffset	= /*Round*/( m_fAltSBCSFontScaleFactor * pGlyph->horizOffset );
-		ASSIGN_WITH_ROUNDING( m_AsianGlyph.width,		pGlyph->width*tr.widthRatioCoef );
+		ASSIGN_WITH_ROUNDING( m_AsianGlyph.width,		pGlyph->width );
 
 		pGlyph = &m_AsianGlyph;
 	}
+#endif
 
 	return pGlyph;
 }
@@ -3104,8 +3279,10 @@ const int CFontInfo::GetCollapsedAsianCode(ulong uiLetter) const
 			case eKorean:		iCollapsedAsianCode = Korean_CollapseUnicode( uiLetter );			break;
 			case eTaiwanese:	iCollapsedAsianCode = Taiwanese_CollapseBig5Code( uiLetter );		break;
 			case eJapanese:		iCollapsedAsianCode = Japanese_CollapseUnicode( uiLetter );			break;
+#ifndef JK2_MODE
 			case eChinese:		iCollapsedAsianCode = Chinese_CollapseGBCode( uiLetter );			break;
 			case eThai:			iCollapsedAsianCode = Thai_CollapseTISCode( uiLetter );				break;
+#endif
 			default:			assert(0);	/* unhandled asian language */							break;
 		}
 	}
@@ -3127,6 +3304,7 @@ const int CFontInfo::GetLetterHorizAdvance(unsigned int uiLetter)
 
 // ensure any GetFont calls that need SBCS overriding (such as when playing in Russian) have the appropriate stuff done...
 //
+#ifndef JK2_MODE
 static CFontInfo *GetFont_SBCSOverride(CFontInfo *pFont, Language_e eLanguageSBCS, const char *psLanguageNameSBCS )
 {
 	// the override exists because the bitmap fonts have no Cyrillic or Polish
@@ -3198,6 +3376,7 @@ static CFontInfo *GetFont_SBCSOverride(CFontInfo *pFont, Language_e eLanguageSBC
 
 	return NULL;
 }
+#endif
 
 
 
@@ -3205,6 +3384,7 @@ CFontInfo *GetFont(int index)
 {
 	CFontInfo *pFont = GetFont_Actual( index );
 
+#ifndef JK2_MODE
 	if (pFont)
 	{
 		// any SBCS overrides? (this has to be pretty quick, and is (sort of))...
@@ -3218,15 +3398,25 @@ CFontInfo *GetFont(int index)
 			}
 		}
 	}
+#endif
 
 	return pFont;
 }
 
-float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const float fScaleIn ) {
+
+int RE_Font_StrLenPixels(const char *psText, const int iFontHandle, const float fScaleIn, const float fAspectCorrection)
+{
 	float fScale = fScaleIn;
-	CFontInfo *curfont = GetFont(iFontHandle);
-	if ( !curfont ) {
-		return 0.0f;
+#ifdef JK2_MODE
+	// Yes..even this func is a little different, to the point where it doesn't work. --eez
+	float		fMaxWidth = 0.0f;
+	float		fThisWidth = 0.0f;
+	CFontInfo	*curfont;
+
+	curfont = GetFont(iFontHandle);
+	if(!curfont)
+	{
+		return(0);
 	}
 	curfont = RE_Font_GetVariant(curfont, &fScale);
 
@@ -3236,56 +3426,87 @@ float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const 
 		fScaleAsian = fScale * 0.75f;
 	}
 
-	float maxLineWidth = 0.0f;
-	float thisLineWidth = 0.0f;
-	while ( *psText ) {
+	while(*psText)
+	{
+		unsigned int uiLetter = AnyLanguage_ReadCharFromString( (char **)&psText );
+		if (uiLetter == 0x0A)
+		{
+			fThisWidth = 0.0f;
+		}
+		else
+		{
+			int iPixelAdvance = curfont->GetLetterHorizAdvance( uiLetter );
+
+			float fValue = iPixelAdvance * ((uiLetter > 255) ? fScaleAsian : fScale);
+			fThisWidth += curfont->mbRoundCalcs ? Round( fValue ) : fValue;
+			if (fThisWidth > fMaxWidth)
+			{
+				fMaxWidth = fThisWidth;
+			}
+		}
+	}
+
+	// using ceil because we need to make sure that all the text is contained within the integer pixel width we're returning
+	return (int)ceilf(fMaxWidth);
+#else
+	float		fMaxWidth = 0.0f;
+	float		fThisWidth = 0.0f;
+	CFontInfo	*curfont;
+
+	curfont = GetFont(iFontHandle);
+	if(!curfont)
+	{
+		return(0);
+	}
+	curfont = RE_Font_GetVariant(curfont, &fScale);
+
+	float fScaleAsian = fScale;
+	if (Language_IsAsian() && fScale > 0.7f )
+	{
+		fScaleAsian = fScale * 0.75f;
+	}
+
+	while(*psText)
+	{
 		int iAdvanceCount;
-		unsigned int uiLetter = AnyLanguage_ReadCharFromString( psText, &iAdvanceCount, NULL );
+		unsigned int uiLetter = AnyLanguage_ReadCharFromString( (char *)psText, &iAdvanceCount, NULL );
 		psText += iAdvanceCount;
 
-		if ( uiLetter == '^' ) {
-			if ( *psText >= '0' && *psText <= '9' ) {
-				uiLetter = AnyLanguage_ReadCharFromString( psText, &iAdvanceCount, NULL );
+		if (uiLetter == '^' )
+		{
+			if (*psText >= '0' &&
+				*psText <= '9')
+			{
+				uiLetter = AnyLanguage_ReadCharFromString( (char *)psText, &iAdvanceCount, NULL );
 				psText += iAdvanceCount;
 				continue;
 			}
 		}
 
-		if ( uiLetter == '\n' ) {
-			thisLineWidth = 0.0f;
+		if (uiLetter == 0x0A)
+		{
+			fThisWidth = 0.0f;
 		}
-		else {
+		else
+		{
 			// keep sequence consumption in sync with RE_Font_DrawString...
 			const glyphInfo_t* pSeqGlyph = curfont->GetSequenceGlyph(uiLetter, &psText);
 			float iPixelAdvance = pSeqGlyph
 				? (float)pSeqGlyph->horizAdvance
 				: (float)curfont->GetLetterHorizAdvance(uiLetter);
 
-			float fValue = iPixelAdvance * ((uiLetter > (unsigned)g_iNonScaledCharRange) ? fScaleAsian : fScale);
-
-			if ( r_aspectCorrectFonts->integer == 1 || cl_ratioFix->integer == 1 ) {
-				fValue *= tr.widthRatioCoef;
-			}
-			else if ( r_aspectCorrectFonts->integer == 2 || cl_ratioFix->integer == 2 ) { // ?? duno
-				fValue = ceilf(
-					fValue * tr.widthRatioCoef
-				);
-			}
-			thisLineWidth += curfont->mbRoundCalcs
-				? roundf( fValue )
-				: (r_aspectCorrectFonts->integer == 2)
-					? ceilf( fValue )
-					: fValue;
-			if ( thisLineWidth > maxLineWidth ) {
-				maxLineWidth = thisLineWidth;
+			float fValue = iPixelAdvance * fAspectCorrection * ((uiLetter > (unsigned)g_iNonScaledCharRange) ? fScaleAsian : fScale);
+			fThisWidth += curfont->mbRoundCalcs ? Round( fValue ) : fValue;
+			if (fThisWidth > fMaxWidth)
+			{
+				fMaxWidth = fThisWidth;
 			}
 		}
 	}
-	return maxLineWidth;
-}
 
-int RE_Font_StrLenPixels( const char *psText, const int iFontHandle, const float fScale ) {
-	return (int)ceilf( RE_Font_StrLenPixelsNew( psText, iFontHandle, fScale ) );
+	// using ceil because we need to make sure that all the text is contained within the integer pixel width we're returning
+	return (int)ceilf(fMaxWidth);
+#endif
 }
 
 // not really a font function, but keeps naming consistant...
@@ -3301,7 +3522,7 @@ int RE_Font_StrLenChars(const char *psText)
 		// in other words, colour codes and CR/LF don't count as chars, all else does...
 		//
 		int iAdvanceCount;
-		unsigned int uiLetter = AnyLanguage_ReadCharFromString( psText, &iAdvanceCount, NULL );
+		unsigned int uiLetter = AnyLanguage_ReadCharFromString( (char *)psText, &iAdvanceCount, NULL );
 		psText += iAdvanceCount;
 
 		switch (uiLetter)
@@ -3319,7 +3540,9 @@ int RE_Font_StrLenChars(const char *psText)
 				break;	// colour code (note next-char skip)
 			case 10:								break;	// linefeed
 			case 13:								break;	// return
+#ifndef JK2_MODE
 			case '_':	iCharCount += (GetLanguageEnum() == eThai && (((unsigned char *)psText)[0] >= TIS_GLYPHS_START))?0:1; break;	// special word-break hack
+#endif
 			default:	iCharCount++;				break;
 		}
 	}
@@ -3345,17 +3568,172 @@ int RE_Font_HeightPixels(const int iFontHandle, const float fScaleIn)
 
 // iMaxPixelWidth is -1 for "all of string", else pixel display count...
 //
-cvar_t *cl_coloredTextShadows;
-void RE_Font_DrawString(int ox, int oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn)
+#ifdef JK2_MODE
+void RE_Font_DrawString(int ox, int oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn, const float fAspectCorrection)
 {
-	RE_Font_DrawStringF( (float)ox, (float)oy, psText, rgba, iFontHandleIn, iMaxPixelWidth, fScaleIn );
+	int iFontHandle = iFontHandleIn;
+	float fScale = fScaleIn;
+	static qboolean gbInShadow = qfalse;	// MUST default to this
+	float				fox, foy, fx, fy;
+	int					colour, offset;
+	const glyphInfo_t	*pLetter;
+	qhandle_t			hShader;
+
+	assert (psText);
+
+	if(iFontHandle & STYLE_BLINK)
+	{
+		if((ri.Milliseconds() >> 7) & 1)
+		{
+			return;
+		}
+	}
+
+/*	if (Language_IsTaiwanese())
+	{
+		psText = "Wp:\B6}\B7F\A7a \BFp\B7G\B4\B5\A1A\A7Ʊ\E6\A7A\B9\B3\A5L\AD̻\A1\AA\BA\A4@\BC˦\E6\A1C";
+	}
+	else
+	if (Language_IsKorean())
+	{
+		psText = "Wp:\BC\EEŸ\C0\D3\C0̴\D9 \B8ָ\B0. \B1׵\E9\C0\CC \B8\BB\C7Ѵ\EB\B7\CE \B3װ\A1 \C0\DF\C7\D2\C1\F6 \B1\E2\B4\EB\C7ϰڴ\D9.";
+	}
+	else
+	if (Language_IsJapanese())
+	{
+		char sBlah[200];
+		sprintf(sBlah,va("%c%c %c%c %c%c %c%c",0x82,0xA9,0x82,0xC8,0x8A,0xBF,0x8E,0x9A));
+		psText = &sBlah[0];
+		//psText = \A1@\A1A\A1B\A1C\A1D\A1E\A1F\A1G\A1H\A1I\A1J\A1K\A1L\A1M\A1N\A1O\A1P\A1Q\A1R\A1S\A1T\A1U\A1V\A1W\A1X\A1Y\A1Z\A1[\A1\\A1]\A1^\A1_\A1`\A1a\A1b\A1c\A1d\A1e\A1f\A1g\A1h\A1i\A1j\A1k\A1l\A1m\A1n\A1o\A1p\A1q\A1r\A1s\A1t\A1u\A1v\A1w\A1x\A1y\A1z\A1{\A1|\A1}\A1~    \A1\A1\A1\A2\A1\A3\A1\A4\A1\A5\A1\A6\A1\A7\A1\A8\A1\A9\A1\AA\A1\AB\A1\AC\A1\AD\A1\AE\A1\AF\A1\B0\A1\B1\A1\B2\A1\B3\A1\B4\A1\B5\A1\B6\A1\B7\A1\B8\A1\B9\A1\BA\A1\BB\A1\BC\A1\BD\A1\BE\A1\BF\A1\C0\A1\C1\A1¡áġšơǡȡɡʡˡ̡͡ΡϡСѡҡӡԡա֡סء١ڡۡܡݡޡߡ\E0\A1\E1\A1\E2\A1\E3\A1\E4\A1\E5\A1\E6\A1\E7\A1\E8\A1\E9\A1\EA\A1\EB\A1\EC\A1\ED\A1\EE\A1\EF\A1\F0\A1\F1\A1\F2\A1\F3\A1\F4\A1\F5\A1\F6\A1\F7\A1\F8\A1\F9\A1\FA\A1\FB\A1\FC\A1\FD\A1\FE 1\A2@\A2A\A2B\A2C\A2D\A2E\A2F\A2G\A2H\A2I\A2J\A2K\A2L\A2M\A2N\A2O\A2P\A2Q\A2R\A2S\A2T\A2U\A2V\A2W\A2X\A2Y\A2Z\A2[\A2\\A2]\A2^\A2_\A2`\A2a\A2b\A2c\A2d\A2e\A2f\A2g\A2h\A2i\A2j\A2k\A2l\A2m\A2n\A2o\A2p\A2q\A2r\A2s\A2t\A2u\A2v\A2w\A2x\A2y\A2z\A2{\A2|\A2}\A2~    \A2\A1\A2\A2\A2\A3\A2\A4\A2\A5\A2\A6\A2\A7\A2\A8\A2\A9\A2\AA\A2\AB\A2\AC\A2\AD\A2\AE\A2\AF\A2\B0\A2\B1\A2\B2\A2\B3\A2\B4\A2\B5\A2\B6\A2\B7\A2\B8\A2\B9\A2\BA\A2\BB\A2\BC\A2\BD\A2\BE\A2\BF\A2\C0\A2\C1\A2¢âĢŢƢǢȢɢʢˢ̢͢΢ϢТѢҢӢԢբ֢עآ٢ڢۢܢݢޢߢ\E0\A2\E1\A2\E2\A2\E3\A2\E4\A2\E5\A2\E6\A2\E7\A2\E8\A2\E9\A2\EA\A2\EB\A2\EC\A2\ED\A2\EE\A2\EF\A2\F0\A2\F1\A2\F2\A2\F3\A2\F4\A2\F5\A2\F6\A2\F7\A2\F8\A2\F9\A2\FA\A2\FB\A2\FC\A2\FD\A2\FE 2\A3@\A3A\A3B\A3C\A3D\A3E\A3F\A3G\A3H\A3I\A3J\A3K\A3L\A3M\A3N\A3O\A3P\A3Q\A3R\A3S\A3T\A3U\A3V\A3W\A3X\A3Y\A3Z\A3[\A3\\A3]\A3^\A3_\A3`\A3a\A3b\A3c\A3d\A3e\A3f\A3g\A3h\A3i\A3j\A3k\A3l\A3m\A3n\A3o\A3p\A3q\A3r\A3s\A3t\A3u\A3v\A3w\A3x\A3y\A3z\A3{\A3|\A3}\A3~    \A3\A1\A3\A2\A3\A3\A3\A4\A3\A5\A3\A6\A3\A7\A3\A8\A3\A9\A3\AA\A3\AB\A3\AC\A3\AD\A3\AE\A3\AF\A3\B0\A3\B1\A3\B2\A3\B3\A3\B4\A3\B5\A3\B6\A3\B7\A3\B8\A3\B9\A3\BA\A3\BB\A3\BC\A3\BD\A3\BE\A3\BF\A3\C0\A3\C1\A3£ãģţƣǣȣɣʣˣ̣ͣΣϣУѣңӣԣգ֣ףأ٣ڣۣܣݣޣߣ\E0\A3\E1\A3\E2\A3\E3\A3\E4\A3\E5\A3\E6\A3\E7\A3\E8\A3\E9\A3\EA\A3\EB\A3\EC\A3\ED\A3\EE\A3\EF\A3\F0\A3\F1\A3\F2\A3\F3\A3\F4\A3\F5\A3\F6\A3\F7\A3\F8\A3\F9\A3\FA\A3\FB\A3\FC\A3\FD\A3\FE 3\A4@\A4A\A4B\A4C\A4D\A4E\A4F\A4G\A4H\A4I\A4J\A4K\A4L\A4M\A4N\A4O\A4P\A4Q\A4R\A4S\A4T\A4U\A4V\A4W\A4X\A4Y\A4Z\A4[\A4\\A4]\A4^\A4
+	}
+*/
+
+	CFontInfo *curfont = GetFont(iFontHandle);
+	if(!curfont)
+	{
+		return;
+	}
+	curfont = RE_Font_GetVariant(curfont, &fScale);
+	iFontHandle = curfont->GetHandle() | (iFontHandle & ~SET_MASK);
+
+	float fScaleAsian = fScale;
+	float fAsianYAdjust = 0.0f;
+	if (Language_IsAsian() && fScale > 0.7f)
+	{
+		fScaleAsian = fScale * 0.75f;
+		fAsianYAdjust = ((curfont->GetPointSize() * fScale) - (curfont->GetPointSize() * fScaleAsian)) / 2.0f;
+	}
+
+	// Draw a dropshadow if required
+	if(iFontHandle & STYLE_DROPSHADOW)
+	{
+		offset = Round(curfont->GetPointSize() * fScale * 0.075f);
+
+		const vec4_t v4DKGREY2 = {0.15f, 0.15f, 0.15f, rgba?rgba[3]:1.0f};
+
+		gbInShadow = qtrue;
+		RE_Font_DrawString(ox + offset, oy + offset, psText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale);
+		gbInShadow = qfalse;
+	}
+
+	RE_SetColor( rgba );
+
+	// Now we take off the training wheels and become a big font renderer
+	// It's all floats from here on out
+	fox = ox;
+	foy = oy;
+
+	fx = fox;
+	foy += curfont->mbRoundCalcs ? Round((curfont->GetHeight() - (curfont->GetDescender() >> 1)) * fScale) : (curfont->GetHeight() - (curfont->GetDescender() >> 1)) * fScale;
+
+	qboolean bNextTextWouldOverflow = qfalse;
+	while (*psText && !bNextTextWouldOverflow)
+	{
+		unsigned int uiLetter = AnyLanguage_ReadCharFromString((char **)&psText);	// 'psText' ptr has been advanced now
+		switch( uiLetter )
+		{
+		case '^':
+			if (*psText >= '0' &&
+				*psText <= '9')
+			{
+				colour = ColorIndex(*psText++);
+				if (!gbInShadow)
+				{
+					vec4_t color;
+					Com_Memcpy( color, g_color_table[colour], sizeof( color ) );
+					color[3] = rgba ? rgba[3] : 1.0f;
+					RE_SetColor( color );
+				}
+			}
+			break;
+		case 10:						//linefeed
+			fx = fox;
+			foy += curfont->mbRoundCalcs ? Round(curfont->GetPointSize() * fScale) : curfont->GetPointSize() * fScale;
+			if (Language_IsAsian())
+			{
+				foy += 4.0f;	// this only comes into effect when playing in asian for "A long time ago in a galaxy" etc, all other text is line-broken in feeder functions
+			}
+			break;
+		case 13:						// Return
+			break;
+		case 32:						// Space
+			pLetter = curfont->GetLetter(' ');
+			fx += curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fScale) : pLetter->horizAdvance * fScale;
+			bNextTextWouldOverflow = (qboolean)(
+				iMaxPixelWidth != -1 &&
+				((fx - fox) > (float)iMaxPixelWidth));
+			break;
+
+		default:
+			pLetter = curfont->GetLetter( uiLetter, &hShader );			// Description of pLetter
+			if(!pLetter->width)
+			{
+				pLetter = curfont->GetLetter('.', &hShader);
+			}
+
+			float fThisScale = uiLetter > 255 ? fScaleAsian : fScale;
+			float fAdvancePixels = curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fThisScale) : pLetter->horizAdvance * fThisScale;
+			bNextTextWouldOverflow = (qboolean)(
+				iMaxPixelWidth != -1 &&
+				(((fx + fAdvancePixels) - fox) > (float)iMaxPixelWidth));
+			if (!bNextTextWouldOverflow)
+			{
+				// this 'mbRoundCalcs' stuff is crap, but the only way to make the font code work. Sigh...
+				//
+				fy = foy - (curfont->mbRoundCalcs ? Round(pLetter->baseline * fThisScale) : pLetter->baseline * fThisScale);
+
+				RE_StretchPic(curfont->mbRoundCalcs ? fx + Round(pLetter->horizOffset * fThisScale) : fx + pLetter->horizOffset * fThisScale, // float x
+								(uiLetter > 255) ? fy - fAsianYAdjust : fy,	// float y
+									//curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale * fAspectCorrection) :
+										pLetter->width * fThisScale * fAspectCorrection,	// float w
+									//curfont->mbRoundCalcs ? Round(pLetter->height * fThisScale * fAspectCorrection) :
+										pLetter->height * fThisScale, // float h
+								pLetter->s,						// float s1
+								pLetter->t,						// float t1
+								pLetter->s2,					// float s2
+								pLetter->t2,					// float t2
+								//lastcolour.c,
+								hShader							// qhandle_t hShader
+								);
+
+				fx += fAdvancePixels;
+			}
+			break;
+		}
+	}
+	//let it remember the old color //RE_SetColor(NULL);
+}
+#else
+void RE_Font_DrawString(int ox, int oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn, const float fAspectCorrection)
+{
+	RE_Font_DrawStringF( (float)ox, (float)oy, psText, rgba, iFontHandleIn, iMaxPixelWidth, fScaleIn, fAspectCorrection );
 }
 
 // The position is in 640x480 virtual units, which are several real pixels
 // apiece at high resolutions: text laid out one cell at a time (the console)
 // needs the fractions, or its spacing comes out uneven.
 //
-void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn)
+void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn, const float fAspectCorrection)
 {
 	static qboolean gbInShadow = qfalse;	// MUST default to this
 	float				fox, foy, fx, fy;
@@ -3390,26 +3768,26 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 //	// test code only
 //	if (GetLanguageEnum() == eTaiwanese)
 //	{
-//		psText = "Wp:�}�F�a �p�G���A�Ʊ�A���L�̻����@�˦�C";
+//		psText = "Wp:\B6}\B7F\A7a \BFp\B7G\B4\B5\A1A\A7Ʊ\E6\A7A\B9\B3\A5L\AD̻\A1\AA\BA\A4@\BC˦\E6\A1C";
 //	}
 //	else
 //	if (GetLanguageEnum() == eChinese)
 //	{
-//		//psText = "Ӷ��ս��II  Լ��?Ī��˹  ����ʧ��  ��Ҫ���û����趨�ı����  Ԥ��,S3 ѹ��,DXT1 ѹ��,DXT5 ѹ��,16 Bit,32 Bit";
-//		psText = "Ӷ��ս��II";
+//		//psText = "Ӷ\B1\F8ս\B3\A1II  Լ\BA\B2?Ī\C1\D6˹  \C8\CE\CE\F1ʧ\B0\DC  \C4\E3Ҫ\CC\D7\D3û\AD\C3\E6\C9趨\B5ı\E4\B8\FC\C2\F0\A3\BF  Ԥ\C9\E8,S3 ѹ\CB\F5,DXT1 ѹ\CB\F5,DXT5 ѹ\CB\F5,16 Bit,32 Bit";
+//		psText = "Ӷ\B1\F8ս\B3\A1II";
 //	}
 //	else
 //	if (GetLanguageEnum() == eThai)
 //	{
-//		//psText = "�ҵðҹ��Ե�ѳ���ص��ˡ�����������Ѻ�ѡ����·����Ѻ����������";
-//		psText = "�ҵðҹ��Ե";
-//		psText = "��������Ѻ";
-//		psText = "��������Ѻ   ��_�Թ_����_1415";
+//		//psText = "\C1ҵðҹ\BC\C5Ե\C0ѳ\B1\EC\CDص\CA\D2ˡ\C3\C3\C1\C3\CB\D1\CA\CA\D3\CB\C3Ѻ\CDѡ\A2\C3\D0\E4\B7·\D5\E8\E3\AA\E9\A1Ѻ\A4\CD\C1\BE\D4\C7\E0\B5\CD\C3\EC";
+//		psText = "\C1ҵðҹ\BC\C5Ե";
+//		psText = "\C3\CB\D1\CA\CA\D3\CB\C3Ѻ";
+//		psText = "\C3\CB\D1\CA\CA\D3\CB\C3Ѻ   \CD\D2_\A1Թ_\A4\CD\C3\EC\B7_1415";
 //	}
 //	else
 //	if (GetLanguageEnum() == eKorean)
 //	{
-//		psText = "Wp:��Ÿ���̴� �ָ�. �׵��� ���Ѵ�� �װ� ������ ����ϰڴ�.";
+//		psText = "Wp:\BC\EEŸ\C0\D3\C0̴\D9 \B8ָ\B0. \B1׵\E9\C0\CC \B8\BB\C7Ѵ\EB\B7\CE \B3װ\A1 \C0\DF\C7\D2\C1\F6 \B1\E2\B4\EB\C7ϰڴ\D9.";
 //	}
 //	else
 //	if (GetLanguageEnum() == eJapanese)
@@ -3421,14 +3799,14 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 //	else
 //	if (GetLanguageEnum() == eRussian)
 //	{
-////		//psText = "�� ������� ����� ����� ������ ��� � ������������ � ����� � ���������� ������."
-//		psText = "�� ������� ����� �����";
+////		//psText = "\CD\E0 \E2\E5\F0\F8\E8\ED\E5 \F5\EE\EB\EC\E0 \F1\F2\EE\E8\F2 \F1\F2\E0\F0\FB\E9 \E4\EE\EC \F1 \EF\F0\E8\E2\E8\E4\E5\ED\E8\FF\EC\E8 \E8 \E1\E0\F8\ED\FF \F1 \E2\EE\EB\F8\E5\E1\ED\FB\EC\E8 \F7\E0\F1\E0\EC\E8."
+//		psText = "\CD\E0 \E2\E5\F0\F8\E8\ED\E5 \F5\EE\EB\EC\E0 \F1\F2\EE\E8\F2";
 //	}
 //	else
 //	if (GetLanguageEnum() == ePolish)
 //	{
-//		psText = "za�o�ony w 1364 roku, jest najstarsz� polsk� uczelni� i nale�y...";
-//		psText = "za�o�ony nale�y";
+//		psText = "za\B3o\BFony w 1364 roku, jest najstarsz\B9 polsk\B9 uczelni\B9 i nale\BFy...";
+//		psText = "za\B3o\BFony nale\BFy";
 //	}
 
 
@@ -3449,54 +3827,21 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 	}
 
 	// Draw a dropshadow if required
-	if (iFontHandle & STYLE_DROPSHADOW)
+	if(iFontHandle & STYLE_DROPSHADOW)
 	{
-		if (cl_coloredTextShadows && cl_coloredTextShadows->integer) {
-			int i = 0, r = 0;
-			char dropShadowText[1024];
-			const vec4_t v4DKGREY2 = { 0.15f, 0.15f, 0.15f, rgba ? rgba[3] : 1.0f };
+		offset = Round(curfont->GetPointSize() * fScale * 0.075f);
 
-			offset = Round(curfont->GetPointSize() * fScale * 0.075f);
+		const vec4_t v4DKGREY2 = {0.15f, 0.15f, 0.15f, rgba?rgba[3]:1.0f};
 
-			//^blah stuff confuses shadows, so parse it out first
-			while (psText[i] && r < 1024) {
-				if (psText[i] == '^') {
-					if ((i < 1 || psText[i - 1] != '^') &&
-						(!psText[i + 1] || psText[i + 1] != '^')) { //If char before or after ^ is ^ then it prints ^ instead of accepting a colorcode
-						i += 2;
-					}
-				}
-
-				dropShadowText[r] = psText[i];
-				r++;
-				i++;
-			}
-			dropShadowText[r] = 0;
-
+		gbInShadow = qtrue;
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = true;
+		g_bFontShadowPass = true;
 #endif
-			RE_Font_DrawStringF(ox + offset, oy + offset, dropShadowText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale);
+		RE_Font_DrawStringF(ox + offset, oy + offset, psText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale, fAspectCorrection);
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = false;
+		g_bFontShadowPass = false;
 #endif
-		}
-		else
-		{
-			const vec4_t v4DKGREY2 = { 0.15f, 0.15f, 0.15f, rgba ? rgba[3] : 1.0f };
-
-			offset = Round(curfont->GetPointSize() * fScale * 0.075f);
-
-			gbInShadow = qtrue;
-#ifdef USE_FREETYPE
-			g_bFontShadowPass = true;
-#endif
-			RE_Font_DrawStringF(ox + offset, oy + offset, psText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale);
-#ifdef USE_FREETYPE
-			g_bFontShadowPass = false;
-#endif
-			gbInShadow = qfalse;
-		}
+		gbInShadow = qfalse;
 	}
 
 	RE_SetColor( rgba );
@@ -3515,7 +3860,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 	while (*psText && !bNextTextWouldOverflow)
 	{
 		int iAdvanceCount;
-		unsigned int uiLetter = AnyLanguage_ReadCharFromString( psText, &iAdvanceCount, NULL );
+		unsigned int uiLetter = AnyLanguage_ReadCharFromString( (char *)psText, &iAdvanceCount, NULL );
 		psText += iAdvanceCount;
 
 		switch( uiLetter )
@@ -3532,8 +3877,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			break;
 		case 32:						// Space
 			pLetter = curfont->GetLetter(' ');
-			fx += curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fScale) : pLetter->horizAdvance * fScale * tr.widthRatioCoef;
-
+			fx += curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fScale * fAspectCorrection) : pLetter->horizAdvance * fScale * fAspectCorrection;
 			bNextTextWouldOverflow = ( iMaxPixelWidth != -1 && ((fx-fox) > (float)iMaxPixelWidth) ) ? qtrue : qfalse; // yeuch
 			break;
 		case '_':	// has a special word-break usage if in Thai (and followed by a thai char), and should not be displayed, else treat as normal
@@ -3579,10 +3923,10 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			//
 			if (uiLetter == TIS_SARA_AM && GetLanguageEnum() == eThai)
 			{
-				fx -= curfont->mbRoundCalcs ? Round(7.0f * fThisScale) : 7.0f * fThisScale;
+				fx -= curfont->mbRoundCalcs ? Round(7.0f * fThisScale * fAspectCorrection) : 7.0f * fThisScale * fAspectCorrection;
 			}
 
-			float fAdvancePixels = curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fThisScale) : pLetter->horizAdvance * fThisScale;
+			float fAdvancePixels = curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fThisScale * fAspectCorrection) : pLetter->horizAdvance * fThisScale * fAspectCorrection;
 			bNextTextWouldOverflow = ( iMaxPixelWidth != -1 && (((fx+fAdvancePixels)-fox) > (float)iMaxPixelWidth) ) ? qtrue : qfalse; // yeuch
 			if (!bNextTextWouldOverflow)
 			{
@@ -3615,9 +3959,9 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 					}
 				}
 #endif
-				RE_StretchPic(curfont->mbRoundCalcs ? fx + Round(pLetter->horizOffset * fThisScale) : fx + pLetter->horizOffset * fThisScale, // float x
+				RE_StretchPic(curfont->mbRoundCalcs ? fx + Round(pLetter->horizOffset * fThisScale * fAspectCorrection) : fx + pLetter->horizOffset * fThisScale * fAspectCorrection, // float x
 								(uiLetter > (unsigned)g_iNonScaledCharRange) ? fy - fAsianYAdjust : fy,	// float y
-								curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale) : pLetter->width * fThisScale * tr.widthRatioCoef,	// float w
+								curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale * fAspectCorrection) : pLetter->width * fThisScale * fAspectCorrection,	// float w
 								curfont->mbRoundCalcs ? Round(pLetter->height * fThisScale) : pLetter->height * fThisScale, // float h
 								pLetter->s,						// float s1
 								pLetter->t,						// float t1
@@ -3627,17 +3971,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 								hShader							// qhandle_t hShader
 								);
 
-				if ( r_aspectCorrectFonts->integer == 1  || cl_ratioFix->integer == 1 ) {
-					fx += fAdvancePixels
-						* tr.widthRatioCoef;
-				}
-				else if ( r_aspectCorrectFonts->integer == 2 || cl_ratioFix->integer == 2 ) { // xD
-					fx += ceilf( fAdvancePixels
-						* tr.widthRatioCoef );
-				}
-				else {
-					fx += fAdvancePixels;
-				}
+				fx += fAdvancePixels;
 			}
 			break;
 		}
@@ -3647,8 +3981,9 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 	TTF_FlushUploads();	// glyphs this string rasterized must be uploaded before its quads get drawn
 #endif
 }
+#endif	// JK2_MODE
 
-static int RE_RegisterFont_Real(const char *psName)
+int RE_RegisterFont_Real(const char *psName)
 {
 	FontIndexMap_t::iterator it = g_mapFontIndexes.find(psName);
 	if (it != g_mapFontIndexes.end() )
@@ -3665,7 +4000,9 @@ static int RE_RegisterFont_Real(const char *psName)
 		{
 			int iFontIndex = g_iCurrentFontIndex - 1;
 			g_mapFontIndexes[psName] = iFontIndex;
+#ifndef JK2_MODE
 			pFont->m_iThisFont = iFontIndex;
+#endif
 			return iFontIndex;
 		}
 		else
@@ -3754,7 +4091,6 @@ void R_InitFonts(void)
 
 	r_fontSharpness = ri.Cvar_Get( "r_fontSharpness", "1", CVAR_ARCHIVE_ND, "" );
 
-	cl_coloredTextShadows = ri.Cvar_Get("cl_coloredTextShadows", "0", CVAR_ARCHIVE, "Toggle JK2 1.02-style colored text shadows");
 	r_fontCodepage = ri.Cvar_Get("r_fontCodepage", "0", CVAR_ARCHIVE_ND, "Windows codepage of text that is not UTF-8 (chat and names from other clients, old string files): 1250, 1251 or 1252; 0 = by se_language");
 #ifdef USE_FREETYPE
 	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "arialnb;twemoji;dejavusans-bold;wqy-zenhei;notosansthai-bold", CVAR_ARCHIVE_ND | CVAR_LATCH, "Fonts searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
@@ -3786,7 +4122,9 @@ void R_InitFonts(void)
 R_FontList_f
 ===============
 */
-void R_FontList_f( void ) {
+
+void R_FontList_f( void )
+{
 	Com_Printf ("------------------------------------\n");
 
 	FontIndexMap_t::iterator it;
@@ -3828,7 +4166,9 @@ void R_ShutdownFonts(void)
 	g_vFontArray.clear();
 	g_iCurrentFontIndex = 1;	// entry 0 is reserved for "missing/invalid"
 
+#ifndef JK2_MODE
 	g_ThaiCodes.Clear();
+#endif
 
 #ifdef USE_FREETYPE
 	for (int i = 0; i < g_iNumFallbacks; i++)
@@ -3865,13 +4205,13 @@ void R_ReloadFonts_f(void)
 	//
 	std::vector <sstring_t> vstrFonts;
 
-	int iFontToFind;
-	for (iFontToFind = 1; iFontToFind < g_iCurrentFontIndex; iFontToFind++)
+	int iFontToFind = 1;
+	for (; iFontToFind < g_iCurrentFontIndex; iFontToFind++)
 	{
-		FontIndexMap_t::iterator it;
+		FontIndexMap_t::iterator it = g_mapFontIndexes.begin();
 		CFontInfo *font = GetFont( iFontToFind );
 		if ( font && font->m_isVariant ) continue;
-		for (it = g_mapFontIndexes.begin(); it != g_mapFontIndexes.end(); ++it)
+		for (; it != g_mapFontIndexes.end(); ++it)
 		{
 			if (iFontToFind == (*it).second)
 			{
@@ -3879,7 +4219,7 @@ void R_ReloadFonts_f(void)
 				break;
 			}
 		}
-		if (it == g_mapFontIndexes.end() )
+		if ( it == g_mapFontIndexes.end() )
 		{
 			break;	// couldn't find this font
 		}
@@ -3893,13 +4233,13 @@ void R_ReloadFonts_f(void)
 		//
 		// and re-register our fonts in the same order as before (note that some menu items etc cache the string lengths so really a vid_restart is better, but this is just for my testing)
 		//
-		for (size_t iFont = 0; iFont < vstrFonts.size(); iFont++)
+		for (size_t font = 0; font < vstrFonts.size(); font++)
 		{
 #ifdef _DEBUG
-			int iNewFontHandle = RE_RegisterFont( vstrFonts[iFont].c_str() );
-			assert( iNewFontHandle == (int)(iFont+1) );
+			int iNewFontHandle = RE_RegisterFont( vstrFonts[font].c_str() );
+			assert( (unsigned)iNewFontHandle == font+1 );
 #else
-			RE_RegisterFont( vstrFonts[iFont].c_str() );
+			RE_RegisterFont( vstrFonts[font].c_str() );
 #endif
 		}
 		Com_Printf( "Done.\n" );
