@@ -1200,11 +1200,11 @@ static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
 }
 
 // ...and back again for the bitmap fonts, whose glyphs sit in codepage slots.
-// Returns the character unchanged when the codepage has no slot for it.
+// A character the codepage has no slot for shows as a question mark.
 //
 static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 {
-	if (uiLetter <= 0xFF)
+	if (uiLetter < 0x80)
 	{
 		return uiLetter;
 	}
@@ -1220,7 +1220,7 @@ static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 			{
 				if (g_cp1251[i] == uiLetter) return 0x80 + i;
 			}
-			break;
+			return '?';
 		case ePolish:
 		case eHungarian:
 		case eCzech:
@@ -1229,7 +1229,7 @@ static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 			{
 				if (g_cp1250[i] == uiLetter) return 0x80 + i;
 			}
-			break;
+			return '?';
 		case eWestern:
 			for (int i = 0; i < 32; i++)
 			{
@@ -1239,7 +1239,7 @@ static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 		default:
 			break;
 	}
-	return uiLetter;
+	return (uiLetter <= 0xFF) ? uiLetter : '?';
 }
 
 // takes char *, returns integer char at that point, and advances char * on by enough bytes to move
@@ -2979,8 +2979,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 	}
 
 	// characters arrive as Unicode: map them back onto the codepage slots the
-	// bitmap fonts of this language use, instead of blindly masking the
-	// codepoint down to garbage...
+	// bitmap fonts of this language use
 	const unsigned int uiSlot = Font_UnicodeToLegacyByte( uiLetter );
 
 	const glyphInfo_t* pGlyph = &mGlyphs[uiSlot & 0xff];
