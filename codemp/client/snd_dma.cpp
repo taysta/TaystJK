@@ -411,6 +411,19 @@ const GUID EAX_REVERB_EFFECT = { 0xcf95c8f, 0xa3cc, 0x4849, { 0xb0, 0xb6, 0x83, 
 \**************************************************************************************************/
 #endif /* USE_OPENAL */
 
+static qboolean S_UsingOpenAL( void ) {
+#ifdef USE_OPENAL
+	return (qboolean)s_UseOpenAL;
+#else
+	return qfalse;
+#endif
+}
+
+// Rate of the raw stream (music, cinematics). OpenAL's dma.speed only describes sfx data.
+static int S_RawSampleRate( void ) {
+	return S_UsingOpenAL() ? 44100 : dma.speed;
+}
+
 // instead of clearing a whole channel_t struct, we're going to skip the MP3SlidingDecodeBuffer[] buffer in the middle...
 //
 #ifndef offsetof
@@ -758,11 +771,45 @@ void S_ReloadAllUsedSounds(void)
 // Shutdown sound engine
 // =======================================================================
 
+#ifdef USE_OPENAL
+// Stops the raw stream source (channel 0) and frees its queued buffers.
+static void S_AL_FlushRawSource( void )
+{
+	ALuint buffer;
+	ALint processed = 0;
+	ALint size;
+
+	// Stopping marks every queued buffer as processed.
+	alSourceStop(s_channels[0].alSource);
+	alGetSourcei(s_channels[0].alSource, AL_BUFFERS_PROCESSED, &processed);
+	while (processed-- > 0)
+	{
+		alSourceUnqueueBuffers(s_channels[0].alSource, 1, &buffer);
+		alGetBufferi(buffer, AL_SIZE, &size);
+		alDeleteBuffers(1, &buffer);
+		s_soundtime += (size >> 2);	// as in AL_UpdateRawSamples
+	}
+}
+#endif
+
 void S_Shutdown( void )
 {
 	if ( !s_soundStarted ) {
 		return;
 	}
+
+#ifdef USE_OPENAL
+	// Delete the sources first; AL refuses to delete buffers still attached to them.
+	if (s_UseOpenAL && s_numChannels > 0)
+	{
+		S_AL_FlushRawSource();
+
+		for (int i = 0; i < s_numChannels; i++)
+		{
+			alDeleteSources(1, &(s_channels[i].alSource));
+		}
+	}
+#endif
 
 	S_FreeAllSFXMem();
 	S_UnCacheDynamicMusic();
@@ -771,11 +818,6 @@ void S_Shutdown( void )
 	if (s_UseOpenAL)
 	{
 		int i, j;
-		// Release all the AL Sources (including Music channel (Source 0))
-		for (i = 0; i < s_numChannels; i++)
-		{
-			alDeleteSources(1, &(s_channels[i].alSource));
-		}
 
 		// Release Streaming AL Buffers
 		channel_t *ch = s_channels + 1;
@@ -1664,7 +1706,9 @@ void S_StartSound(const vec3_t origin, int entityNum, int entchannel, sfxHandle_
 		return;
 	}
 
-	if ( (com_minimized->integer || com_unfocused->integer) && snd_mute_losefocus->integer ) { //entchannel != CHAN_MUSIC ?
+	// Sounds started while muted would all play at once when the window comes back.
+	// OpenAL keeps playing while muted, so it doesn't need this.
+	if ( (com_minimized->integer || com_unfocused->integer) && snd_mute_losefocus->integer && !S_UsingOpenAL() ) {
 		return;
 	}
 
@@ -1935,6 +1979,10 @@ void S_StopSounds(void)
 	{
 		int i; //, j;
 		channel_t *ch = s_channels;
+		if (s_numChannels > 0)
+		{
+			S_AL_FlushRawSource();
+		}
 		for (i = 0; i < s_numChannels; i++, ch++)
 		{
 			alSourceStop(s_channels[i].alSource);
@@ -2298,7 +2346,7 @@ void S_RawSamples( int samples, int rate, int width, int channels, const byte *d
 		s_rawend = s_soundtime;
 	}
 
-	scale = (float)rate / dma.speed;
+	scale = (float)rate / S_RawSampleRate();
 
 //Com_Printf ("%i < %i < %i\n", s_soundtime, s_paintedtime, s_rawend);
 	if (channels == 2 && width == 2)
@@ -3666,12 +3714,12 @@ void AL_UpdateRawSamples()
 
 			if (size > largestBufferSize)
 			{
-				alBufferData(buffer, AL_FORMAT_STEREO16, (char*)(s_rawdata + ((iterations * largestBufferSize)>>1)), largestBufferSize, 22050);
+				alBufferData(buffer, AL_FORMAT_STEREO16, (char*)(s_rawdata + ((iterations * largestBufferSize)>>1)), largestBufferSize, S_RawSampleRate());
 				size -= largestBufferSize;
 			}
 			else
 			{
-				alBufferData(buffer, AL_FORMAT_STEREO16, (char*)(s_rawdata + ((iterations * largestBufferSize)>>1)), size, 22050);
+				alBufferData(buffer, AL_FORMAT_STEREO16, (char*)(s_rawdata + ((iterations * largestBufferSize)>>1)), size, S_RawSampleRate());
 				size = 0;
 			}
 
@@ -4285,7 +4333,7 @@ static qboolean S_StartBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolean
 			//
 			memset(&pMusicInfo->streamMP3_Bgrnd,0,sizeof(pMusicInfo->streamMP3_Bgrnd));
 			char *psError = C_MP3Stream_DecodeInit( &pMusicInfo->streamMP3_Bgrnd, pbMP3DataSegment, pMusicInfo->iLoadedDataLen,
-													dma.speed,
+													S_RawSampleRate(),
 													16,		// sfx->width * 8,
 													qtrue	// bStereoDesired
 													);
@@ -4307,7 +4355,7 @@ static qboolean S_StartBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolean
 
 				pMusicInfo->s_backgroundInfo.format		= WAV_FORMAT_MP3;	// not actually used this way, but just ensures we don't match one of the legit formats
 				pMusicInfo->s_backgroundInfo.channels	= 2;		// always, for our MP3s when used for music (else 1 for FX)
-				pMusicInfo->s_backgroundInfo.rate		= dma.speed;
+				pMusicInfo->s_backgroundInfo.rate		= S_RawSampleRate();
 				pMusicInfo->s_backgroundInfo.width		= 2;		// always, for our MP3s
 				pMusicInfo->s_backgroundInfo.samples	= pMusicInfo->sfxMP3_Bgrnd.iSoundLengthInSamples;
 				pMusicInfo->s_backgroundSamples			= pMusicInfo->sfxMP3_Bgrnd.iSoundLengthInSamples;
@@ -4837,7 +4885,7 @@ static qboolean S_UpdateBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolea
 		bufferSamples = MAX_RAW_SAMPLES - (s_rawend - s_soundtime);
 
 		// decide how much data needs to be read from the file
-		fileSamples = bufferSamples * pMusicInfo->s_backgroundInfo.rate / dma.speed;
+		fileSamples = bufferSamples * pMusicInfo->s_backgroundInfo.rate / S_RawSampleRate();
 
 		// don't try to play if there are no more samples in the file
 		if (!fileSamples) {
