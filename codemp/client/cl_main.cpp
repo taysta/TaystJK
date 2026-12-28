@@ -2657,6 +2657,26 @@ static void CL_ShutdownRef( qboolean restarting ) {
 }
 
 /*
+====================
+CL_AnyLanguage_ReadCharFromString
+
+The renderer returns characters as Unicode. Game modules have always been given
+the character's own bytes instead, and existing mods rebuild strings from that,
+so give them those for everything they can hold (up to two bytes).
+====================
+*/
+unsigned int CL_AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation ) {
+	const unsigned int	uiLetter = re->AnyLanguage_ReadCharFromString( psText, piAdvanceCount, pbIsTrailingPunctuation );
+	const byte			*b = (const byte *)psText;
+
+	switch ( *piAdvanceCount ) {
+		case 1:		return b[0];
+		case 2:		return ( b[0] << 8 ) | b[1];
+		default:	return uiLetter;
+	}
+}
+
+/*
 ============
 CL_InitRenderer
 ============

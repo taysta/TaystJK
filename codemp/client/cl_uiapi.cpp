@@ -1116,7 +1116,7 @@ intptr_t CL_UISystemCalls( intptr_t *args ) {
 		return re->Language_UsesSpaces();
 
 	case UI_ANYLANGUAGE_READCHARFROMSTRING:
-		return re->AnyLanguage_ReadCharFromString( (const char *)VMA(1), (int *) VMA(2), (qboolean *) VMA(3) );
+		return CL_AnyLanguage_ReadCharFromString( (const char *)VMA(1), (int *) VMA(2), (qboolean *) VMA(3) );
 
 	case UI_PC_ADD_GLOBAL_DEFINE:
 		return botlib_export->PC_AddGlobalDefine( (char *)VMA(1) );
@@ -1414,7 +1414,7 @@ void CL_BindUI( void ) {
 
 		uii.R_Language_IsAsian					= re->Language_IsAsian;
 		uii.R_Language_UsesSpaces				= re->Language_UsesSpaces;
-		uii.R_AnyLanguage_ReadCharFromString	= re->AnyLanguage_ReadCharFromString;
+		uii.R_AnyLanguage_ReadCharFromString	= CL_AnyLanguage_ReadCharFromString;
 
 		uii.R_AddLightToScene					= re->AddLightToScene;
 		uii.R_AddPolysToScene					= re->AddPolyToScene;

@@ -296,8 +296,7 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 
 			uiLetter = trap->R_AnyLanguage_ReadCharFromString(psText, &iAdvanceCount, &bIsTrailingPunctuation);
 
-			// (copy the character's own bytes: they can't be rebuilt from the
-			// letter, which is Unicode whatever the encoding of the string)
+			// (copy the character's own bytes: UTF-8 takes up to four)
 			while (iAdvanceCount-- > 0 && psOut < &sTemp[sizeof(sTemp)-1])
 			{
 				*psOut++ = *psText++;
