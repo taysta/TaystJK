@@ -3565,6 +3565,24 @@ shader_t *R_FindShader( const char *name, const int *lightmapIndex, const byte *
 	return FinishShader();
 }
 
+#ifdef USE_FREETYPE
+// A 2D shader over an existing image: alpha-blended, no depth test, tinted by the vertex colour
+qhandle_t RE_Register2DShaderFromImage( const char *name, image_t *image ) {
+	ClearGlobalShader();
+	Q_strncpyz( shader.name, name, sizeof( shader.name ) );
+	memcpy( shader.lightmapIndex, lightmaps2d, sizeof( shader.lightmapIndex ) );
+	memcpy( shader.styles, stylesDefault, sizeof( shader.styles ) );
+
+	stages[0].bundle[0].image = image;
+	stages[0].active = true;
+	stages[0].rgbGen = CGEN_VERTEX;
+	stages[0].alphaGen = AGEN_VERTEX;
+	stages[0].stateBits = GLS_DEPTHTEST_DISABLE | GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA;
+
+	return FinishShader()->index;
+}
+#endif
+
 /*
 ====================
 RE_RegisterShader

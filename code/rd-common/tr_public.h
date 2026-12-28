@@ -30,7 +30,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "../ghoul2/G2.h"
 #include "../ghoul2/ghoul2_gore.h"
 
-#define	REF_API_VERSION		18
+#define	REF_API_VERSION		19
 
 typedef struct {
 	void				(QDECL *Printf)						( int printLevel, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));
@@ -375,6 +375,10 @@ typedef struct {
 	// Performance analysis (perform anal)
 	void		(*G2Time_ResetTimers)(void);
 	void		(*G2Time_ReportTimers)(void);
+	// Font_DrawString at a fractional virtual-screen position
+	void	(*Font_DrawStringF)(float x, float y, const char *s, const float *rgba, const int iFontHandle, int iMaxPixelWidth, const float scale, const float fAspect);
+	// whether text is read as UTF-8: only when there is a TTF/OTF font to draw it with
+	qboolean	(*Font_ReadsUTF8)( void );
 } refexport_t;
 
 // this is the only function actually exported at the linker level
