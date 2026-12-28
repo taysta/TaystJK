@@ -2207,6 +2207,7 @@ void S_AddAmbientLoopingSound( const vec3_t origin, unsigned char volume, sfxHan
 	loopSounds[numLoopSounds].doppler = qfalse;
 	loopSounds[numLoopSounds].dopplerScale = 1.0;
 	loopSounds[numLoopSounds].sfx = sfx;
+	loopSounds[numLoopSounds].entnum = ENTITYNUM_NONE;	// ambient loops have no owning entity
 	assert(!sfx->pMP3StreamHeader);
 
 	//TODO: Calculate the distance falloff
@@ -2272,6 +2273,7 @@ void S_AddLoopSounds (void)
 		ch->rightvol = right_total;
 		ch->loopSound = qtrue;	// remove next frame
 		ch->thesfx = loop->sfx;
+		ch->entnum = loop->entnum;	// keys the persistent doppler-loop cursor in the mixer
 
 		ch->doppler = loop->doppler;
 		ch->dopplerScale = loop->dopplerScale;
@@ -3073,11 +3075,11 @@ void S_Update_(void) {
 				alSourcei(s_channels[source].alSource, AL_SOURCE_RELATIVE, AL_TRUE);
 				if (ch->entchannel == CHAN_ANNOUNCER)
 				{
-					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.0f);
+					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.0f);
 				}
 				else
 				{
-					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volumeVoice->value) / 255.0f);
+					alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volumeVoice->value * volume->value) / 255.0f);
 				}
 			}
 			else
@@ -3124,7 +3126,7 @@ void S_Update_(void) {
 				S_AL_SetSourceAttenuation(s_channels[source].alSource, ch->entchannel);
 
 				const bool voice = ch->entchannel == CHAN_VOICE || ch->entchannel == CHAN_VOICE_ATTEN;
-				alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * (voice ? s_volumeVoice : s_volume)->value) / 255.0f);
+				alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * (voice ? s_volumeVoice : s_volume)->value * volume->value) / 255.0f);
 			}
 
 			if (s_bEALFileLoaded)
@@ -3508,7 +3510,7 @@ void UpdateLoopingSounds()
 						if (ch->master_vol != loop->volume)
 						{
 							ch->master_vol = loop->volume;
-							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 						}
 
 						ch->bProcessed = true;
@@ -3524,7 +3526,7 @@ void UpdateLoopingSounds()
 						if (ch->master_vol != loop->volume)
 						{
 							ch->master_vol = loop->volume;
-							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+							alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 						}
 
 						break;
@@ -3557,7 +3559,7 @@ void UpdateLoopingSounds()
 					alSourcefv(s_channels[i].alSource, AL_POSITION, pos);
 
 					ch->master_vol = loop->volume;
-					alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.f);
+					alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
 
 					if (s_bEALFileLoaded)
 						UpdateEAXBuffer(ch);
@@ -3630,7 +3632,7 @@ void UpdateLoopingSounds()
 			alSourcefv(s_channels[source].alSource, AL_POSITION, pos);
 			alSourcei(s_channels[source].alSource, AL_LOOPING, AL_TRUE);
 			S_AL_SetSourceAttenuation(s_channels[source].alSource, ch->entchannel);
-			alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value) / 255.0f);
+			alSourcef(s_channels[source].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.0f);
 			alSourcei(s_channels[source].alSource, AL_SOURCE_RELATIVE, ch->fixed_origin ? AL_TRUE : AL_FALSE);
 
 			if (s_bEALFileLoaded)
