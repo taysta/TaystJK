@@ -1272,33 +1272,9 @@ void Con_DrawNotify (void)
 			chattext = SE_GetString("MP_SVGAME", "SAY");
 		}
 
-		// con_chatFont: draw the chat prompt and input with the outline font
-		// fonts/charsgrid_med.ttf (when there is one) instead of the stretched
-		// charset grid, which keeps the typeface and gains the resolution.
-		static cvar_t *con_chatFont = NULL;
-		if ( !con_chatFont ) {
-			con_chatFont = Cvar_Get( "con_chatFont", "1", CVAR_ARCHIVE, "Chat input line: 0 = charset grid, 1 = fonts/charsgrid_med_wide.ttf when present" );
-		}
-		const int iChatFontHeight = cls.chatFont ? re->Font_HeightPixels( cls.chatFont, 1.0f ) : 0;
-
-		if ( con_chatFont->integer && iChatFontHeight > 0 )
-		{
-			// as tall as the grid's characters
-			const float fChatScale = (float)BIGCHAR_HEIGHT / (float)iChatFontHeight;
-			const float fChatX = 8 * cls.widthRatioCoef;
-
-			SCR_DrawFontStringShadowed( fChatX, v, chattext, chatColour, cls.chatFont, -1, fChatScale );
-			Field_FontDraw( &chatField,
-				fChatX + re->Font_StrLenPixels( chattext, cls.chatFont, fChatScale ) + re->Font_StrLenPixels( "a", cls.chatFont, fChatScale ),
-				v, fChatScale, cls.chatFont | STYLE_DROPSHADOW, chatColour, qtrue );
-		}
-		else
-		{
-		SCR_DrawStringExt2(8 * cls.widthRatioCoef, v, BIGCHAR_WIDTH*cls.widthRatioCoef, BIGCHAR_HEIGHT, chattext, chatColour, qfalse, qfalse);
-		skip = strlen(chattext) + 1;
+		skip = Field_DrawPrompt( chattext, 8, v ) + 1;
 		Field_BigDraw( &chatField, skip * BIGCHAR_WIDTH, v,
 			SCREEN_WIDTH - ( skip + 1 ) * BIGCHAR_WIDTH, qtrue, qtrue );
-		}
 
 		v += BIGCHAR_HEIGHT;
 	}

@@ -359,8 +359,7 @@ typedef struct clientStatic_s {
 	qhandle_t	whiteShader;
 	qhandle_t	consoleShader;
 	int			consoleFont;
-	int			gridFont;			// outline remake of the charset grid's typeface, 0 if there is none
-	int			chatFont;			// the same at double width, as the chat input line stretches the grid
+	int			gridFont;			// outline version of the charset grid, for the console and the chat input line; 0 if there is none
 
 	// Cursor
 	qboolean	cursorActive;

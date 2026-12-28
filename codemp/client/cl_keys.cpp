@@ -431,7 +431,7 @@ typedef struct fieldFont_s {
 // before it, so that it is as evenly spaced as the console's rows.
 // x/y are what the grid drawing takes: real pixels for the console field,
 // virtual 640x480 units for the chat field.
-static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int cursorBytes, float x, float y, qboolean small, qboolean showCursor ) {
+static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int cursorBytes, int x, int y, qboolean small, qboolean showCursor ) {
 	const int	iFont = ff->font;
 	const char	*p = str;
 	int			column = 0;
@@ -474,7 +474,7 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 				SCR_DrawFontString( con.xadjust * (x + column * con.charWidth) + fOffset, con.yadjust * y - ff->rise, seq, colorWhite, iFont, -1, ff->scale, fStretch );
 			} else {
 				// (shadowed like the grid characters either side of it)
-				SCR_DrawFontStringShadowed( ( ff->image ? x * cls.widthRatioCoef : x ) + column * ff->cell + fOffset, y - ff->rise, seq, chatColour, iFont, -1, ff->scale, fStretch );
+				SCR_DrawFontStringShadowed( x * cls.widthRatioCoef + column * ff->cell + fOffset, y - ff->rise, seq, chatColour, iFont, -1, ff->scale, fStretch );
 			}
 			column += columns;
 		}
@@ -487,14 +487,6 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 		if ( small ) {
 			re->SetColor( colorWhite );
 			SCR_DrawSmallChar( x + cursorColumn * con.charWidth, y, seq[0] );
-		} else if ( !ff->image ) {
-			const float cursorX = x + cursorColumn * ff->cell;
-			const float cellH = re->Font_HeightPixels( iFont, ff->scale );
-			const float cursorY = kg.key_overstrikeMode ? y : y + cellH;
-			const float cursorH = kg.key_overstrikeMode ? cellH : 2.0f;	// full block, or a bar right below the line
-			const vec4_t black = { 0.0f, 0.0f, 0.0f, chatColour[3] };
-			SCR_FillRect( cursorX + 2, cursorY + 2, ff->cell, cursorH, black );
-			SCR_FillRect( cursorX, cursorY, ff->cell, cursorH, chatColour );
 		} else {
 			SCR_DrawStringExt2((x + cursorColumn*BIGCHAR_WIDTH)*cls.widthRatioCoef, y, BIGCHAR_WIDTH*cls.widthRatioCoef, BIGCHAR_HEIGHT, seq, chatColour, qfalse, qfalse);
 		}
@@ -585,44 +577,79 @@ static int Field_Scroll( field_t *edit, const fieldFont_t *ff, int *drawLen ) {
 	return start;
 }
 
+// The console field and the chat field with its prompt use the console's font,
+// the chat ones at double width, as they stretch the charset image
+static void Field_SetUpFont( fieldFont_t *ff, qboolean small ) {
+	const int fontMode = Con_FontMode();
+
+	Com_Memset( ff, 0, sizeof( *ff ) );
+	ff->cell = small ? con.charWidth * con.xadjust : BIGCHAR_WIDTH * cls.widthRatioCoef;	// virtual units
+	ff->stretch = 1.0f;
+	ff->mono = qtrue;
+	if ( !fontMode ) {
+		return;		// the charset image alone
+	}
+
+	ff->font = ( fontMode == 1 && cls.gridFont ) ? cls.gridFont : cls.consoleFont;
+	ff->grid = qtrue;
+	ff->image = (qboolean)( fontMode == 1 && !cls.gridFont );
+	ff->mono = Con_FontIsMono( ff->font );
+	if ( ff->image || !ff->mono ) {
+		Con_GridFontLayout( ff->font, ff->cell, small ? con.charHeight * con.yadjust : BIGCHAR_HEIGHT, &ff->scale, &ff->stretch, &ff->rise );
+	} else if ( small ) {
+		ff->scale = Con_FontScale( ff->font );
+	} else {
+		const float tenChars = Con_FontStrWidth( "aaaaaaaaaa", ff->font, 1.0f, 1.0f );
+		ff->scale = ( tenChars > 0.0f ) ? ff->cell * 0.5f * 10.0f / tenChars : 1.0f;
+		ff->stretch = 2.0f;
+	}
+}
+
+// whether text needs more than the charset image
+static qboolean Field_NeedsFont( const fieldFont_t *ff, const char *text ) {
+	if ( !ff->grid ) {
+		return qfalse;
+	}
+	if ( !ff->image ) {
+		return qtrue;
+	}
+	for ( ; *text; text++ ) {
+		if ( *text & 0x80 ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+int Field_DrawPrompt( const char *text, int x, int y ) {
+	fieldFont_t	ff;
+	float		cells = 0.0f;
+
+	Field_SetUpFont( &ff, qfalse );
+	for ( const char *p = text; *p; ) {
+		int advance;
+		cells += Field_CharCells( &ff, p, &advance );
+		p += advance;
+	}
+	if ( Field_NeedsFont( &ff, text ) ) {
+		Field_DrawGridded( &ff, text, 0, x, y, qfalse, qfalse );
+	} else {
+		SCR_DrawStringExt2( x * cls.widthRatioCoef, y, BIGCHAR_WIDTH * cls.widthRatioCoef, BIGCHAR_HEIGHT, text, chatColour, qfalse, qfalse );
+	}
+	return (int)cells;
+}
+
 void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean showCursor, qboolean noColorEscape ) {
 	int		drawLen;
 	int		prestep;
 	int		cursorChar;
 	char	str[MAX_STRING_CHARS];
 	int		i;
-	qboolean	useFont = Con_UseFontSystem();
-	const int	fontMode = Con_FontMode();
-
 	const qboolean	small = (qboolean)( size == con.charWidth );
 	fieldFont_t		ff;
 
-	Com_Memset( &ff, 0, sizeof( ff ) );
-	ff.cell = small ? con.charWidth * con.xadjust : BIGCHAR_WIDTH * cls.widthRatioCoef;	// virtual units
-	ff.stretch = 1.0f;
+	Field_SetUpFont( &ff, small );
 	ff.room = edit->widthInChars - 1;	// - 1 so there is always a space for the cursor
-	ff.mono = qtrue;
-	if ( small && ( useFont || ( fontMode == 1 && cls.gridFont ) ) ) {
-		ff.font = useFont ? cls.consoleFont : cls.gridFont;
-		ff.scale = Con_FontScale( ff.font );
-		ff.grid = qtrue;
-		ff.mono = Con_FontIsMono( ff.font );
-		if ( !ff.mono ) {
-			Con_GridFontLayout( ff.font, ff.cell, con.charHeight * con.yadjust, &ff.scale, &ff.stretch, &ff.rise );
-		}
-	} else if ( useFont ) {
-		const int iTenChars = re->Font_StrLenPixels( "aaaaaaaaaa", cls.consoleFont, 1.0f );
-
-		if ( iTenChars > 0 ) {
-			ff.font = cls.consoleFont;
-			ff.scale = BIGCHAR_WIDTH * 10.0f / iTenChars;
-		}
-	} else if ( fontMode == 1 ) {
-		ff.font = cls.consoleFont;
-		ff.grid = ff.image = qtrue;
-		Con_GridFontLayout( ff.font, ff.cell, small ? con.charHeight * con.yadjust : BIGCHAR_HEIGHT, &ff.scale, &ff.stretch, &ff.rise );
-	}
-
 	prestep = Field_Scroll( edit, &ff, &drawLen );
 
 	// extract <drawLen> characters from the field at <prestep>
@@ -633,74 +660,9 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 	Com_Memcpy( str, edit->buffer + prestep, drawLen );
 	str[ drawLen ] = 0;
 
-	if ( ff.grid ) {
-		for ( i = 0; i < drawLen; i++ ) {
-			if ( !ff.image || ( noColorEscape && ( str[i] & 0x80 ) ) ) {
-				Field_DrawGridded( &ff, str, edit->cursor - prestep, x, y, small, showCursor );
-				return;
-			}
-		}
-	}
-
-	if (useFont) {
-		// font system path: UTF-8 capable, proportional, TTF-friendly...
-		const int	iFont = cls.consoleFont;
-		const int	iTenChars = re->Font_StrLenPixels("aaaaaaaaaa", iFont, 1.0f);
-
-		if (iTenChars > 0) {
-			// legacy quirk: the console field (small) is positioned in real pixels,
-			// while the chat field (big) is positioned in virtual 640x480 units...
-			const float fVirtualX = (size == con.charWidth) ? con.xadjust * x : x * cls.widthRatioCoef;
-			const float fVirtualY = (size == con.charWidth) ? con.yadjust * y : (float)y;
-			// (the chat field passes its width in pixels as "size", not a cell width)
-			const float fCellW = (size == con.charWidth) ? (float)size * con.xadjust : (float)BIGCHAR_WIDTH;	// (see Con_FontScale)
-
-			// match ten glyph cells of the grid, same normalisation Raven used...
-			const float fScale = fCellW * 10.0f / (float)iTenChars;
-
-			// the chat field (big) keeps the black shadow the grid drew it with
-			const qboolean	shadowed = (qboolean)(size != con.charWidth);
-			const float		*textColour = shadowed ? chatColour : colorWhite;
-
-			if (shadowed) {
-				SCR_DrawFontStringShadowed(fVirtualX, fVirtualY, str, textColour, iFont, -1, fScale);
-			} else {
-				SCR_DrawFontString(fVirtualX, fVirtualY, str, textColour, iFont, -1, fScale);
-			}
-
-			// draw the cursor at the measured width of the text before it...
-			if (showCursor && !((int)(cls.realtime >> 8) & 1)) {
-				char	sToCursor[MAX_STRING_CHARS];
-				int		iPrefixBytes = edit->cursor - prestep;
-
-				if (iPrefixBytes < 0) {
-					iPrefixBytes = 0;
-				}
-				if (iPrefixBytes > drawLen) {
-					iPrefixBytes = drawLen;
-				}
-
-				Com_Memcpy(sToCursor, str, iPrefixBytes);
-				sToCursor[iPrefixBytes] = 0;
-
-				// cursor geometry straight from the font metrics, in the same
-				// virtual 640x480 space Font_DrawString and SCR_FillRect use...
-				const float fCursorX = fVirtualX + (float)re->Font_StrLenPixels(sToCursor, iFont, fScale);
-				const float fCursorW = (float)re->Font_StrLenPixels("a", iFont, fScale);
-				const float fCellH = (float)re->Font_HeightPixels(iFont, fScale);
-
-				const float fCursorY = kg.key_overstrikeMode ? fVirtualY : fVirtualY + fCellH;
-				const float fCursorH = kg.key_overstrikeMode ? fCellH : 2.0f;	// full block, or a bar right below the line
-
-				if (shadowed) {
-					const vec4_t black = { 0.0f, 0.0f, 0.0f, textColour[3] };
-					SCR_FillRect(fCursorX + 2, fCursorY + 2, fCursorW, fCursorH, black);
-				}
-				SCR_FillRect(fCursorX, fCursorY, fCursorW, fCursorH, textColour);
-			}
-			return;
-		}
-		// font missing/broken: fall through to the legacy grid below...
+	if ( Field_NeedsFont( &ff, str ) ) {
+		Field_DrawGridded( &ff, str, edit->cursor - prestep, x, y, small, showCursor );
+		return;
 	}
 
 	// draw it
@@ -735,86 +697,6 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 			str[1] = 0;
 			SCR_DrawStringExt2((x + (edit->cursor - prestep - i)*BIGCHAR_WIDTH)*cls.widthRatioCoef, y, BIGCHAR_WIDTH*cls.widthRatioCoef, BIGCHAR_HEIGHT, str, chatColour, qfalse, qfalse);
 		}
-	}
-}
-
-/*
-===================
-Field_FontDraw
-
-Draws an edit field through the font system instead of the charset grid:
-proportional, drawn at the display's resolution, UTF-8 capable.
-x, y are in virtual 640x480 units.
-===================
-*/
-void Field_FontDraw( field_t *edit, float x, float y, float scale, int font, const float *color, qboolean showCursor ) {
-	char		str[MAX_STRING_CHARS];
-	fieldFont_t	ff;
-	int			drawLen;
-
-	Com_Memset( &ff, 0, sizeof( ff ) );
-	ff.font = font & ~STYLE_DROPSHADOW;
-	ff.scale = scale;
-	ff.stretch = 1.0f;
-	ff.cell = ( edit == &chatField ) ? BIGCHAR_WIDTH * cls.widthRatioCoef : con.charWidth * con.xadjust;
-	ff.room = edit->widthInChars - 1;	// - 1 so there is always a space for the cursor
-	ff.mono = qtrue;
-	// letters that a monospaced font has only in other widths, or not at all, go
-	// in cells like the rest
-	ff.grid = Con_FontIsMono( ff.font );
-	if ( ff.grid ) {
-		const float room = ff.room * ff.cell;
-
-		ff.cell = Con_FontStrWidth( "a", ff.font, scale, 1.0f );
-		ff.room = floorf( room / ff.cell );
-	}
-	const int prestep = Field_Scroll( edit, &ff, &drawLen );
-
-	if ( drawLen >= MAX_STRING_CHARS ) {
-		return;
-	}
-	Com_Memcpy( str, edit->buffer + prestep, drawLen );
-	str[drawLen] = 0;
-
-	if ( ff.grid && edit == &chatField ) {
-		Field_DrawGridded( &ff, str, edit->cursor - prestep, x, y, qfalse, showCursor );
-		return;
-	}
-
-	// STYLE_DROPSHADOW here means the black shadow the charset grid drew
-	// (see SCR_DrawFontStringShadowed), not the font system's fainter one
-	const qboolean shadowed = (qboolean)( ( font & STYLE_DROPSHADOW ) != 0 );
-	font &= ~STYLE_DROPSHADOW;
-
-	if ( shadowed ) {
-		SCR_DrawFontStringShadowed( x, y, str, color, font, -1, scale );
-	} else {
-		SCR_DrawFontString( x, y, str, color, font, -1, scale );
-	}
-
-	if ( showCursor && !((int)( cls.realtime >> 8 ) & 1) ) {
-		int prefix = edit->cursor - prestep;
-
-		if ( prefix < 0 ) {
-			prefix = 0;
-		}
-		if ( prefix > drawLen ) {
-			prefix = drawLen;
-		}
-		str[prefix] = 0;
-
-		const float cursorX = x + re->Font_StrLenPixels( str, font, scale );
-		const float cursorW = re->Font_StrLenPixels( "a", font, scale );
-		const float cellH = re->Font_HeightPixels( font, scale );
-
-		const float cursorY = kg.key_overstrikeMode ? y : y + cellH;
-		const float cursorH = kg.key_overstrikeMode ? cellH : 2.0f;	// full block, or a bar right below the line
-
-		if ( shadowed ) {
-			const vec4_t black = { 0.0f, 0.0f, 0.0f, color ? color[3] : 1.0f };
-			SCR_FillRect( cursorX + 2, cursorY + 2, cursorW, cursorH, black );
-		}
-		SCR_FillRect( cursorX, cursorY, cursorW, cursorH, color );
 	}
 }
 
