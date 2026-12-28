@@ -89,14 +89,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:374](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L374) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1624](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1624) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1684](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1684) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:842](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L842) (Cvar_Get)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1198](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1198)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1201](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1201)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1325](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1325)
-- behavior: [codemp/rd-vanilla/tr_cmds.cpp:398](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_cmds.cpp#L398)
-- behavior: [codemp/rd-vanilla/tr_init.cpp:1358](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1358)
+- registration: [codemp/rd-dedicated/tr_init.cpp:374](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L374) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1626](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1626) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1684](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1684) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:842](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L842) (Cvar_Get)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1199](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1199)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1202](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1202)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1326](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1326)
+- behavior: [codemp/rd-vanilla/tr_cmds.cpp:398](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_cmds.cpp#L398)
+- behavior: [codemp/rd-vanilla/tr_init.cpp:1358](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1358)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

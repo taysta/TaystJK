@@ -30,7 +30,7 @@ Music volume
 | Confidence | `high` |
 | Added | 2013-04-08 in [`14cea1563`](https://github.com/taysta/TaystJK/commit/14cea1563762076974bee277afadbd5bf234c494) ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_setup.menu:4383](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L4383), [setup.menu:2453](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/setup.menu#L2453) |
+| In-game menu | Yes: [ingame_setup.menu:4383](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/ingame_setup.menu#L4383), [setup.menu:2453](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/setup.menu#L2453) |
 
 ## Values
 
@@ -38,7 +38,7 @@ No discrete value list is enforced or documented in the inspected source.
 
 ## Enforced ranges
 
-- `0` through `1` (numeric; Cvar_CheckRange). Evidence: [codemp/client/snd_dma.cpp:527](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L527)
+- `0` through `1` (numeric; Cvar_CheckRange). Evidence: [codemp/client/snd_dma.cpp:541](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L541)
 
 ## Flags
 
@@ -67,11 +67,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/snd_dma.cpp:526](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L526) (Cvar_Get)
-- behavior: [codemp/client/snd_dma.cpp:698](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L698)
-- behavior: [codemp/client/snd_dma.cpp:700](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L700)
-- behavior: [codemp/client/snd_dma.cpp:699](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L699)
-- behavior: [codemp/client/snd_dma.cpp:701](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L701)
-- behavior: [codemp/client/snd_dma.cpp:4786](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L4786)
+- registration: [codemp/client/snd_dma.cpp:540](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L540) (Cvar_Get)
+- behavior: [codemp/client/snd_dma.cpp:713](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L713)
+- behavior: [codemp/client/snd_dma.cpp:715](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L715)
+- behavior: [codemp/client/snd_dma.cpp:714](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L714)
+- behavior: [codemp/client/snd_dma.cpp:716](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L716)
+- behavior: [codemp/client/snd_dma.cpp:4838](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L4838)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

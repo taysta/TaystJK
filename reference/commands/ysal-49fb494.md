@@ -29,7 +29,7 @@ Forwards this command to the connected game server.
 | Confidence | `medium` |
 | Added | 2018-10-10 in [`2af38213b`](https://github.com/taysta/TaystJK/commit/2af38213b793183fd6313a195d0f36ea3aa02196) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
 | In-game xdocs | No |
-| In-game menu | Yes: [ingame_setup.menu:3059](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L3059), [ingame_setup.menu:3070](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L3070) |
+| In-game menu | Yes: [ingame_setup.menu:3059](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/ingame_setup.menu#L3059), [ingame_setup.menu:3070](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/ingame_setup.menu#L3070) |
 
 ## Arguments and gating
 
@@ -71,8 +71,8 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_consolecmds.c:2721](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_consolecmds.c#L2721) (forwarded client command table)
-- registration: [codemp/game/g_cmds.c:9084](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L9084) (game command table)
-- handler: [codemp/game/g_cmds.c:7006](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L7006)
+- registration: [codemp/cgame/cg_consolecmds.c:2721](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_consolecmds.c#L2721) (forwarded client command table)
+- registration: [codemp/game/g_cmds.c:9084](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L9084) (game command table)
+- handler: [codemp/game/g_cmds.c:7006](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L7006)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

@@ -37,8 +37,8 @@ Controls `r_overBrightBits` in the renderer module. Consult the cited behavior r
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_image_process.cpp#L45) |
-| `1` | Enabled. | [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_image_process.cpp#L45) |
+| `0` | Disabled. | [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/vk_image_process.cpp#L45) |
+| `1` | Enabled. | [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/vk_image_process.cpp#L45) |
 
 ## Flags
 
@@ -86,14 +86,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:343](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L343) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1527](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1527) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1658](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1658) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:810](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L810) (Cvar_Get)
-- behavior: [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_image_process.cpp#L45)
-- behavior: [codemp/rd-dedicated/tr_local.h:1065](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_local.h#L1065)
-- behavior: [codemp/rd-vanilla/tr_image.cpp:1416](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_image.cpp#L1416)
-- behavior: [codemp/rd-vanilla/tr_local.h:1053](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_local.h#L1053)
-- behavior: [codemp/rd-vulkan/tr_local.h:1666](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_local.h#L1666)
+- registration: [codemp/rd-dedicated/tr_init.cpp:343](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L343) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1528](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1528) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1658](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1658) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:810](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L810) (Cvar_Get)
+- behavior: [codemp/rd-vulkan/vk_image_process.cpp:45](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/vk_image_process.cpp#L45)
+- behavior: [codemp/rd-dedicated/tr_local.h:1065](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_local.h#L1065)
+- behavior: [codemp/rd-vanilla/tr_image.cpp:1416](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_image.cpp#L1416)
+- behavior: [codemp/rd-vanilla/tr_local.h:1053](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_local.h#L1053)
+- behavior: [codemp/rd-vulkan/tr_local.h:1666](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_local.h#L1666)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

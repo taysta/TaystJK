@@ -38,8 +38,8 @@ description: "1=Allow amtele in racemode. 2=Also allow noclip."
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Allow amtele in racemode. | [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L123) |
-| `2` | Also allow noclip. | [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L123) |
+| `1` | Allow amtele in racemode. | [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L123) |
+| `2` | Also allow noclip. | [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L123) |
 
 ## Flags
 
@@ -77,12 +77,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:322](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L322) (XCVAR_DEF)
-- behavior: [codemp/game/g_cmds.c:5787](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L5787)
-- behavior: [codemp/game/g_cmds.c:891](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L891)
-- behavior: [codemp/game/g_cmds.c:5784](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L5784)
-- behavior: [codemp/game/g_cmds.c:7271](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L7271)
-- behavior: [codemp/game/g_cmds.c:819](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L819)
-- documentation: [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L123)
+- registration: [codemp/game/g_xcvar.h:322](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L322) (XCVAR_DEF)
+- behavior: [codemp/game/g_cmds.c:5787](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L5787)
+- behavior: [codemp/game/g_cmds.c:891](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L891)
+- behavior: [codemp/game/g_cmds.c:5784](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L5784)
+- behavior: [codemp/game/g_cmds.c:7271](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L7271)
+- behavior: [codemp/game/g_cmds.c:819](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L819)
+- documentation: [docs/japro_docs.md:123](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L123)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

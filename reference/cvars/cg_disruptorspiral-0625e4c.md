@@ -31,15 +31,15 @@ Enable disruptor spiral effect
 | Derivation | `documented` |
 | Confidence | `medium` |
 | Added | 2022-04-20 in [`1dd571383`](https://github.com/taysta/TaystJK/commit/1dd571383a0d16520e69ce209f8a2d21b2943a62) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
-| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L350) |
-| In-game menu | Yes: [ingame_setup.menu:3851](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/ingame_setup.menu#L3851) |
+| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L350) |
+| In-game menu | Yes: [ingame_setup.menu:3851](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/ingame_setup.menu#L3851) |
 
 ## Values
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_event.c#L2858) |
-| `1` | Enabled. | [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_event.c#L2858) |
+| `0` | Disabled. | [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_event.c#L2858) |
+| `1` | Enabled. | [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_event.c#L2858) |
 
 ## Flags
 
@@ -66,12 +66,12 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:422](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L422) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_event.c#L2858)
-- behavior: [codemp/cgame/cg_event.c:2896](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_event.c#L2896)
-- behavior: [codemp/cgame/cg_weapons.c:2686](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_weapons.c#L2686)
-- behavior: [codemp/ui/ui_xdocs.h:344](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L344)
-- behavior: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L350)
-- documentation: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L350)
+- registration: [codemp/cgame/cg_xcvar.h:422](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L422) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_event.c:2858](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_event.c#L2858)
+- behavior: [codemp/cgame/cg_event.c:2896](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_event.c#L2896)
+- behavior: [codemp/cgame/cg_weapons.c:2686](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_weapons.c#L2686)
+- behavior: [codemp/ui/ui_xdocs.h:344](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L344)
+- behavior: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L350)
+- documentation: [codemp/ui/ui_xdocs.h:350](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L350)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

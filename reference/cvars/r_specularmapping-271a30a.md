@@ -36,8 +36,8 @@ Disable/enable specular mapping
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [shared/rd-rend2/tr_glsl.cpp:1883](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_glsl.cpp#L1883) |
-| `1` | Enabled. | [shared/rd-rend2/tr_glsl.cpp:1883](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_glsl.cpp#L1883) |
+| `0` | Disabled. | [shared/rd-rend2/tr_glsl.cpp:1887](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_glsl.cpp#L1887) |
+| `1` | Enabled. | [shared/rd-rend2/tr_glsl.cpp:1887](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_glsl.cpp#L1887) |
 
 ## Flags
 
@@ -51,7 +51,7 @@ Origin: <span class="label ref-origin ref-origin-rend2">rend2</span>
 - Ultimate-origin introduction: [`be28b4edd6c7`](https://github.com/SomaZ/OpenJK/commit/be28b4edd6c7a97ff6484518099dfa72f13b783e) in <span class="label ref-origin ref-origin-rend2">rend2</span> (content authored `2013-10-08`, integrated `2023-10-03`)
 - TaystJK integration evidence: [`86c0756385ef`](https://github.com/taysta/TaystJK/commit/86c0756385efd1e0c24b5c435739ccba3bee3919)
 - Origin pull request: [#12](https://github.com/taysta/TaystJK/pull/12)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1524](https://github.com/SomaZ/OpenJK/blame/3ad01bffe426ba771438d23393a4e5a5b98b28a1/codemp/rd-rend2/tr_init.cpp#L1524)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1524](https://github.com/SomaZ/OpenJK/blame/84ff73c699bf44ee723785aa43185f37e293b3ae/codemp/rd-rend2/tr_init.cpp#L1524)
 - Attribution method: `introduction-commit-explicit-credit`
 - Attribution confidence: `high`
 
@@ -77,11 +77,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1559](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1559) (Cvar_Get)
-- behavior: [shared/rd-rend2/tr_glsl.cpp:1883](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_glsl.cpp#L1883)
-- behavior: [shared/rd-rend2/tr_shade.cpp:1993](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_shade.cpp#L1993)
-- behavior: [shared/rd-rend2/tr_shader.cpp:3174](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_shader.cpp#L3174)
-- behavior: [shared/rd-rend2/tr_glsl.cpp:1808](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_glsl.cpp#L1808)
-- behavior: [shared/rd-rend2/tr_shade.cpp:1951](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_shade.cpp#L1951)
+- registration: [codemp/rd-rend2/tr_init.cpp:1560](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1560) (Cvar_Get)
+- behavior: [shared/rd-rend2/tr_glsl.cpp:1887](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_glsl.cpp#L1887)
+- behavior: [shared/rd-rend2/tr_shade.cpp:1912](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_shade.cpp#L1912)
+- behavior: [shared/rd-rend2/tr_shader.cpp:3174](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_shader.cpp#L3174)
+- behavior: [shared/rd-rend2/tr_glsl.cpp:1810](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_glsl.cpp#L1810)
+- behavior: [shared/rd-rend2/tr_shade.cpp:1870](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_shade.cpp#L1870)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

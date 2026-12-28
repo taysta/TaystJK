@@ -15,7 +15,7 @@ description: "Every cvar and console command TaystJK adds, grouped by topic and 
 
 <p class="page-lede">What TaystJK adds over the client you already know. Pick that client below to compare console entries against its recorded source snapshot, alongside the documented feature additions.</p>
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>
 </div>
 
 Entries are grouped by topic. One listed by name alone has no verified description yet; its
@@ -45,15 +45,15 @@ entry is real; treat the date as approximate.
   <div class="baseline-selector-shell platform-selector-shell">
     <p class="platform-selector-label">Coming from</p>
     <div class="baseline-selector platform-selector" role="tablist" aria-label="Baseline client">
-      <button type="button" id="baseline-tab-eternaljk" role="tab" aria-controls="baseline-panel-eternaljk" aria-selected="false" tabindex="-1" data-baseline-choice="eternaljk">EternalJK (271)</button>
-      <button type="button" id="baseline-tab-openjk" role="tab" aria-controls="baseline-panel-openjk" aria-selected="false" tabindex="-1" data-baseline-choice="openjk">OpenJK (758)</button>
-      <button type="button" id="baseline-tab-basejka" role="tab" aria-controls="baseline-panel-basejka" aria-selected="false" tabindex="-1" data-baseline-choice="basejka">base Jedi Academy (1,002)</button>
+      <button type="button" id="baseline-tab-eternaljk" role="tab" aria-controls="baseline-panel-eternaljk" aria-selected="false" tabindex="-1" data-baseline-choice="eternaljk">EternalJK (273)</button>
+      <button type="button" id="baseline-tab-openjk" role="tab" aria-controls="baseline-panel-openjk" aria-selected="false" tabindex="-1" data-baseline-choice="openjk">OpenJK (760)</button>
+      <button type="button" id="baseline-tab-basejka" role="tab" aria-controls="baseline-panel-basejka" aria-selected="false" tabindex="-1" data-baseline-choice="basejka">base Jedi Academy (1,004)</button>
     </div>
   </div>
 
   <section class="baseline-panel platform-panel" id="baseline-panel-eternaljk" role="tabpanel" aria-labelledby="baseline-tab-eternaljk" tabindex="0" data-baseline-panel="eternaljk" markdown="1">
 
-## New since EternalJK (271)
+## New since EternalJK (273)
 
 ### Audio & music (2)
 
@@ -88,7 +88,7 @@ entry is real; treat the date as approximate.
 - [`svdemoclearprerecord`](/TaystJK/reference/commands/svdemoclearprerecord-4d3a794/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="meta-chip">2023-06-23</span>: Clears pre-record data for a particular client. Call with clientnum.
 - [`svdemometa`](/TaystJK/reference/commands/svdemometa-0715ee6/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="meta-chip">2023-06-23</span>: Sets a new metadata entry for server-side demos for one player. Call with clientnum, metakey, [data]
 
-### Engine & diagnostics (23)
+### Engine & diagnostics (24)
 
 - [Nested quotation marks](/TaystJK/features/console-scripting/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">feature</span>: Quoted strings can contain quoted strings, so a bind can set another bind and a semicolon inside quotes no longer splits the command.
 - [`cl_consoleShiftRequirement`](/TaystJK/reference/cvars/cl_consoleshiftrequirement-95eb4a1/) <span class="label ref-origin ref-origin-jk2mv">JK2MV</span> <span class="meta-chip">2024-02-19</span>: Require shift key to be pressed for native console key detection
@@ -108,6 +108,7 @@ entry is real; treat the date as approximate.
 - [`mpause`](/TaystJK/reference/commands/mpause-640e429/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the play/pause media key on Windows.
 - [`mprev`](/TaystJK/reference/commands/mprev-28fb883/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the previous-track media key on Windows.
 - [`mstop`](/TaystJK/reference/commands/mstop-67745cd/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the stop-media key on Windows.
+- [`s_eaxNearEdge`](/TaystJK/reference/cvars/s_eaxnearedge-ae0fbbb/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-28</span>: Bend sounds around the nearest edge of the map&#x27;s EAX diffraction boxes (built-in EalMan only)
 - [`s_externalEaxMan`](/TaystJK/reference/cvars/s_externaleaxman-44dff40/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-27</span>: Load from the game folder instead of using the built-in EalMan
 - [`s_sdlDriver`](/TaystJK/reference/cvars/s_sdldriver-b485ab9/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2025-04-26 · needs review</span>
 - [`strSub`](/TaystJK/reference/commands/strsub-25a3e39/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Execute a command with $cvar$ value substitution.
@@ -185,7 +186,7 @@ entry is real; treat the date as approximate.
 - [`trace`](/TaystJK/reference/commands/trace-d0fa554/) <span class="label ref-origin ref-origin-japro">jaPRO</span> <span class="meta-chip">2023-12-11</span>
 - [`ui_dualforcepower`](/TaystJK/reference/cvars/ui_dualforcepower-60e193b/) <span class="label ref-origin ref-origin-basejka">Base Jedi Academy</span> <span class="meta-chip">2013-04-08</span>
 
-### Graphics & rendering (108)
+### Graphics & rendering (109)
 
 - [.oshader override shaders](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Shader overrides loaded from shaders/*.oshader, parsed after every .shader file so they win without editing the originals.
 - [Widescreen levelshots](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Levelshots authored for widescreen displays, loaded from levelshots_16_9 in preference to the 4:3 originals.
@@ -253,6 +254,7 @@ entry is real; treat the date as approximate.
 - [`r_presentBits`](/TaystJK/reference/cvars/r_presentbits-b73a39a/) <span class="label ref-origin ref-origin-vulkan">Vulkan</span> <span class="status-chip">2021-05-25 · needs review</span>: Select color bits used for presentation surfaces. Requires r_fbo 1
 - [`r_printShaders`](/TaystJK/reference/cvars/r_printshaders-de38905/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2023-10-03</span>
 - [`r_pshadowDist`](/TaystJK/reference/cvars/r_pshadowdist-c0c9961/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2023-10-03</span>
+- [`r_pshadowSelfShadowing`](/TaystJK/reference/cvars/r_pshadowselfshadowing-df26247/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2026-12-28</span>: Cast shadows onto playermodels
 - [`r_refractionChromaticAberration`](/TaystJK/reference/cvars/r_refractionchromaticaberration-ef62fde/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="status-chip">2026-07-30 · needs review</span>
 - [`r_renderClipBrushes`](/TaystJK/reference/cvars/r_renderclipbrushes-2dbcbc3/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Render clip brushes
 - [`r_renderClipBrushesShader`](/TaystJK/reference/cvars/r_renderclipbrushesshader-28b5110/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Shader for clip brush rendering
@@ -369,7 +371,7 @@ entry is real; treat the date as approximate.
 
   <section class="baseline-panel platform-panel" id="baseline-panel-openjk" role="tabpanel" aria-labelledby="baseline-tab-openjk" tabindex="0" data-baseline-panel="openjk" markdown="1">
 
-## New since OpenJK (758)
+## New since OpenJK (760)
 
 ### Administration (34)
 
@@ -511,7 +513,7 @@ entry is real; treat the date as approximate.
 - [`svdemometa`](/TaystJK/reference/commands/svdemometa-0715ee6/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="meta-chip">2023-06-23</span>: Sets a new metadata entry for server-side demos for one player. Call with clientnum, metakey, [data]
 - [`svrenamedemo`](/TaystJK/reference/commands/svrenamedemo-6d02cec/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="status-chip">2017-12-28 · needs review</span>: Rename a server-side demo
 
-### Engine & diagnostics (47)
+### Engine & diagnostics (48)
 
 - [Nested quotation marks](/TaystJK/features/console-scripting/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">feature</span>: Quoted strings can contain quoted strings, so a bind can set another bind and a semicolon inside quotes no longer splits the command.
 - [`afk`](/TaystJK/reference/commands/afk-aec4e2a/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="status-chip">2016-03-05 · needs review</span>: Rename to or from afk
@@ -552,6 +554,7 @@ entry is real; treat the date as approximate.
 - [`mprev`](/TaystJK/reference/commands/mprev-28fb883/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the previous-track media key on Windows.
 - [`mstop`](/TaystJK/reference/commands/mstop-67745cd/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the stop-media key on Windows.
 - [`protocolswitch`](/TaystJK/reference/cvars/protocolswitch-9a313ea/) <span class="label ref-origin ref-origin-jk2mv">JK2MV</span> <span class="status-chip">2018-04-26 · needs review</span>: Sets protocol based on server info response
+- [`s_eaxNearEdge`](/TaystJK/reference/cvars/s_eaxnearedge-ae0fbbb/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-28</span>: Bend sounds around the nearest edge of the map&#x27;s EAX diffraction boxes (built-in EalMan only)
 - [`s_externalEaxMan`](/TaystJK/reference/cvars/s_externaleaxman-44dff40/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-27</span>: Load from the game folder instead of using the built-in EalMan
 - [`s_sdlDriver`](/TaystJK/reference/cvars/s_sdldriver-b485ab9/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2025-04-26 · needs review</span>
 - [`snd_mute_losefocus`](/TaystJK/reference/cvars/snd_mute_losefocus-56dc974/) <span class="label ref-origin ref-origin-eternaljk">EternalJK</span> <span class="status-chip">2019-03-21 · needs review</span>: Mute sound when game window is unfocused/minimized
@@ -931,7 +934,7 @@ entry is real; treat the date as approximate.
 - [`weaplast`](/TaystJK/reference/commands/weaplast-837fa67/) <span class="label ref-origin ref-origin-japro">jaPRO</span> <span class="status-chip">2018-09-03 · needs review</span>
 - [`ysal`](/TaystJK/reference/commands/ysal-49fb494/) <span class="label ref-origin ref-origin-japro">jaPRO</span> <span class="status-chip">2018-10-10 · needs review</span>
 
-### Graphics & rendering (71)
+### Graphics & rendering (72)
 
 - [.oshader override shaders](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Shader overrides loaded from shaders/*.oshader, parsed after every .shader file so they win without editing the originals.
 - [Widescreen levelshots](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Levelshots authored for widescreen displays, loaded from levelshots_16_9 in preference to the 4:3 originals.
@@ -966,6 +969,7 @@ entry is real; treat the date as approximate.
 - [`r_mapGreyScale`](/TaystJK/reference/cvars/r_mapgreyscale-691d968/) <span class="label ref-origin ref-origin-vulkan">Vulkan</span> <span class="status-chip">2021-05-25 · needs review</span>
 - [`r_nomip`](/TaystJK/reference/cvars/r_nomip-784a698/) <span class="label ref-origin ref-origin-vulkan">Vulkan</span> <span class="status-chip">2021-05-25 · needs review</span>: Apply picmip only on worldspawn textures
 - [`r_presentBits`](/TaystJK/reference/cvars/r_presentbits-b73a39a/) <span class="label ref-origin ref-origin-vulkan">Vulkan</span> <span class="status-chip">2021-05-25 · needs review</span>: Select color bits used for presentation surfaces. Requires r_fbo 1
+- [`r_pshadowSelfShadowing`](/TaystJK/reference/cvars/r_pshadowselfshadowing-df26247/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2026-12-28</span>: Cast shadows onto playermodels
 - [`r_refractionChromaticAberration`](/TaystJK/reference/cvars/r_refractionchromaticaberration-ef62fde/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="status-chip">2026-07-30 · needs review</span>
 - [`r_renderClipBrushes`](/TaystJK/reference/cvars/r_renderclipbrushes-2dbcbc3/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Render clip brushes
 - [`r_renderClipBrushesShader`](/TaystJK/reference/cvars/r_renderclipbrushesshader-28b5110/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Shader for clip brush rendering
@@ -1175,7 +1179,7 @@ entry is real; treat the date as approximate.
 
   <section class="baseline-panel platform-panel" id="baseline-panel-basejka" role="tabpanel" aria-labelledby="baseline-tab-basejka" tabindex="0" data-baseline-panel="basejka" markdown="1">
 
-## New since base Jedi Academy (1,002)
+## New since base Jedi Academy (1,004)
 
 ### Administration (37)
 
@@ -1342,7 +1346,7 @@ entry is real; treat the date as approximate.
 - [`ui_screenshotType`](/TaystJK/reference/cvars/ui_screenshottype-77cec01/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2017-08-31 · needs review</span>
 - [`video`](/TaystJK/reference/commands/video-ffbaf58/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2013-04-12 · needs review</span>: Record demo to avi
 
-### Engine & diagnostics (93)
+### Engine & diagnostics (94)
 
 - [Nested quotation marks](/TaystJK/features/console-scripting/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">feature</span>: Quoted strings can contain quoted strings, so a bind can set another bind and a semicolon inside quotes no longer splits the command.
 - [`_dedicated`](/TaystJK/reference/cvars/entry-_dedicated-f30b22a/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2013-05-11 · needs review</span>
@@ -1421,6 +1425,7 @@ entry is real; treat the date as approximate.
 - [`mstop`](/TaystJK/reference/commands/mstop-67745cd/) <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> <span class="meta-chip">2022-04-20</span>: Send the stop-media key on Windows.
 - [`print`](/TaystJK/reference/commands/print-6d0d587/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2013-04-08 · needs review</span>: Print cvar help
 - [`protocolswitch`](/TaystJK/reference/cvars/protocolswitch-9a313ea/) <span class="label ref-origin ref-origin-jk2mv">JK2MV</span> <span class="status-chip">2018-04-26 · needs review</span>: Sets protocol based on server info response
+- [`s_eaxNearEdge`](/TaystJK/reference/cvars/s_eaxnearedge-ae0fbbb/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-28</span>: Bend sounds around the nearest edge of the map&#x27;s EAX diffraction boxes (built-in EalMan only)
 - [`s_externalEaxMan`](/TaystJK/reference/cvars/s_externaleaxman-44dff40/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">2026-12-27</span>: Load from the game folder instead of using the built-in EalMan
 - [`s_sdlBits`](/TaystJK/reference/cvars/s_sdlbits-5a722c9/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2015-02-07 · needs review</span>
 - [`s_sdlChannels`](/TaystJK/reference/cvars/s_sdlchannels-db8bbb9/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2015-02-07 · needs review</span>
@@ -1860,7 +1865,7 @@ entry is real; treat the date as approximate.
 - [`where`](/TaystJK/reference/commands/where-46148cc/) <span class="label ref-origin ref-origin-openjk">OpenJK</span> <span class="status-chip">2013-04-08 · needs review</span>
 - [`ysal`](/TaystJK/reference/commands/ysal-49fb494/) <span class="label ref-origin ref-origin-japro">jaPRO</span> <span class="status-chip">2018-10-10 · needs review</span>
 
-### Graphics & rendering (137)
+### Graphics & rendering (138)
 
 - [.oshader override shaders](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Shader overrides loaded from shaders/*.oshader, parsed after every .shader file so they win without editing the originals.
 - [Widescreen levelshots](/TaystJK/features/client-behaviour/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="meta-chip">feature</span>: Levelshots authored for widescreen displays, loaded from levelshots_16_9 in preference to the 4:3 originals.
@@ -1946,6 +1951,7 @@ entry is real; treat the date as approximate.
 - [`r_presentBits`](/TaystJK/reference/cvars/r_presentbits-b73a39a/) <span class="label ref-origin ref-origin-vulkan">Vulkan</span> <span class="status-chip">2021-05-25 · needs review</span>: Select color bits used for presentation surfaces. Requires r_fbo 1
 - [`r_printShaders`](/TaystJK/reference/cvars/r_printshaders-de38905/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2023-10-03</span>
 - [`r_pshadowDist`](/TaystJK/reference/cvars/r_pshadowdist-c0c9961/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2023-10-03</span>
+- [`r_pshadowSelfShadowing`](/TaystJK/reference/cvars/r_pshadowselfshadowing-df26247/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="meta-chip">2026-12-28</span>: Cast shadows onto playermodels
 - [`r_refractionChromaticAberration`](/TaystJK/reference/cvars/r_refractionchromaticaberration-ef62fde/) <span class="label ref-origin ref-origin-rend2">rend2</span> <span class="status-chip">2026-07-30 · needs review</span>
 - [`r_renderClipBrushes`](/TaystJK/reference/cvars/r_renderclipbrushes-2dbcbc3/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Render clip brushes
 - [`r_renderClipBrushesShader`](/TaystJK/reference/cvars/r_renderclipbrushesshader-28b5110/) <span class="label ref-origin ref-origin-taystjk">TaystJK</span> <span class="status-chip">2022-04-20 · needs review</span>: Shader for clip brush rendering

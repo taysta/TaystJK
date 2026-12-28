@@ -36,8 +36,8 @@ Show all reachabilities to other areas
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_bot.cpp#L267) |
-| `1` | Enabled. | [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_bot.cpp#L267) |
+| `0` | Disabled. | [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_bot.cpp#L267) |
+| `1` | Enabled. | [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_bot.cpp#L267) |
 
 ## Flags
 
@@ -55,8 +55,8 @@ Origin: <span class="label ref-origin ref-origin-basejka">Base Jedi Academy</spa
 
 ## Evidence
 
-- registration: [codemp/server/sv_bot.cpp:259](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_bot.cpp#L259) (Cvar_Get)
-- registration: [codemp/server/sv_bot.cpp:661](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_bot.cpp#L661) (Cvar_Get)
-- behavior: [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_bot.cpp#L267)
+- registration: [codemp/server/sv_bot.cpp:259](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_bot.cpp#L259) (Cvar_Get)
+- registration: [codemp/server/sv_bot.cpp:661](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_bot.cpp#L661) (Cvar_Get)
+- behavior: [codemp/server/sv_bot.cpp:267](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_bot.cpp#L267)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

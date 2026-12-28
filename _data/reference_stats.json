@@ -1,6 +1,6 @@
 {
-  "entries": "2,019",
-  "cvars": "1,446",
+  "entries": "2,021",
+  "cvars": "1,448",
   "commands": "573",
   "needs_review": "1,644",
   "provenance_needs_review": "774",
@@ -64,9 +64,9 @@
     {
       "id": "rend2",
       "label": "rend2",
-      "count": "90",
+      "count": "91",
       "modules": {
-        "renderer": "78",
+        "renderer": "79",
         "ui": "11",
         "engine-shared": "1"
       }
@@ -74,10 +74,10 @@
     {
       "id": "taystjk",
       "label": "TaystJK",
-      "count": "78",
+      "count": "79",
       "modules": {
         "cgame": "62",
-        "engine-client": "12",
+        "engine-client": "13",
         "engine-shared": "2",
         "engine-server": "2"
       }
@@ -165,19 +165,19 @@
     },
     "rend2": {
       "label": "rend2",
-      "count": "90",
+      "count": "91",
       "modules": {
-        "renderer": "78",
+        "renderer": "79",
         "ui": "11",
         "engine-shared": "1"
       }
     },
     "taystjk": {
       "label": "TaystJK",
-      "count": "78",
+      "count": "79",
       "modules": {
         "cgame": "62",
-        "engine-client": "12",
+        "engine-client": "13",
         "engine-shared": "2",
         "engine-server": "2"
       }

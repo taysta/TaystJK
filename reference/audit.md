@@ -21,10 +21,10 @@ This is the deliberately untidy review queue behind the published reference. `un
 | JK2MV | 16 |
 | NewJK / NewMod | 12 |
 | OpenJK | 172 |
-| TaystJK | 78 |
+| TaystJK | 79 |
 | Vulkan | 24 |
 | jaPRO | 481 |
-| rend2 | 90 |
+| rend2 | 91 |
 
 ## Runtime reconciliation
 ## Hidden from the what's-new page (1)

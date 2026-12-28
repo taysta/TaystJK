@@ -29,16 +29,16 @@ Hide non-team chat messages
 | Derivation | `documented` |
 | Confidence | `high` |
 | Added | 2013-04-08 in [`14cea1563`](https://github.com/taysta/TaystJK/commit/14cea1563762076974bee277afadbd5bf234c494) ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
-| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L222) |
-| In-game menu | Yes: [setup.menu:2736](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/assets/japro/ui/jamp/setup.menu#L2736) |
+| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L222) |
+| In-game menu | Yes: [setup.menu:2736](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/assets/japro/ui/jamp/setup.menu#L2736) |
 
 ## Values
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Show all chat | [codemp/ui/ui_xdocs.h:223](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L223) |
-| `1` | Hide global chat from all players | [codemp/ui/ui_xdocs.h:223](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L223) |
-| `2` | Hide global chat from spectators while you are in-game (requires compatible server mod) | [codemp/ui/ui_xdocs.h:225](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L225) |
+| `0` | Show all chat | [codemp/ui/ui_xdocs.h:223](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L223) |
+| `1` | Hide global chat from all players | [codemp/ui/ui_xdocs.h:223](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L223) |
+| `2` | Hide global chat from spectators while you are in-game (requires compatible server mod) | [codemp/ui/ui_xdocs.h:225](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L225) |
 
 ## Flags
 
@@ -66,10 +66,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:356](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L356) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_servercmds.c:1712](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_servercmds.c#L1712)
-- behavior: [codemp/cgame/cg_servercmds.c:1784](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_servercmds.c#L1784)
-- behavior: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L222)
-- documentation: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L222)
+- registration: [codemp/cgame/cg_xcvar.h:356](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L356) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_servercmds.c:1712](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_servercmds.c#L1712)
+- behavior: [codemp/cgame/cg_servercmds.c:1784](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_servercmds.c#L1784)
+- behavior: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L222)
+- documentation: [codemp/ui/ui_xdocs.h:222](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L222)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

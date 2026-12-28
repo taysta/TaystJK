@@ -118,17 +118,17 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/ai_wpnav.c:3288](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_wpnav.c#L3288) (Cvar_Register)
-- registration: [codemp/game/ai_wpnav.c:3730](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_wpnav.c#L3730) (Cvar_Register)
-- registration: [codemp/game/g_bot.c:242](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_bot.c#L242) (Cvar_Register)
-- registration: [codemp/game/g_main.c:410](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_main.c#L410) (Cvar_Register)
-- registration: [codemp/game/g_main.c:3372](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_main.c#L3372) (Cvar_Register)
-- registration: [codemp/game/g_saga.c:163](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_saga.c#L163) (Cvar_Register)
-- registration: [codemp/server/sv_init.cpp:980](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_init.cpp#L980) (Cvar_Get)
-- behavior: [codemp/game/ai_wpnav.c:3309](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_wpnav.c#L3309)
-- behavior: [codemp/game/g_account.c:1746](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_account.c#L1746)
-- behavior: [codemp/client/cl_discordrpc.cpp:137](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_discordrpc.cpp#L137)
-- behavior: [codemp/cgame/cg_servercmds.c:155](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_servercmds.c#L155)
-- behavior: [codemp/game/g_account.c:1813](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_account.c#L1813)
+- registration: [codemp/game/ai_wpnav.c:3288](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_wpnav.c#L3288) (Cvar_Register)
+- registration: [codemp/game/ai_wpnav.c:3730](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_wpnav.c#L3730) (Cvar_Register)
+- registration: [codemp/game/g_bot.c:242](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_bot.c#L242) (Cvar_Register)
+- registration: [codemp/game/g_main.c:410](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_main.c#L410) (Cvar_Register)
+- registration: [codemp/game/g_main.c:3372](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_main.c#L3372) (Cvar_Register)
+- registration: [codemp/game/g_saga.c:163](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_saga.c#L163) (Cvar_Register)
+- registration: [codemp/server/sv_init.cpp:980](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_init.cpp#L980) (Cvar_Get)
+- behavior: [codemp/game/ai_wpnav.c:3309](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_wpnav.c#L3309)
+- behavior: [codemp/game/g_account.c:1746](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_account.c#L1746)
+- behavior: [codemp/client/cl_discordrpc.cpp:137](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_discordrpc.cpp#L137)
+- behavior: [codemp/cgame/cg_servercmds.c:155](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_servercmds.c#L155)
+- behavior: [codemp/game/g_account.c:1813](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_account.c#L1813)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

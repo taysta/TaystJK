@@ -38,12 +38,12 @@ Determines which policy of enforcement is used for client's "rate" cvar
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Selects the code path tested for value 1. | [codemp/server/sv_client.cpp:1206](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_client.cpp#L1206) |
-| `2` | Selects the code path tested for value 2. | [codemp/server/sv_client.cpp:1211](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_client.cpp#L1211) |
+| `1` | Selects the code path tested for value 1. | [codemp/server/sv_client.cpp:1206](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_client.cpp#L1206) |
+| `2` | Selects the code path tested for value 2. | [codemp/server/sv_client.cpp:1211](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_client.cpp#L1211) |
 
 ## Enforced ranges
 
-- `1` through `2` (integer; Cvar_CheckRange). Evidence: [codemp/server/sv_init.cpp:990](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_init.cpp#L990)
+- `1` through `2` (integer; Cvar_CheckRange). Evidence: [codemp/server/sv_init.cpp:990](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_init.cpp#L990)
 
 ## Flags
 
@@ -75,11 +75,11 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/server/sv_init.cpp:989](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_init.cpp#L989) (Cvar_Get)
-- behavior: [codemp/server/sv_client.cpp:1206](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_client.cpp#L1206)
-- behavior: [codemp/server/sv_client.cpp:1211](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_client.cpp#L1211)
-- behavior: [codemp/server/sv_main.cpp:1061](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_main.cpp#L1061)
-- behavior: [codemp/server/sv_main.cpp:1081](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_main.cpp#L1081)
-- behavior: [codemp/server/sv_main.cpp:1054](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_main.cpp#L1054)
+- registration: [codemp/server/sv_init.cpp:989](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_init.cpp#L989) (Cvar_Get)
+- behavior: [codemp/server/sv_client.cpp:1206](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_client.cpp#L1206)
+- behavior: [codemp/server/sv_client.cpp:1211](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_client.cpp#L1211)
+- behavior: [codemp/server/sv_main.cpp:1061](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_main.cpp#L1061)
+- behavior: [codemp/server/sv_main.cpp:1081](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_main.cpp#L1081)
+- behavior: [codemp/server/sv_main.cpp:1054](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_main.cpp#L1054)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

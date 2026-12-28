@@ -38,8 +38,8 @@ Controls `r_stereo` in the renderer module. Consult the cited behavior reads bef
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L589) |
-| `1` | Enabled. | [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L589) |
+| `0` | Disabled. | [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L589) |
+| `1` | Enabled. | [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L589) |
 
 ## Flags
 
@@ -84,9 +84,9 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:340](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L340) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1533](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1533) (Cvar_Get)
-- registration: [shared/sdl/sdl_window.cpp:806](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L806) (Cvar_Get)
-- behavior: [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L589)
+- registration: [codemp/rd-dedicated/tr_init.cpp:340](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L340) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1534](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1534) (Cvar_Get)
+- registration: [shared/sdl/sdl_window.cpp:806](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L806) (Cvar_Get)
+- behavior: [shared/sdl/sdl_window.cpp:589](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L589)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

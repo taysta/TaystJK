@@ -1076,6 +1076,7 @@ description: "A no-JavaScript index of every TaystJK cvar and console command."
 <a href="/TaystJK/reference/cvars/r_primitives-ee344cc/"><code>r_primitives</code></a>
 <a href="/TaystJK/reference/cvars/r_printshaders-de38905/"><code>r_printShaders</code></a>
 <a href="/TaystJK/reference/cvars/r_pshadowdist-c0c9961/"><code>r_pshadowDist</code></a>
+<a href="/TaystJK/reference/cvars/r_pshadowselfshadowing-df26247/"><code>r_pshadowSelfShadowing</code></a>
 <a href="/TaystJK/reference/cvars/r_refractionchromaticaberration-ef62fde/"><code>r_refractionChromaticAberration</code></a>
 <a href="/TaystJK/reference/cvars/r_renderclipbrushes-2dbcbc3/"><code>r_renderClipBrushes</code></a>
 <a href="/TaystJK/reference/cvars/r_renderclipbrushesshader-28b5110/"><code>r_renderClipBrushesShader</code></a>
@@ -1159,6 +1160,7 @@ description: "A no-JavaScript index of every TaystJK cvar and console command."
 <a href="/TaystJK/reference/cvars/s_allowdynamicmusic-a2b0b0a/"><code>s_allowDynamicMusic</code></a>
 <a href="/TaystJK/reference/cvars/s_debugdynamic-6580034/"><code>s_debugdynamic</code></a>
 <a href="/TaystJK/reference/cvars/s_doppler-affddec/"><code>s_doppler</code></a>
+<a href="/TaystJK/reference/cvars/s_eaxnearedge-ae0fbbb/"><code>s_eaxNearEdge</code></a>
 <a href="/TaystJK/reference/cvars/s_externaleaxman-44dff40/"><code>s_externalEaxMan</code></a>
 <a href="/TaystJK/reference/cvars/s_initsound-b12dffe/"><code>s_initsound</code></a>
 <a href="/TaystJK/reference/cvars/s_khz-72a60cb/"><code>s_khz</code></a>

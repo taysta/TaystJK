@@ -38,10 +38,10 @@ description: "1=Nonrandom knockdowns based on forcepoints. 2=Pseudorandom with l
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Nonrandom knockdowns based on forcepoints. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
-| `2` | Pseudorandom with less variance. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
-| `3` | Nonrandom based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
-| `4` | Random based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49) |
+| `1` | Nonrandom knockdowns based on forcepoints. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L49) |
+| `2` | Pseudorandom with less variance. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L49) |
+| `3` | Nonrandom based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L49) |
+| `4` | Random based on viewangle of target. | [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L49) |
 
 ## Flags
 
@@ -78,12 +78,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:230](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L230) (XCVAR_DEF)
-- behavior: [codemp/game/g_active.c:5673](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5673)
-- behavior: [codemp/game/g_active.c:5680](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5680)
-- behavior: [codemp/game/g_active.c:5687](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5687)
-- behavior: [codemp/game/g_active.c:5710](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5710)
-- behavior: [codemp/game/g_active.c:5731](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5731)
-- documentation: [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L49)
+- registration: [codemp/game/g_xcvar.h:230](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L230) (XCVAR_DEF)
+- behavior: [codemp/game/g_active.c:5673](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5673)
+- behavior: [codemp/game/g_active.c:5680](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5680)
+- behavior: [codemp/game/g_active.c:5687](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5687)
+- behavior: [codemp/game/g_active.c:5710](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5710)
+- behavior: [codemp/game/g_active.c:5731](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5731)
+- documentation: [docs/japro_docs.md:49](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L49)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

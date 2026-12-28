@@ -29,7 +29,7 @@ Size of the team overlay. Only applies to cg_drawTeamOverlay 5 and 6, clamped be
 | Derivation | `documented` |
 | Confidence | `high` |
 | Added | 2026-08-06 in [`17085eaea`](https://github.com/taysta/TaystJK/commit/17085eaeadd029b670346330588de005c6c41158) ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
-| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L159) |
+| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L159) |
 | In-game menu | No |
 
 ## Values
@@ -60,9 +60,9 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:57](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L57) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_draw.c:6599](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_draw.c#L6599)
-- behavior: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L159)
-- documentation: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L159)
+- registration: [codemp/cgame/cg_xcvar.h:57](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L57) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_draw.c:6599](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_draw.c#L6599)
+- behavior: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L159)
+- documentation: [codemp/ui/ui_xdocs.h:159](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L159)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

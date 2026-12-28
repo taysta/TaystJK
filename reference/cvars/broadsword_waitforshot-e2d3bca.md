@@ -37,7 +37,7 @@ Controls `broadsword_waitforshot` in the renderer module. Consult the cited beha
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `2` | Selects the code path tested for value 2. | [codemp/rd-rend2/G2_bones.cpp:1682](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L1682) |
+| `2` | Selects the code path tested for value 2. | [codemp/rd-rend2/G2_bones.cpp:1682](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L1682) |
 
 ## Flags
 
@@ -80,14 +80,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:446](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L446) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1713](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1713) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1759](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1759) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:991](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L991) (Cvar_Get)
-- behavior: [codemp/rd-rend2/G2_bones.cpp:1682](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L1682)
-- behavior: [codemp/rd-vanilla/G2_bones.cpp:1680](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/G2_bones.cpp#L1680)
-- behavior: [codemp/rd-vulkan/G2_bones.cpp:1683](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/G2_bones.cpp#L1683)
-- behavior: [codemp/rd-rend2/G2_bones.cpp:1680](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L1680)
-- behavior: [codemp/rd-rend2/G2_bones.cpp:1706](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L1706)
+- registration: [codemp/rd-dedicated/tr_init.cpp:446](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L446) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1715](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1715) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1759](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1759) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:991](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L991) (Cvar_Get)
+- behavior: [codemp/rd-rend2/G2_bones.cpp:1682](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L1682)
+- behavior: [codemp/rd-vanilla/G2_bones.cpp:1680](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/G2_bones.cpp#L1680)
+- behavior: [codemp/rd-vulkan/G2_bones.cpp:1683](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/G2_bones.cpp#L1683)
+- behavior: [codemp/rd-rend2/G2_bones.cpp:1680](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L1680)
+- behavior: [codemp/rd-rend2/G2_bones.cpp:1706](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L1706)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

@@ -37,8 +37,8 @@ Controls `fx_freeze` in the engine-client module. Consult the cited behavior rea
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxPrimitives.cpp#L1006) |
-| `1` | Enabled. | [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxPrimitives.cpp#L1006) |
+| `0` | Disabled. | [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxPrimitives.cpp#L1006) |
+| `1` | Enabled. | [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxPrimitives.cpp#L1006) |
 
 ## Flags
 
@@ -65,10 +65,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/FxUtil.cpp:110](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxUtil.cpp#L110) (Cvar_Get); condition `defined(_DEBUG)`
-- behavior: [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxPrimitives.cpp#L1006)
-- behavior: [codemp/client/FxScheduler.cpp:612](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxScheduler.cpp#L612)
-- behavior: [codemp/client/FxScheduler.cpp:831](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxScheduler.cpp#L831)
-- behavior: [codemp/client/FxSystem.cpp:76](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/FxSystem.cpp#L76)
+- registration: [codemp/client/FxUtil.cpp:110](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxUtil.cpp#L110) (Cvar_Get); condition `defined(_DEBUG)`
+- behavior: [codemp/client/FxPrimitives.cpp:1006](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxPrimitives.cpp#L1006)
+- behavior: [codemp/client/FxScheduler.cpp:612](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxScheduler.cpp#L612)
+- behavior: [codemp/client/FxScheduler.cpp:831](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxScheduler.cpp#L831)
+- behavior: [codemp/client/FxSystem.cpp:76](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/FxSystem.cpp#L76)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

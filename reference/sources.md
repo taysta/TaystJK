@@ -23,9 +23,9 @@ The reference separates origin from current availability. An entry inherited fro
 | <span class="label ref-origin ref-origin-japro">jaPRO</span> | [`videoP/jaPRO@06fc44ddc347`](https://github.com/videoP/jaPRO/tree/06fc44ddc34706c38b7e5dd210a702d72a021d51) | jaPRO gameplay, HUD, movement, and admin work |
 | <span class="label ref-origin ref-origin-jk2mv">JK2MV</span> | [`mvdevs/jk2mv@7d601454c3db`](https://github.com/mvdevs/jk2mv/tree/7d601454c3db68492289d4d4e3dc30bff39e4246) | selected JK2MV ports |
 | <span class="label ref-origin ref-origin-newjk">NewJK / NewMod</span> | [`jkanewmod/NewJK@b9a99759a249`](https://github.com/jkanewmod/NewJK/tree/b9a99759a249efce4ede673fbef6adf289bc1d98) | NewJK and explicitly credited NewMod ports |
-| <span class="label ref-origin ref-origin-rend2">rend2</span> | [`SomaZ/OpenJK@3ad01bffe426`](https://github.com/SomaZ/OpenJK/tree/3ad01bffe426ba771438d23393a4e5a5b98b28a1) | SomaZ rend2-unified renderer lineage |
+| <span class="label ref-origin ref-origin-rend2">rend2</span> | [`SomaZ/OpenJK@84ff73c699bf`](https://github.com/SomaZ/OpenJK/tree/84ff73c699bf44ee723785aa43185f37e293b3ae) | SomaZ rend2-unified renderer lineage |
 | <span class="label ref-origin ref-origin-vulkan">Vulkan</span> | [`JKSunny/EternalJK@92f1af15c5d4`](https://github.com/JKSunny/EternalJK/tree/92f1af15c5d4091165ecbb605a75afc145f13287) | JKSunny Vulkan renderer lineage |
-| <span class="label ref-origin ref-origin-taystjk">TaystJK</span> | [`taysta/TaystJK@22e0467c3fd8`](https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f) | entries first evidenced in TaystJK after upstream checks |
+| <span class="label ref-origin ref-origin-taystjk">TaystJK</span> | [`taysta/TaystJK@1ca3421db23c`](https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e) | entries first evidenced in TaystJK after upstream checks |
 
 ## Evidence process
 
