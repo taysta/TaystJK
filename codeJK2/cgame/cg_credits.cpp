@@ -285,6 +285,7 @@ void CG_Credits_Init( const char *psStripReference, vec4_t *pv4Color )
 		while (1)
 		{
 			qboolean bIsTrailingPunctuation;
+			const char *psLetter = psTextParse;
 			unsigned int uiLetter = cgi_AnyLanguage_ReadCharFromString(&psTextParse, &bIsTrailingPunctuation);
 
 			// concat onto string so far...
@@ -358,14 +359,8 @@ void CG_Credits_Init( const char *psStripReference, vec4_t *pv4Color )
 			{
 				// must be a letter...
 				//
-				if (uiLetter > 255)
-				{
-					Q_strcat(sLine, sizeof(sLine), va("%c%c",uiLetter >> 8, uiLetter & 0xFF));
-				}
-				else
-				{
-					Q_strcat(sLine, sizeof(sLine), va("%c",uiLetter & 0xFF));
-				}
+				// (copy the character's own bytes: UTF-8 takes up to four)
+				Q_strcat(sLine, sizeof(sLine), va("%.*s", (int)(psTextParse - psLetter), psLetter));
 			}
 		}
 

@@ -648,52 +648,57 @@ static void FixIllegalChars(char *psText)
 {
 	char *p;
 
-//	strXLS_Speech.Replace(va("%c",0x92),va("%c",0x27));	// "'"
-	while ((p=strchr(psText,0x92))!=NULL)  // "rich" (and illegal) apostrophe
+	// (codepage text only: in UTF-8 those bytes are parts of letters)
+	//
+	if (!Q_UTF8_IsMultiByteText( psText ))
 	{
-		*p = 0x27;
-	}
+	//	strXLS_Speech.Replace(va("%c",0x92),va("%c",0x27));	// "'"
+		while ((p=strchr(psText,0x92))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = 0x27;
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x93),"\"");			// smart quotes -> '"'
-	while ((p=strchr(psText,0x93))!=NULL)  // "rich" (and illegal) apostrophe
-	{
-		*p = '"';
-	}
+	//	strXLS_Speech.Replace(va("%c",0x93),"\"");			// smart quotes -> '"'
+		while ((p=strchr(psText,0x93))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = '"';
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x94),"\"");			// smart quotes -> '"'
-	while ((p=strchr(psText,0x94))!=NULL)  // "rich" (and illegal) apostrophe
-	{
-		*p = '"';
-	}
+	//	strXLS_Speech.Replace(va("%c",0x94),"\"");			// smart quotes -> '"'
+		while ((p=strchr(psText,0x94))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = '"';
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x0B),".");			// full stop
-	while ((p=strchr(psText,0x0B))!=NULL)  // "rich" (and illegal) apostrophe
-	{
-		*p = '.';
-	}
+	//	strXLS_Speech.Replace(va("%c",0x0B),".");			// full stop
+		while ((p=strchr(psText,0x0B))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = '.';
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x85),"...");			// "..."-char ->  3-char "..."
-	while ((p=strchr(psText,0x85))!=NULL)  // "rich" (and illegal) apostrophe
-	{
-		*p = '.';	// can't do in-string replace of "." with "...", so just forget it
-	}
+	//	strXLS_Speech.Replace(va("%c",0x85),"...");			// "..."-char ->  3-char "..."
+		while ((p=strchr(psText,0x85))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = '.';	// can't do in-string replace of "." with "...", so just forget it
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x91),va("%c",0x27));	// "'"
-	while ((p=strchr(psText,0x91))!=NULL)  // "rich" (and illegal) apostrophe
-	{
-		*p = 0x27;
-	}
+	//	strXLS_Speech.Replace(va("%c",0x91),va("%c",0x27));	// "'"
+		while ((p=strchr(psText,0x91))!=NULL)  // "rich" (and illegal) apostrophe
+		{
+			*p = 0x27;
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x96),va("%c",0x2D));	// "-"
-	while ((p=strchr(psText,0x96))!=NULL)
-	{
-		*p = 0x2D;
-	}
+	//	strXLS_Speech.Replace(va("%c",0x96),va("%c",0x2D));	// "-"
+		while ((p=strchr(psText,0x96))!=NULL)
+		{
+			*p = 0x2D;
+		}
 
-//	strXLS_Speech.Replace(va("%c",0x97),va("%c",0x2D));	// "-"
-	while ((p=strchr(psText,0x97))!=NULL)
-	{
-		*p = 0x2D;
+	//	strXLS_Speech.Replace(va("%c",0x97),va("%c",0x2D));	// "-"
+		while ((p=strchr(psText,0x97))!=NULL)
+		{
+			*p = 0x2D;
+		}
 	}
 
 	// bug fix for picky grammatical errors, replace "?." with "? "
