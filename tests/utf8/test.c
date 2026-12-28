@@ -12,7 +12,7 @@ int main(void) {
  check("\xE2",0xE2,1); check("\xE2\x82",0xE2,1); check("\xF0\x9F\x98",0xF0,1); check("\xFF",255,1);
  for(cp=1;cp<=0x10FFFF;cp++) {
   if(cp>=0xD800 && cp<=0xDFFF) continue;
-  n=Q_UTF8_Encode(cp,text); assert(n>=1&&n<=4); text[n]=0; check(text,cp,n);
+  n=Q_UTF8_Encode(cp,text); assert(n>=1&&n<=4); text[n]=0; check(text,cp,n); assert(Q_UTF8_LengthFromLeadByte((byte)text[0])==n);
  }
  n=Q_UTF8_Encode(0xD800,text);text[n]=0;check(text,0xFFFD,3);
  n=Q_UTF8_Encode(0x110000,text);text[n]=0;check(text,0xFFFD,3);

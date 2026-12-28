@@ -895,8 +895,18 @@ static void IN_ProcessEvents( int eventTime )
 
 				if ( key == A_BACKSPACE )
 					Sys_QueEvent( 0, SE_CHAR, CTRL('h'), qfalse, 0, NULL);
-				else if ( kg.keys[A_CTRL].down && !kg.keys[A_ALT].down && !kg.keys[A_ALT2].down && key >= A_CAP_A && key <= A_CAP_Z )
-					Sys_QueEvent( 0, SE_CHAR, CTRL(tolower(key)), qfalse, 0, NULL );
+				// (AltGr is ctrl+alt on Windows, and types letters: Polish c-acute
+				// must not be ctrl-c as well)
+				else if ( kg.keys[A_CTRL].down && !( e.key.keysym.mod & KMOD_ALT ) )
+				{
+					const SDL_Scancode scancode = e.key.keysym.scancode;
+
+					if ( key >= A_CAP_A && key <= A_CAP_Z )
+						Sys_QueEvent( 0, SE_CHAR, CTRL(tolower(key)), qfalse, 0, NULL );
+					// keyboard layouts without latin letters: go by the key's place
+					else if ( e.key.keysym.sym > 0xFF && scancode >= SDL_SCANCODE_A && scancode <= SDL_SCANCODE_Z )
+						Sys_QueEvent( 0, SE_CHAR, CTRL('a' + ( scancode - SDL_SCANCODE_A )), qfalse, 0, NULL );
+				}
 
 				lastKeyDown = key;
 				break;

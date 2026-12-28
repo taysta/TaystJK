@@ -3614,7 +3614,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					seq[0] = (char)key;
 				}
 
-				if (len + seqLen > MAX_EDITFIELD - 1) {
+				if (len + ((seqLen == 1 && TextField_ReadsUTF8()) ? Q_UTF8_LengthFromLeadByte((byte)seq[0]) : seqLen) > MAX_EDITFIELD - 1) {
 					return qtrue;	// hard capacity cap
 				}
 
@@ -3651,6 +3651,9 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					editPtr->paintOffset += seqLen;
 				}
 			}
+			// (the checks below are for keys: some bytes have the same numbers, like
+			// the cursor keys, which end the editing of this field)
+			return qtrue;
 
 		} else {
 
@@ -3701,6 +3704,12 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			}
 
 			if ( key == A_INSERT || key == A_KP_0 ) {
+#ifdef UI_BUILD
+				if ( trap->Key_IsDown( A_SHIFT ) || trap->Key_IsDown( A_SHIFT2 ) ) {	// shift-insert is paste
+					Item_TextField_Paste( item );
+					return qtrue;
+				}
+#endif
 				DC->setOverstrikeMode(!DC->getOverstrikeMode());
 				return qtrue;
 			}

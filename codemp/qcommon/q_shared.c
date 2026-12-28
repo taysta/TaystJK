@@ -1409,6 +1409,14 @@ qboolean Q_UTF8_IsContinuationByte(byte b)
 	return (qboolean)((b & 0xC0) == 0x80);
 }
 
+int Q_UTF8_LengthFromLeadByte(byte b)
+{
+	if (b >= 0xF0 && b <= 0xF4) return 4;
+	if (b >= 0xE0 && b <= 0xEF) return 3;
+	if (b >= 0xC2 && b <= 0xDF) return 2;
+	return 1;
+}
+
 int Q_UTF8_Encode(unsigned int uiCodepoint, char* psOutput)
 {
 	byte* out = (byte*)psOutput;
