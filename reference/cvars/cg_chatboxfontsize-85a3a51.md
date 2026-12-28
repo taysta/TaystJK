@@ -32,7 +32,7 @@ Scale of the chat box font
 | Derivation | `documented` |
 | Confidence | `medium` |
 | Added | 2018-09-03 in [`bdcd618c6`](https://github.com/taysta/TaystJK/commit/bdcd618c67713b86946b720d791c382d3908d97c) <span class="status-chip">needs review</span> ([how to compare this against your build](/TaystJK/features/whats-new/#how-to-tell-what-your-build-has)) |
-| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L229) |
+| In-game xdocs | Yes: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L229) |
 | In-game menu | No |
 
 ## Values
@@ -75,10 +75,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:75](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L75) (XCVAR_DEF)
-- behavior: [codemp/cgame/cg_draw.c:10829](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_draw.c#L10829)
-- behavior: [codemp/cgame/cg_draw.c:10979](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_draw.c#L10979)
-- behavior: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L229)
-- documentation: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xdocs.h#L229)
+- registration: [codemp/cgame/cg_xcvar.h:75](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L75) (XCVAR_DEF)
+- behavior: [codemp/cgame/cg_draw.c:10829](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_draw.c#L10829)
+- behavior: [codemp/cgame/cg_draw.c:10979](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_draw.c#L10979)
+- behavior: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L229)
+- documentation: [codemp/ui/ui_xdocs.h:229](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xdocs.h#L229)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

@@ -38,8 +38,8 @@ Controls `com_optvehtrace` in the cgame module. Consult the cited behavior reads
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L7100) |
-| `1` | Enabled. | [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L7100) |
+| `0` | Disabled. | [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_players.c#L7100) |
+| `1` | Enabled. | [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_players.c#L7100) |
 
 ## Flags
 
@@ -73,12 +73,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:375](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L375) (XCVAR_DEF)
-- registration: [codemp/game/g_xcvar.h:37](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L37) (XCVAR_DEF)
-- registration: [codemp/qcommon/common.cpp:1474](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1474) (Cvar_Get)
-- behavior: [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L7100)
-- behavior: [codemp/game/w_saber.c:2381](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/w_saber.c#L2381)
-- behavior: [codemp/server/sv_world.cpp:759](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_world.cpp#L759)
-- behavior: [codemp/server/sv_world.cpp:758](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_world.cpp#L758)
+- registration: [codemp/cgame/cg_xcvar.h:375](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L375) (XCVAR_DEF)
+- registration: [codemp/game/g_xcvar.h:37](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L37) (XCVAR_DEF)
+- registration: [codemp/qcommon/common.cpp:1474](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1474) (Cvar_Get)
+- behavior: [codemp/cgame/cg_players.c:7100](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_players.c#L7100)
+- behavior: [codemp/game/w_saber.c:2381](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/w_saber.c#L2381)
+- behavior: [codemp/server/sv_world.cpp:759](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_world.cpp#L759)
+- behavior: [codemp/server/sv_world.cpp:758](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_world.cpp#L758)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

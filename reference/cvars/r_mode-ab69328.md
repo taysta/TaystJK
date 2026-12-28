@@ -85,12 +85,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:345](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L345) (Cvar_Get)
-- registration: [shared/sdl/sdl_window.cpp:807](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L807) (Cvar_Get)
-- behavior: [shared/sdl/sdl_window.cpp:821](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L821)
-- behavior: [shared/sdl/sdl_window.cpp:824](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L824)
-- behavior: [shared/sdl/sdl_window.cpp:826](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_window.cpp#L826)
-- behavior: [codemp/ui/ui_main.c:6216](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6216)
-- behavior: [codemp/ui/ui_main.c:6295](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6295)
+- registration: [codemp/rd-dedicated/tr_init.cpp:345](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L345) (Cvar_Get)
+- registration: [shared/sdl/sdl_window.cpp:807](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L807) (Cvar_Get)
+- behavior: [shared/sdl/sdl_window.cpp:821](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L821)
+- behavior: [shared/sdl/sdl_window.cpp:824](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L824)
+- behavior: [shared/sdl/sdl_window.cpp:826](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_window.cpp#L826)
+- behavior: [codemp/ui/ui_main.c:6216](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6216)
+- behavior: [codemp/ui/ui_main.c:6295](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6295)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

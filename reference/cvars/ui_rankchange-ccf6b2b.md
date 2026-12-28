@@ -39,8 +39,8 @@ Controls `ui_rankChange` in the ui module. Consult the cited behavior reads befo
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11901) |
-| `1` | Enabled. | [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11901) |
+| `0` | Disabled. | [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11901) |
+| `1` | Enabled. | [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11901) |
 
 ## Flags
 
@@ -72,11 +72,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/ui/ui_xcvar.h:104](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_xcvar.h#L104) (XCVAR_DEF)
-- behavior: [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11901)
-- behavior: [codemp/ui/ui_main.c:11926](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11926)
-- behavior: [codemp/ui/ui_main.c:11897](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11897)
-- behavior: [codemp/ui/ui_main.c:11928](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L11928)
-- behavior: [codemp/cgame/cg_event.c:3307](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_event.c#L3307)
+- registration: [codemp/ui/ui_xcvar.h:104](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_xcvar.h#L104) (XCVAR_DEF)
+- behavior: [codemp/ui/ui_main.c:11901](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11901)
+- behavior: [codemp/ui/ui_main.c:11926](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11926)
+- behavior: [codemp/ui/ui_main.c:11897](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11897)
+- behavior: [codemp/ui/ui_main.c:11928](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L11928)
+- behavior: [codemp/cgame/cg_event.c:3307](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_event.c#L3307)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

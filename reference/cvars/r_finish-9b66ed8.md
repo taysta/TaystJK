@@ -37,8 +37,8 @@ Controls `r_finish` in the renderer module. Consult the cited behavior reads bef
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-rend2/tr_init.cpp:1338](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1338) |
-| `1` | Enabled. | [codemp/rd-rend2/tr_init.cpp:1338](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1338) |
+| `0` | Disabled. | [codemp/rd-rend2/tr_init.cpp:1339](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1339) |
+| `1` | Enabled. | [codemp/rd-rend2/tr_init.cpp:1339](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1339) |
 
 ## Flags
 
@@ -85,14 +85,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:373](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L373) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1623](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1623) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1683](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1683) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:841](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L841) (Cvar_Get)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1338](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1338)
-- behavior: [codemp/rd-vanilla/tr_backend.cpp:448](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_backend.cpp#L448)
-- behavior: [codemp/rd-vanilla/tr_backend.cpp:452](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_backend.cpp#L452)
-- behavior: [codemp/rd-vanilla/tr_init.cpp:1542](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1542)
-- behavior: [codemp/rd-vulkan/tr_backend.cpp:163](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_backend.cpp#L163)
+- registration: [codemp/rd-dedicated/tr_init.cpp:373](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L373) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1625](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1625) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1683](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1683) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:841](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L841) (Cvar_Get)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1339](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1339)
+- behavior: [codemp/rd-vanilla/tr_backend.cpp:448](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_backend.cpp#L448)
+- behavior: [codemp/rd-vanilla/tr_backend.cpp:452](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_backend.cpp#L452)
+- behavior: [codemp/rd-vanilla/tr_init.cpp:1542](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1542)
+- behavior: [codemp/rd-vulkan/tr_backend.cpp:163](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_backend.cpp#L163)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

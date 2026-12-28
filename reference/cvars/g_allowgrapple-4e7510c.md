@@ -38,8 +38,8 @@ description: "1=Tarzan style. 2=JA+ Style."
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `1` | Tarzan style. | [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L58) |
-| `2` | JA+ Style. | [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L58) |
+| `1` | Tarzan style. | [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L58) |
+| `2` | JA+ Style. | [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L58) |
 
 ## Flags
 
@@ -79,12 +79,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:243](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L243) (XCVAR_DEF)
-- behavior: [codemp/game/bg_pmove.c:15601](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L15601)
-- behavior: [codemp/game/bg_pmove.c:15604](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L15604)
-- behavior: [codemp/game/g_active.c:3391](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L3391)
-- behavior: [codemp/game/g_active.c:3407](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L3407)
-- behavior: [codemp/game/g_cmds.c:5756](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L5756)
-- documentation: [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L58)
+- registration: [codemp/game/g_xcvar.h:243](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L243) (XCVAR_DEF)
+- behavior: [codemp/game/bg_pmove.c:15601](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L15601)
+- behavior: [codemp/game/bg_pmove.c:15604](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L15604)
+- behavior: [codemp/game/g_active.c:3391](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L3391)
+- behavior: [codemp/game/g_active.c:3407](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L3407)
+- behavior: [codemp/game/g_cmds.c:5756](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L5756)
+- documentation: [docs/japro_docs.md:58](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L58)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

@@ -25,7 +25,7 @@ Controls `ui_r_allowExtensions` in the ui module. Consult the cited behavior rea
 | Restart | No latch flag is registered. |
 | Manually settable | No; the game writes this value. |
 | Cheat protected | No |
-| Staging copy of | [`r_allowExtensions`](/TaystJK/reference/cvars/r_allowextensions-57dba23/); [written through](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6238), [read back](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6410) |
+| Staging copy of | [`r_allowExtensions`](/TaystJK/reference/cvars/r_allowextensions-57dba23/); [written through](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6238), [read back](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6410) |
 | Network scope | `client-only`: Local to the client/UI/renderer. |
 | Category | Graphics & rendering |
 | Module | `ui` |
@@ -67,8 +67,8 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/ui/ui_main.c:6365](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6365) (Cvar_Register)
-- behavior: [codemp/ui/ui_main.c:6238](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6238)
-- behavior: [codemp/ui/ui_main.c:6410](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/ui/ui_main.c#L6410)
+- registration: [codemp/ui/ui_main.c:6365](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6365) (Cvar_Register)
+- behavior: [codemp/ui/ui_main.c:6238](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6238)
+- behavior: [codemp/ui/ui_main.c:6410](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/ui/ui_main.c#L6410)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

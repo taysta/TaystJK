@@ -36,8 +36,8 @@ Load from the game folder instead of using the built-in EalMan
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/snd_dma.cpp:5430](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L5430) |
-| `1` | Enabled. | [codemp/client/snd_dma.cpp:5430](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L5430) |
+| `0` | Disabled. | [codemp/client/snd_dma.cpp:5482](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L5482) |
+| `1` | Enabled. | [codemp/client/snd_dma.cpp:5482](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L5482) |
 
 ## Flags
 
@@ -51,7 +51,7 @@ Origin: <span class="label ref-origin ref-origin-taystjk">TaystJK</span>
 
 - Ultimate-origin introduction: [`22e0467c3fd8`](https://github.com/taysta/TaystJK/commit/22e0467c3fd8ce055e4eb2df947812ba2f69586f) in <span class="label ref-origin ref-origin-taystjk">TaystJK</span> (content authored `2026-12-24`, PR opened `2026-12-24`, integrated `2026-12-26`)
 - Origin pull request: [#434](https://github.com/taysta/TaystJK/pull/434)
-- Upstream registration evidence: [codemp/client/snd_dma.cpp:569](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L569)
+- Upstream registration evidence: [codemp/client/snd_dma.cpp:569](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L569)
 - Attribution method: `earliest-authored-project-introduction`
 - Attribution confidence: `high`
 
@@ -65,7 +65,7 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/client/snd_dma.cpp:569](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L569) (Cvar_Get); condition `defined(USE_OPENAL)`
-- behavior: [codemp/client/snd_dma.cpp:5430](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L5430)
+- registration: [codemp/client/snd_dma.cpp:583](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L583) (Cvar_Get); condition `defined(USE_OPENAL)`
+- behavior: [codemp/client/snd_dma.cpp:5482](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L5482)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

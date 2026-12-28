@@ -38,8 +38,8 @@ Make players who have more than 250fps behave at 250fps physics.
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L15716) |
-| `1` | Enabled. | [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L15716) |
+| `0` | Disabled. | [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L15716) |
+| `1` | Enabled. | [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L15716) |
 
 ## Flags
 
@@ -68,11 +68,11 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:236](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L236) (XCVAR_DEF)
-- behavior: [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L15716)
-- behavior: [codemp/game/g_cmds.c:8516](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L8516)
-- behavior: [codemp/game/g_cvar.c:235](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cvar.c#L235)
-- behavior: [codemp/game/bg_public.h:488](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_public.h#L488)
-- documentation: [docs/japro_docs.md:55](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/docs/japro_docs.md#L55)
+- registration: [codemp/game/g_xcvar.h:236](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L236) (XCVAR_DEF)
+- behavior: [codemp/game/bg_pmove.c:15716](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L15716)
+- behavior: [codemp/game/g_cmds.c:8516](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L8516)
+- behavior: [codemp/game/g_cvar.c:235](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cvar.c#L235)
+- behavior: [codemp/game/bg_public.h:488](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_public.h#L488)
+- documentation: [docs/japro_docs.md:55](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/docs/japro_docs.md#L55)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

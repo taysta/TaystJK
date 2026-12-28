@@ -61,10 +61,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/client/snd_dma.cpp:540](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L540) (Cvar_Get)
-- behavior: [codemp/client/snd_dma.cpp:2619](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L2619)
-- behavior: [codemp/client/snd_dma.cpp:3723](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_dma.cpp#L3723)
-- behavior: [codemp/client/snd_mem.cpp:1008](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_mem.cpp#L1008)
-- behavior: [codemp/client/snd_mem.cpp:1041](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/snd_mem.cpp#L1041)
+- registration: [codemp/client/snd_dma.cpp:554](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L554) (Cvar_Get)
+- behavior: [codemp/client/snd_dma.cpp:2671](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L2671)
+- behavior: [codemp/client/snd_dma.cpp:3775](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_dma.cpp#L3775)
+- behavior: [codemp/client/snd_mem.cpp:1008](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_mem.cpp#L1008)
+- behavior: [codemp/client/snd_mem.cpp:1041](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/snd_mem.cpp#L1041)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

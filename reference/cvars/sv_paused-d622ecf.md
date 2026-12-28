@@ -39,8 +39,8 @@ Controls `sv_paused` in the engine-shared module. Consult the cited behavior rea
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_cgame.cpp#L964) |
-| `1` | Enabled. | [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_cgame.cpp#L964) |
+| `0` | Disabled. | [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_cgame.cpp#L964) |
+| `1` | Enabled. | [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_cgame.cpp#L964) |
 
 ## Flags
 
@@ -69,11 +69,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/qcommon/common.cpp:1477](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1477) (Cvar_Get)
-- behavior: [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_cgame.cpp#L964)
-- behavior: [codemp/client/cl_input.cpp:1690](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_input.cpp#L1690)
-- behavior: [codemp/client/cl_main.cpp:2316](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_main.cpp#L2316)
-- behavior: [codemp/server/sv_main.cpp:1008](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_main.cpp#L1008)
-- behavior: [codemp/server/sv_main.cpp:1013](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/server/sv_main.cpp#L1013)
+- registration: [codemp/qcommon/common.cpp:1477](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1477) (Cvar_Get)
+- behavior: [codemp/client/cl_cgame.cpp:964](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_cgame.cpp#L964)
+- behavior: [codemp/client/cl_input.cpp:1690](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_input.cpp#L1690)
+- behavior: [codemp/client/cl_main.cpp:2316](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_main.cpp#L2316)
+- behavior: [codemp/server/sv_main.cpp:1008](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_main.cpp#L1008)
+- behavior: [codemp/server/sv_main.cpp:1013](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/server/sv_main.cpp#L1013)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

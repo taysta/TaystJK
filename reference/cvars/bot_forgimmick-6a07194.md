@@ -37,9 +37,9 @@ Controls `bot_forgimmick` in the game module. Consult the cited behavior reads b
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `2` | Selects the code path tested for value 2. | [codemp/game/ai_main.c:9149](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9149) |
-| `3` | Selects the code path tested for value 3. | [codemp/game/ai_main.c:9154](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9154) |
-| `4` | Selects the code path tested for value 4. | [codemp/game/ai_main.c:9164](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9164) |
+| `2` | Selects the code path tested for value 2. | [codemp/game/ai_main.c:9149](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9149) |
+| `3` | Selects the code path tested for value 3. | [codemp/game/ai_main.c:9154](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9154) |
+| `4` | Selects the code path tested for value 4. | [codemp/game/ai_main.c:9164](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9164) |
 
 ## Flags
 
@@ -65,10 +65,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/ai_main.c:10689](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L10689) (Cvar_Register)
-- behavior: [codemp/game/ai_main.c:9149](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9149)
-- behavior: [codemp/game/ai_main.c:9154](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9154)
-- behavior: [codemp/game/ai_main.c:9164](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9164)
-- behavior: [codemp/game/ai_main.c:9142](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/ai_main.c#L9142)
+- registration: [codemp/game/ai_main.c:10689](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L10689) (Cvar_Register)
+- behavior: [codemp/game/ai_main.c:9149](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9149)
+- behavior: [codemp/game/ai_main.c:9154](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9154)
+- behavior: [codemp/game/ai_main.c:9164](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9164)
+- behavior: [codemp/game/ai_main.c:9142](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/ai_main.c#L9142)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

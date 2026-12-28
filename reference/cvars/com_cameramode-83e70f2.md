@@ -38,8 +38,8 @@ Controls `com_cameraMode` in the cgame module. Consult the cited behavior reads 
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_keys.cpp#L1774) |
-| `1` | Enabled. | [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_keys.cpp#L1774) |
+| `0` | Disabled. | [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_keys.cpp#L1774) |
+| `1` | Enabled. | [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_keys.cpp#L1774) |
 
 ## Flags
 
@@ -73,10 +73,10 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:374](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L374) (XCVAR_DEF)
-- registration: [codemp/qcommon/common.cpp:1472](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1472) (Cvar_Get)
-- behavior: [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_keys.cpp#L1774)
-- behavior: [codemp/qcommon/common.cpp:1650](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1650)
-- behavior: [codemp/cgame/cg_players.c:10967](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_players.c#L10967)
+- registration: [codemp/cgame/cg_xcvar.h:374](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L374) (XCVAR_DEF)
+- registration: [codemp/qcommon/common.cpp:1472](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1472) (Cvar_Get)
+- behavior: [codemp/client/cl_keys.cpp:1774](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_keys.cpp#L1774)
+- behavior: [codemp/qcommon/common.cpp:1650](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1650)
+- behavior: [codemp/cgame/cg_players.c:10967](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_players.c#L10967)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

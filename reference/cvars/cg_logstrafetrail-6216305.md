@@ -65,11 +65,11 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/cgame/cg_xcvar.h:235](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_xcvar.h#L235) (XCVAR_DEF); condition `1`
-- behavior: [codemp/cgame/cg_snapshot.c:778](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_snapshot.c#L778)
-- behavior: [codemp/cgame/cg_snapshot.c:829](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_snapshot.c#L829)
-- behavior: [codemp/cgame/cg_snapshot.c:784](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_snapshot.c#L784)
-- behavior: [codemp/cgame/cg_snapshot.c:795](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_snapshot.c#L795)
-- behavior: [codemp/cgame/cg_snapshot.c:33](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/cgame/cg_snapshot.c#L33)
+- registration: [codemp/cgame/cg_xcvar.h:235](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_xcvar.h#L235) (XCVAR_DEF); condition `1`
+- behavior: [codemp/cgame/cg_snapshot.c:778](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_snapshot.c#L778)
+- behavior: [codemp/cgame/cg_snapshot.c:829](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_snapshot.c#L829)
+- behavior: [codemp/cgame/cg_snapshot.c:784](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_snapshot.c#L784)
+- behavior: [codemp/cgame/cg_snapshot.c:795](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_snapshot.c#L795)
+- behavior: [codemp/cgame/cg_snapshot.c:33](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/cgame/cg_snapshot.c#L33)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

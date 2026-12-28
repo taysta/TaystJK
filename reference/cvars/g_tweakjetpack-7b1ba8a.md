@@ -37,8 +37,8 @@ Controls `g_tweakJetpack` in the game module. Consult the cited behavior reads b
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L14798) |
-| `1` | Enabled. | [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L14798) |
+| `0` | Disabled. | [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L14798) |
+| `1` | Enabled. | [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L14798) |
 
 ## Flags
 
@@ -80,11 +80,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:238](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L238) (XCVAR_DEF)
-- behavior: [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/bg_pmove.c#L14798)
-- behavior: [codemp/game/g_active.c:2019](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L2019)
-- behavior: [codemp/game/g_active.c:4052](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L4052)
-- behavior: [codemp/game/g_active.c:4058](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L4058)
-- behavior: [codemp/game/g_active.c:5418](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_active.c#L5418)
+- registration: [codemp/game/g_xcvar.h:238](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L238) (XCVAR_DEF)
+- behavior: [codemp/game/bg_pmove.c:14798](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/bg_pmove.c#L14798)
+- behavior: [codemp/game/g_active.c:2019](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L2019)
+- behavior: [codemp/game/g_active.c:4052](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L4052)
+- behavior: [codemp/game/g_active.c:4058](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L4058)
+- behavior: [codemp/game/g_active.c:5418](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_active.c#L5418)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

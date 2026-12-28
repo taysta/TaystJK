@@ -38,12 +38,12 @@ Controls the rend2 dynamic-glow bloom strength. Zero skips the bloom pass; posit
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disable the dynamic-glow bloom pass. | [shared/rd-rend2/tr_backend.cpp:3131](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3131) |
-| `>0` | Use this positive value, up to 2, as the shader's bloom strength. | [shared/rd-rend2/tr_backend.cpp:3140](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3140) |
+| `0` | Disable the dynamic-glow bloom pass. | [shared/rd-rend2/tr_backend.cpp:3131](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_backend.cpp#L3131) |
+| `>0` | Use this positive value, up to 2, as the shader's bloom strength. | [shared/rd-rend2/tr_backend.cpp:3140](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_backend.cpp#L3140) |
 
 ## Enforced ranges
 
-- `0.f` through `2.f` (numeric; Cvar_CheckRange). Evidence: [codemp/rd-rend2/tr_init.cpp:1515](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1515)
+- `0.f` through `2.f` (numeric; Cvar_CheckRange). Evidence: [codemp/rd-rend2/tr_init.cpp:1516](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1516)
 
 ## Flags
 
@@ -56,7 +56,7 @@ Origin: <span class="label ref-origin ref-origin-rend2">rend2</span>
 - Ultimate-origin introduction: [`cd5d0ede0fd3`](https://github.com/SomaZ/OpenJK/commit/cd5d0ede0fd3db612a6c4f37f8fb91baefca69fd) in <span class="label ref-origin ref-origin-rend2">rend2</span> (content authored `2025-01-05`, integrated `2025-01-05`)
 - TaystJK integration evidence: [`c98ecf977bd3`](https://github.com/taysta/TaystJK/commit/c98ecf977bd3b652b1a7974cd21ee1f80a1b7aad)
 - Origin pull request: [#217](https://github.com/taysta/TaystJK/pull/217)
-- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1480](https://github.com/SomaZ/OpenJK/blame/3ad01bffe426ba771438d23393a4e5a5b98b28a1/codemp/rd-rend2/tr_init.cpp#L1480)
+- Upstream registration evidence: [codemp/rd-rend2/tr_init.cpp:1480](https://github.com/SomaZ/OpenJK/blame/84ff73c699bf44ee723785aa43185f37e293b3ae/codemp/rd-rend2/tr_init.cpp#L1480)
 - Attribution method: `squash-feature-group-explicit-credit`
 - Attribution confidence: `medium`
 - Notes: The identifier's single-prefix squash feature group explicitly credits rend2.
@@ -74,9 +74,9 @@ Authored dates come from the exact registration's first content commit, PR dates
 
 ## Evidence
 
-- registration: [codemp/rd-rend2/tr_init.cpp:1514](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1514) (Cvar_Get)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3140](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3140)
-- behavior: [shared/rd-rend2/tr_backend.cpp:3149](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_backend.cpp#L3149)
-- behavior: [codemp/rd-rend2/tr_init.cpp:1515](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1515)
+- registration: [codemp/rd-rend2/tr_init.cpp:1515](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1515) (Cvar_Get)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3158](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_backend.cpp#L3158)
+- behavior: [shared/rd-rend2/tr_backend.cpp:3167](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_backend.cpp#L3167)
+- behavior: [codemp/rd-rend2/tr_init.cpp:1516](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1516)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

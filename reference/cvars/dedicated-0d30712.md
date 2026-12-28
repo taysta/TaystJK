@@ -40,7 +40,7 @@ No discrete value list is enforced or documented in the inspected source.
 
 ## Enforced ranges
 
-- `1` through `2` (integer; Cvar_CheckRange). Evidence: [codemp/qcommon/common.cpp:1434](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1434)
+- `1` through `2` (integer; Cvar_CheckRange). Evidence: [codemp/qcommon/common.cpp:1434](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1434)
 
 ## Flags
 
@@ -116,12 +116,12 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:61](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L61) (XCVAR_DEF)
-- registration: [codemp/qcommon/common.cpp:1433](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1433) (Cvar_Get); condition `defined(DEDICATED)`
-- behavior: [codemp/client/cl_scrn.cpp:608](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/client/cl_scrn.cpp#L608)
-- behavior: [codemp/game/g_svcmds.c:1747](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_svcmds.c#L1747)
-- behavior: [codemp/qcommon/common.cpp:310](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L310)
-- behavior: [codemp/qcommon/common.cpp:1519](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1519)
-- behavior: [codemp/qcommon/common.cpp:1533](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/common.cpp#L1533)
+- registration: [codemp/game/g_xcvar.h:61](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L61) (XCVAR_DEF)
+- registration: [codemp/qcommon/common.cpp:1433](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1433) (Cvar_Get); condition `defined(DEDICATED)`
+- behavior: [codemp/client/cl_scrn.cpp:608](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/client/cl_scrn.cpp#L608)
+- behavior: [codemp/game/g_svcmds.c:1747](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_svcmds.c#L1747)
+- behavior: [codemp/qcommon/common.cpp:310](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L310)
+- behavior: [codemp/qcommon/common.cpp:1519](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1519)
+- behavior: [codemp/qcommon/common.cpp:1533](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/common.cpp#L1533)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

@@ -79,14 +79,14 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:453](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L453) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1720](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1720) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1766](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1766) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:998](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L998) (Cvar_Get)
-- behavior: [codemp/rd-dedicated/G2_bones.cpp:3670](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/G2_bones.cpp#L3670)
-- behavior: [codemp/rd-dedicated/G2_bones.cpp:3672](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/G2_bones.cpp#L3672)
-- behavior: [codemp/rd-rend2/G2_bones.cpp:3867](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L3867)
-- behavior: [codemp/rd-rend2/G2_bones.cpp:3869](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/G2_bones.cpp#L3869)
-- behavior: [codemp/rd-vanilla/G2_bones.cpp:3882](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/G2_bones.cpp#L3882)
+- registration: [codemp/rd-dedicated/tr_init.cpp:453](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L453) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1722](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1722) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1766](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1766) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:998](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L998) (Cvar_Get)
+- behavior: [codemp/rd-dedicated/G2_bones.cpp:3670](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/G2_bones.cpp#L3670)
+- behavior: [codemp/rd-dedicated/G2_bones.cpp:3672](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/G2_bones.cpp#L3672)
+- behavior: [codemp/rd-rend2/G2_bones.cpp:3867](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L3867)
+- behavior: [codemp/rd-rend2/G2_bones.cpp:3869](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/G2_bones.cpp#L3869)
+- behavior: [codemp/rd-vanilla/G2_bones.cpp:3882](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/G2_bones.cpp#L3882)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

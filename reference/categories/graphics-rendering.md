@@ -6,13 +6,13 @@ nav_order: 10
 parent: "By topic"
 wide: true
 reference_app: true
-description: "Browse 274 cvars, 22 commands in the TaystJK console reference."
+description: "Browse 275 cvars, 22 commands in the TaystJK console reference."
 ---
 
 <div class="page-heading" markdown="1">
 <p class="eyebrow">Filtered collection</p>
 <h1>Graphics &amp; rendering</h1>
-<p class="page-lede">Entries in this broad functional area. This collection contains 274 cvars, 22 commands.</p>
+<p class="page-lede">Entries in this broad functional area. This collection contains 275 cvars, 22 commands.</p>
 </div>
 
 <section class="reference-catalog" id="catalog" data-reference-app data-mode="all" data-catalog-url="{{ '/assets/data/catalog.json' | relative_url }}" data-preset-category="Graphics &amp; rendering" aria-labelledby="catalog-title">

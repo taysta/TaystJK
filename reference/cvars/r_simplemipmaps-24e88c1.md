@@ -37,8 +37,8 @@ Controls `r_simpleMipMaps` in the renderer module. Consult the cited behavior re
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_image.cpp#L436) |
-| `1` | Enabled. | [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_image.cpp#L436) |
+| `0` | Disabled. | [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_image.cpp#L436) |
+| `1` | Enabled. | [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_image.cpp#L436) |
 
 ## Flags
 
@@ -86,13 +86,13 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/rd-dedicated/tr_init.cpp:351](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-dedicated/tr_init.cpp#L351) (Cvar_Get)
-- registration: [codemp/rd-rend2/tr_init.cpp:1528](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-rend2/tr_init.cpp#L1528) (Cvar_Get)
-- registration: [codemp/rd-vanilla/tr_init.cpp:1660](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_init.cpp#L1660) (Cvar_Get)
-- registration: [codemp/rd-vulkan/tr_init.cpp:812](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/tr_init.cpp#L812) (Cvar_Get)
-- behavior: [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vanilla/tr_image.cpp#L436)
-- behavior: [codemp/rd-vulkan/vk_image_process.cpp:269](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/rd-vulkan/vk_image_process.cpp#L269)
-- behavior: [shared/rd-rend2/tr_image.cpp:1984](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_image.cpp#L1984)
-- behavior: [shared/rd-rend2/tr_image.cpp:2475](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/rd-rend2/tr_image.cpp#L2475)
+- registration: [codemp/rd-dedicated/tr_init.cpp:351](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-dedicated/tr_init.cpp#L351) (Cvar_Get)
+- registration: [codemp/rd-rend2/tr_init.cpp:1529](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-rend2/tr_init.cpp#L1529) (Cvar_Get)
+- registration: [codemp/rd-vanilla/tr_init.cpp:1660](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_init.cpp#L1660) (Cvar_Get)
+- registration: [codemp/rd-vulkan/tr_init.cpp:812](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/tr_init.cpp#L812) (Cvar_Get)
+- behavior: [codemp/rd-vanilla/tr_image.cpp:436](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vanilla/tr_image.cpp#L436)
+- behavior: [codemp/rd-vulkan/vk_image_process.cpp:269](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/rd-vulkan/vk_image_process.cpp#L269)
+- behavior: [shared/rd-rend2/tr_image.cpp:1984](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_image.cpp#L1984)
+- behavior: [shared/rd-rend2/tr_image.cpp:2475](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/rd-rend2/tr_image.cpp#L2475)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

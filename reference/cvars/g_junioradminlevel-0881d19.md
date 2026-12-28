@@ -38,7 +38,7 @@ Controls `g_juniorAdminLevel` in the game module. Consult the cited behavior rea
 
 ## Bits
 
-Use [`toggleAdmin`](/TaystJK/reference/commands/toggleadmin-b7c3f7b/) to toggle one option at a time; see the command page for syntax. The value column is that bit on its own. [The labels come from the source table](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_svcmds.c#L1311).
+Use [`toggleAdmin`](/TaystJK/reference/commands/toggleadmin-b7c3f7b/) to toggle one option at a time; see the command page for syntax. The value column is that bit on its own. [The labels come from the source table](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_svcmds.c#L1311).
 
 | Bit | Value | Meaning | Read by |
 |:--|:--|:--|:--|
@@ -62,7 +62,7 @@ Use [`toggleAdmin`](/TaystJK/reference/commands/toggleadmin-b7c3f7b/) to toggle 
 | 17 | `131072` | Amlookup | — |
 | 18 | `262144` | Use hide | — |
 | 19 | `524288` | See hiders | — |
-| 20 | `1048576` | Callvote | [codemp/game/g_local.h:369](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_local.h#L369) |
+| 20 | `1048576` | Callvote | [codemp/game/g_local.h:369](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_local.h#L369) |
 | 21 | `2097152` | Killvote | — |
 | 22 | `4194304` | Read Amsay | — |
 ## Flags
@@ -108,11 +108,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/game/g_xcvar.h:262](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_xcvar.h#L262) (XCVAR_DEF)
-- behavior: [codemp/game/g_account.c:7092](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_account.c#L7092)
-- behavior: [codemp/game/g_account.c:7201](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_account.c#L7201)
-- behavior: [codemp/game/g_cmds.c:3151](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L3151)
-- behavior: [codemp/game/g_cmds.c:4952](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L4952)
-- behavior: [codemp/game/g_cmds.c:5661](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/game/g_cmds.c#L5661)
+- registration: [codemp/game/g_xcvar.h:262](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_xcvar.h#L262) (XCVAR_DEF)
+- behavior: [codemp/game/g_account.c:7092](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_account.c#L7092)
+- behavior: [codemp/game/g_account.c:7201](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_account.c#L7201)
+- behavior: [codemp/game/g_cmds.c:3151](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L3151)
+- behavior: [codemp/game/g_cmds.c:4952](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L4952)
+- behavior: [codemp/game/g_cmds.c:5661](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/game/g_cmds.c#L5661)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

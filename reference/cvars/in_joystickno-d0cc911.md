@@ -37,8 +37,8 @@ Controls `in_joystickNo` in the engine-shared module. Consult the cited behavior
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L600) |
-| `1` | Enabled. | [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L600) |
+| `0` | Disabled. | [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L600) |
+| `1` | Enabled. | [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L600) |
 
 ## Flags
 
@@ -80,11 +80,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [shared/sdl/sdl_input.cpp:599](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L599) (Cvar_Get)
-- behavior: [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L600)
-- behavior: [shared/sdl/sdl_input.cpp:607](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L607)
-- behavior: [shared/sdl/sdl_input.cpp:614](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L614)
-- behavior: [shared/sdl/sdl_input.cpp:615](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L615)
-- behavior: [shared/sdl/sdl_input.cpp:601](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/shared/sdl/sdl_input.cpp#L601)
+- registration: [shared/sdl/sdl_input.cpp:599](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L599) (Cvar_Get)
+- behavior: [shared/sdl/sdl_input.cpp:600](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L600)
+- behavior: [shared/sdl/sdl_input.cpp:607](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L607)
+- behavior: [shared/sdl/sdl_input.cpp:614](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L614)
+- behavior: [shared/sdl/sdl_input.cpp:615](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L615)
+- behavior: [shared/sdl/sdl_input.cpp:601](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/shared/sdl/sdl_input.cpp#L601)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>

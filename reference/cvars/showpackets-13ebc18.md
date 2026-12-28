@@ -37,8 +37,8 @@ Controls `showpackets` in the engine-shared module. Consult the cited behavior r
 
 | Value | Meaning | Evidence |
 |:--|:--|:--|
-| `0` | Disabled. | [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L130) |
-| `1` | Enabled. | [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L130) |
+| `0` | Disabled. | [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L130) |
+| `1` | Enabled. | [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L130) |
 
 ## Flags
 
@@ -64,11 +64,11 @@ These commits occur after the ultimate-origin introduction on TaystJK's inherite
 
 ## Evidence
 
-- registration: [codemp/qcommon/net_chan.cpp:73](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L73) (Cvar_Get)
-- behavior: [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L130)
-- behavior: [codemp/qcommon/net_chan.cpp:201](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L201)
-- behavior: [codemp/qcommon/net_chan.cpp:254](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L254)
-- behavior: [codemp/qcommon/net_chan.cpp:273](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L273)
-- behavior: [codemp/qcommon/net_chan.cpp:287](https://github.com/taysta/TaystJK/blame/22e0467c3fd8ce055e4eb2df947812ba2f69586f/codemp/qcommon/net_chan.cpp#L287)
+- registration: [codemp/qcommon/net_chan.cpp:73](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L73) (Cvar_Get)
+- behavior: [codemp/qcommon/net_chan.cpp:130](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L130)
+- behavior: [codemp/qcommon/net_chan.cpp:201](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L201)
+- behavior: [codemp/qcommon/net_chan.cpp:254](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L254)
+- behavior: [codemp/qcommon/net_chan.cpp:273](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L273)
+- behavior: [codemp/qcommon/net_chan.cpp:287](https://github.com/taysta/TaystJK/blame/1ca3421db23c2f5d91848b23728c70588ce8f26e/codemp/qcommon/net_chan.cpp#L287)
 
-<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/22e0467c3fd8ce055e4eb2df947812ba2f69586f"><code>22e0467c3fd8</code></a> on 2026-12-27. Anything merged after that is not reflected here.</p>
+<p class="page-provenance">Generated from source commit <a href="https://github.com/taysta/TaystJK/tree/1ca3421db23c2f5d91848b23728c70588ce8f26e"><code>1ca3421db23c</code></a> on 2026-12-28. Anything merged after that is not reflected here.</p>
