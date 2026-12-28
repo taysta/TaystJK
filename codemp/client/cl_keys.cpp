@@ -503,9 +503,7 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 
 	if (fontMode) {
 		// never slice inside a UTF-8 sequence: snap the window start to a lead byte...
-		while (prestep > 0 && Q_UTF8_IsContinuationByte((byte)edit->buffer[prestep])) {
-			prestep--;
-		}
+		prestep = Q_UTF8_CharStart( edit->buffer, prestep );
 	}
 
 	if ( prestep + drawLen > len ) {
@@ -522,9 +520,7 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 
 	if (fontMode) {
 		// ...and never cut a sequence at the tail either
-		while (drawLen > 0 && Q_UTF8_IsContinuationByte((byte)edit->buffer[prestep + drawLen])) {
-			drawLen--;
-		}
+		drawLen = Q_UTF8_CharStart( edit->buffer, prestep + drawLen ) - prestep;
 	}
 
 	Com_Memcpy( str, edit->buffer + prestep, drawLen );
@@ -667,18 +663,14 @@ void Field_FontDraw( field_t *edit, float x, float y, float scale, int font, con
 		prestep = edit->scroll;
 	}
 	// ...but never starting or ending inside a UTF-8 sequence
-	while ( prestep > 0 && Q_UTF8_IsContinuationByte( (byte)edit->buffer[prestep] ) ) {
-		prestep--;
-	}
+	prestep = Q_UTF8_CharStart( edit->buffer, prestep );
 	if ( prestep + drawLen > len ) {
 		drawLen = len - prestep;
 	}
 	if ( drawLen < 0 || drawLen >= MAX_STRING_CHARS ) {
 		return;
 	}
-	while ( drawLen > 0 && Q_UTF8_IsContinuationByte( (byte)edit->buffer[prestep + drawLen] ) ) {
-		drawLen--;
-	}
+	drawLen = Q_UTF8_CharStart( edit->buffer, prestep + drawLen ) - prestep;
 	Com_Memcpy( str, edit->buffer + prestep, drawLen );
 	str[drawLen] = 0;
 
@@ -788,15 +780,6 @@ static qboolean Field_IsRegionalIndicator(unsigned int cp) {
 	return (qboolean)(cp >= 0x1F1E6 && cp <= 0x1F1FF);
 }
 
-// start position of the codepoint immediately before iPos...
-static int Field_PrevCharStart(const char* psBuffer, int iPos) {
-	iPos--;
-	while (iPos > 0 && Q_UTF8_IsContinuationByte((byte)psBuffer[iPos])) {
-		iPos--;
-	}
-	return iPos;
-}
-
 // start of the emoji cluster (or single codepoint) that ends at iPos...
 static int Field_ClusterStart(const char* psBuffer, int iPos) {
 	int iAdvance;
@@ -805,7 +788,7 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 		return 0;
 	}
 
-	int iStart = Field_PrevCharStart(psBuffer, iPos);
+	int iStart = Q_UTF8_PrevCharStart(psBuffer, iPos);
 
 	for (;;) {
 		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iStart, &iAdvance);
@@ -813,18 +796,18 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 		if (Field_IsSeqLinker(cp)) {
 			// linker glues to whatever precedes it...
 			if (iStart > 0) {
-				iStart = Field_PrevCharStart(psBuffer, iStart);
+				iStart = Q_UTF8_PrevCharStart(psBuffer, iStart);
 				continue;
 			}
 			break;
 		}
 
 		if (iStart > 0) {
-			const int iPrev = Field_PrevCharStart(psBuffer, iStart);
+			const int iPrev = Q_UTF8_PrevCharStart(psBuffer, iStart);
 			const unsigned int cpPrev = Q_UTF8_ReadCharFromString(psBuffer + iPrev, &iAdvance);
 
 			if (cpPrev == 0x200D && iPrev > 0) {
-				iStart = Field_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
+				iStart = Q_UTF8_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
 				continue;
 			}
 			if (Field_IsRegionalIndicator(cp) && Field_IsRegionalIndicator(cpPrev)) {
@@ -1171,7 +1154,7 @@ void Field_CharEvent( field_t *edit, int ch ) {
 		// UTF-8 aware overstrike, fed one byte at a time: a lead byte consumes
 		// the whole codepoint under the cursor, continuation bytes just insert
 		// (they belong to a sequence whose lead byte already did the deletion)...
-		if (!Q_UTF8_IsContinuationByte((byte)ch) && edit->buffer[edit->cursor]) {
+		if ( edit->buffer[edit->cursor] && !( Q_UTF8_IsContinuationByte( (byte)ch ) && Q_UTF8_CharUnfinished( edit->buffer, edit->cursor ) ) ) {
 			int iSeqLen = 1;
 			Q_UTF8_ReadCharFromString(edit->buffer + edit->cursor, &iSeqLen);
 			memmove(edit->buffer + edit->cursor,

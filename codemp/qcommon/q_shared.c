@@ -1456,3 +1456,61 @@ int Q_UTF8_Strlen(const char* psText)
 	}
 	return iChars;
 }
+
+// Start of the character that ends at iPos: 1 byte back, or the whole sequence
+// when those bytes are one. (codepage letters can look like continuation bytes,
+// so stepping back over those alone would swallow the letter before as well)
+int Q_UTF8_PrevCharStart(const char* psText, int iPos)
+{
+	int iLen, iAdvance;
+
+	for (iLen = 2; iLen <= 4 && iLen <= iPos; iLen++)
+	{
+		Q_UTF8_ReadCharFromString(psText + iPos - iLen, &iAdvance);
+		if (iAdvance == iLen)
+		{
+			return iPos - iLen;
+		}
+	}
+	return (iPos > 0) ? iPos - 1 : 0;
+}
+
+// Start of the character that iPos is in: iPos itself, unless that is inside a sequence
+int Q_UTF8_CharStart(const char* psText, int iPos)
+{
+	int iBack, iAdvance;
+
+	for (iBack = 1; iBack <= 3 && iBack <= iPos; iBack++)
+	{
+		Q_UTF8_ReadCharFromString(psText + iPos - iBack, &iAdvance);
+		if (iAdvance > iBack)
+		{
+			return iPos - iBack;
+		}
+	}
+	return iPos;
+}
+
+// true if the bytes before iPos are the start of a multi-byte character that
+// still lacks some of its continuation bytes (text arrives one byte at a time)
+qboolean Q_UTF8_CharUnfinished(const char* psText, int iPos)
+{
+	int iHave = 1, iNeed;
+
+	while (iHave < 4 && iPos - iHave > 0 && Q_UTF8_IsContinuationByte((byte)psText[iPos - iHave]))
+	{
+		iHave++;
+	}
+	if (iPos - iHave < 0)
+	{
+		return qfalse;
+	}
+	switch ((byte)psText[iPos - iHave] >> 4)
+	{
+	case 0xC: case 0xD:	iNeed = 2; break;
+	case 0xE:			iNeed = 3; break;
+	case 0xF:			iNeed = 4; break;
+	default:			return qfalse;
+	}
+	return (qboolean)(iHave < iNeed);
+}

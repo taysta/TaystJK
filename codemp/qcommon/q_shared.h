@@ -1929,3 +1929,6 @@ unsigned int Q_UTF8_ReadCharFromString( const char *psText, int *piAdvanceCount 
 int Q_UTF8_Encode( unsigned int uiCodepoint, char *psOutput );	// psOutput: at least 4 bytes, returns bytes written
 int Q_UTF8_Strlen( const char *psText );	// length in characters, not bytes
 qboolean Q_UTF8_IsContinuationByte( byte b );
+int Q_UTF8_PrevCharStart( const char *psText, int iPos );	// start of the character that ends at iPos
+int Q_UTF8_CharStart( const char *psText, int iPos );	// start of the character that iPos is in
+qboolean Q_UTF8_CharUnfinished( const char *psText, int iPos );	// the bytes before iPos are only part of a character

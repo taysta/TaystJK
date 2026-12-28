@@ -17,6 +17,14 @@ int main(void) {
  n=Q_UTF8_Encode(0xD800,text);text[n]=0;check(text,0xFFFD,3);
  n=Q_UTF8_Encode(0x110000,text);text[n]=0;check(text,0xFFFD,3);
  assert(Q_UTF8_Strlen("A\xD0\xAF\xF0\x9F\x98\x80")==3);
+ // stepping back: whole sequences, but one byte at a time through codepage text
+ assert(Q_UTF8_PrevCharStart("A\xD0\xAF",3)==1); assert(Q_UTF8_PrevCharStart("A\xF0\x9F\x98\x80",5)==1);
+ assert(Q_UTF8_PrevCharStart("pi\xB3",3)==2); assert(Q_UTF8_PrevCharStart("\xB3\xB9",2)==1);
+ assert(Q_UTF8_PrevCharStart("A",1)==0); assert(Q_UTF8_PrevCharStart("A",0)==0);
+ assert(Q_UTF8_CharStart("A\xE4\xB8\xAD",3)==1); assert(Q_UTF8_CharStart("A\xE4\xB8\xAD",4)==4);
+ assert(Q_UTF8_CharStart("pi\xB3",2)==2);
+ assert(Q_UTF8_CharUnfinished("A\xE4\xB8",3)); assert(!Q_UTF8_CharUnfinished("A\xE4\xB8\xAD",4));
+ assert(!Q_UTF8_CharUnfinished("pi\xB3",3)); assert(!Q_UTF8_CharUnfinished("",0));
  puts("UTF-8 tests passed: all Unicode scalar values round-trip; invalid and truncated sequences preserve byte fallback.");
  return 0;
 }

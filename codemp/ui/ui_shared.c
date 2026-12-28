@@ -3532,26 +3532,6 @@ void Item_TextField_Paste( itemDef_t *item ) {
 #endif
 
 extern qboolean Item_HandleAccept(itemDef_t * item);
-// true if the bytes before pos are the start of a multi-byte UTF-8 character
-// that still lacks some of its continuation bytes
-static qboolean TextField_CharUnfinished( const char *text, int pos ) {
-	int have = 1, need;
-
-	while ( have < 4 && pos - have > 0 && Q_UTF8_IsContinuationByte( (byte)text[pos - have] ) ) {
-		have++;
-	}
-	if ( pos - have < 0 ) {
-		return qfalse;
-	}
-	switch ( (byte)text[pos - have] >> 4 ) {
-	case 0xC: case 0xD:	need = 2; break;
-	case 0xE:			need = 3; break;
-	case 0xF:			need = 4; break;
-	default:			return qfalse;
-	}
-	return (qboolean)( have < need );
-}
-
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 	char buff[2048];
 	int len;
@@ -3575,10 +3555,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 			if (key == 'h' - 'a' + 1 )	{	// ctrl-h is backspace
 				if ( item->cursorPos > 0 ) {
-					int iStart = item->cursorPos - 1;
-					while (iStart > 0 && Q_UTF8_IsContinuationByte((byte)buff[iStart])) {
-						iStart--;
-					}
+					int iStart = Q_UTF8_PrevCharStart(buff, item->cursorPos);
 					memmove(&buff[iStart], &buff[item->cursorPos], len + 1 - item->cursorPos);
 					item->cursorPos = iStart;
 					if (item->cursorPos < editPtr->paintOffset) {
@@ -3623,18 +3600,18 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					// soft maxChars may only be exceeded by continuation bytes,
 					// so multi-byte characters are never cut in half...
 					if (editPtr->maxChars && len + seqLen > editPtr->maxChars &&
-						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && TextField_CharUnfinished(buff, item->cursorPos))) {
+						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 			} else {
 				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars &&
-					!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && TextField_CharUnfinished(buff, item->cursorPos))) {
+					!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 					// UTF-8 aware overstrike: a lead byte or whole codepoint consumes
 					// the codepoint under the cursor, continuation bytes just insert...
 					if (buff[item->cursorPos] &&
-						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]))) {
+						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 						int oldLen = 1;
 						Q_UTF8_ReadCharFromString(&buff[item->cursorPos], &oldLen);
 						memmove(&buff[item->cursorPos], &buff[item->cursorPos + oldLen], len - item->cursorPos - oldLen + 1);
@@ -3681,10 +3658,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			if ( key == A_CURSOR_LEFT || key == A_KP_4 )
 			{
 				if ( item->cursorPos > 0 ) {
-					item->cursorPos--;
-					while (item->cursorPos > 0 && Q_UTF8_IsContinuationByte((byte)buff[item->cursorPos])) {
-						item->cursorPos--;
-					}
+					item->cursorPos = Q_UTF8_PrevCharStart(buff, item->cursorPos);
 				}
 				if (item->cursorPos < editPtr->paintOffset) {
 					editPtr->paintOffset = item->cursorPos;
@@ -8900,8 +8874,7 @@ static void Item_TextScroll_BuildLines ( itemDef_t* item )
 				continue;	// unless it's a space at the start of a line, in which case ignore it.
 			}
 
-			// (the character's own bytes: they can't be rebuilt from the letter,
-			// which is Unicode whatever the encoding of the string)
+			// (copy the character's own bytes: UTF-8 takes up to four)
 			{
 				const int iLineLen = strlen(sLineForDisplay);
 				if (iLineLen + iAdvanceCount < (int)sizeof(sLineForDisplay))

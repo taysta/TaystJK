@@ -2139,14 +2139,9 @@ leaving a dangling partial UTF-8 sequence at the end.
 */
 static void G_TruncateUTF8(char* text, int maxBytes)
 {
-	int len = strlen(text);
-
-	if (len >= maxBytes)
+	if ((int)strlen(text) >= maxBytes)
 	{
-		len = maxBytes - 1;
-		while (len > 0 && Q_UTF8_IsContinuationByte((byte)text[len]))
-			len--;
-		text[len] = '\0';
+		text[Q_UTF8_CharStart(text, maxBytes - 1)] = '\0';
 	}
 }
 
