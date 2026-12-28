@@ -3532,6 +3532,28 @@ void Item_TextField_Paste( itemDef_t *item ) {
 #endif
 
 extern qboolean Item_HandleAccept(itemDef_t * item);
+// Text is only UTF-8 when the renderer reads it that way, which takes a TTF/OTF
+// font. Otherwise every byte in an edit field is a character of its own.
+static qboolean TextField_ReadsUTF8( void ) {
+	int advance = 1;
+
+	DC->AnyLanguage_ReadCharFromString( "\xE0\xB8\x81", &advance, NULL );	// (a character no legacy encoding takes for one byte)
+	return (qboolean)( advance > 1 );
+}
+
+static int TextField_CharLength( const char *text ) {
+	int advance = 1;
+
+	if ( TextField_ReadsUTF8() ) {
+		Q_UTF8_ReadCharFromString( text, &advance );
+	}
+	return advance;
+}
+
+static int TextField_PrevCharStart( const char *text, int pos ) {
+	return TextField_ReadsUTF8() ? Q_UTF8_PrevCharStart( text, pos ) : pos - 1;
+}
+
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 	char buff[2048];
 	int len;
@@ -3555,7 +3577,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 			if (key == 'h' - 'a' + 1 )	{	// ctrl-h is backspace
 				if ( item->cursorPos > 0 ) {
-					int iStart = Q_UTF8_PrevCharStart(buff, item->cursorPos);
+					int iStart = TextField_PrevCharStart(buff, item->cursorPos);
 					memmove(&buff[iStart], &buff[item->cursorPos], len + 1 - item->cursorPos);
 					item->cursorPos = iStart;
 					if (item->cursorPos < editPtr->paintOffset) {
@@ -3600,20 +3622,20 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					// soft maxChars may only be exceeded by continuation bytes,
 					// so multi-byte characters are never cut in half...
 					if (editPtr->maxChars && len + seqLen > editPtr->maxChars &&
-						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
+						!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 			} else {
 				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars &&
-					!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
+					!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 					// UTF-8 aware overstrike: a lead byte or whole codepoint consumes
 					// the codepoint under the cursor, continuation bytes just insert...
 					if (buff[item->cursorPos] &&
-						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
+						!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 						int oldLen = 1;
-						Q_UTF8_ReadCharFromString(&buff[item->cursorPos], &oldLen);
+						oldLen = TextField_CharLength(&buff[item->cursorPos]);
 						memmove(&buff[item->cursorPos], &buff[item->cursorPos + oldLen], len - item->cursorPos - oldLen + 1);
 						len -= oldLen;
 					}
@@ -3634,8 +3656,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 			if ( key == A_DELETE || key == A_KP_PERIOD ) {
 				if ( item->cursorPos < len ) {
-					int seqLen = 1;
-					Q_UTF8_ReadCharFromString(&buff[item->cursorPos], &seqLen);
+					const int seqLen = TextField_CharLength(&buff[item->cursorPos]);
 					memmove(buff + item->cursorPos, buff + item->cursorPos + seqLen, len - item->cursorPos - seqLen + 1);
 					DC->setCVar(item->cvar, buff);
 				}
@@ -3645,8 +3666,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			if ( key == A_CURSOR_RIGHT || key == A_KP_6 )
 			{
 				if (item->cursorPos < len) {
-					int seqLen = 1;
-					Q_UTF8_ReadCharFromString(&buff[item->cursorPos], &seqLen);
+					const int seqLen = TextField_CharLength(&buff[item->cursorPos]);
 					if (editPtr->maxPaintChars && item->cursorPos >= editPtr->maxPaintChars) {
 						editPtr->paintOffset += seqLen;
 				}
@@ -3658,7 +3678,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			if ( key == A_CURSOR_LEFT || key == A_KP_4 )
 			{
 				if ( item->cursorPos > 0 ) {
-					item->cursorPos = Q_UTF8_PrevCharStart(buff, item->cursorPos);
+					item->cursorPos = TextField_PrevCharStart(buff, item->cursorPos);
 				}
 				if (item->cursorPos < editPtr->paintOffset) {
 					editPtr->paintOffset = item->cursorPos;

@@ -10789,7 +10789,7 @@ void CG_ChatBox_AddString(char *chatStr)
 					continue; // duo: fix for messages with lots of colors being broken up too early
 				}
 
-				Q_UTF8_ReadCharFromString( chat->string +i, &advance);
+				trap->R_AnyLanguage_ReadCharFromString(chat->string + i, &advance, NULL);
 				memcpy(s, chat->string + i, advance);
 				s[advance] = 0;
 				chatLen += CG_Text_Width(s, 0.65f, FONT_SMALL);
@@ -10920,14 +10920,14 @@ void CG_ChatBox_AddString(char *chatStr)
 
 			if (!draw) {//if we are just a character, copy the character to the new chat string
 				int advance;
-				Q_UTF8_ReadCharFromString( chat->string +r, &advance);
+				trap->R_AnyLanguage_ReadCharFromString(chat->string + r, &advance, NULL);
 				memcpy(emojiStr+ w, chat->string +r, advance);
 				w += advance;
 				r += advance;
 			}
 
 			int advance;
-			Q_UTF8_ReadCharFromString(chat->string + r, &advance);
+			trap->R_AnyLanguage_ReadCharFromString(chat->string + r, &advance, NULL);
 			memcpy(s, chat->string + r, advance);
 			s[advance] = 0;
 			chatLen += CG_Text_Width(s, 0.65f, fonti);

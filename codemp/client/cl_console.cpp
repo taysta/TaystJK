@@ -868,7 +868,8 @@ int Con_FontMode(void)
 	{
 		return 2;
 	}
-	return con_useFont->integer > 0 ? 1 : 0;
+	// (without a TTF font there is nothing to add to the grid)
+	return (con_useFont->integer > 0 && CL_ReadsUTF8()) ? 1 : 0;
 }
 
 qboolean Con_UseFontSystem(void)
@@ -928,7 +929,11 @@ int Con_CharLength(const char *psText, int iLen, int iFontIndex)
 	char	sSeq[64];
 	int		iAdvance;
 
-	Q_UTF8_ReadCharFromString(psText, &iAdvance);
+	if (!CL_ReadsUTF8())
+	{
+		return 1;
+	}
+	re->AnyLanguage_ReadCharFromString(psText, &iAdvance, NULL);
 	const int iEnd = Field_ClusterEnd(psText, 0, iLen);
 	if (iEnd <= iAdvance || iEnd >= (int)sizeof(sSeq))
 	{
@@ -1022,9 +1027,20 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 	{
 		if (rowText[x].f.character == ' ')
 		{
-			x++;
-			iColumn++;
+			// tables are padded by the byte: after a gap, go on in the column
+			// that byte has always had, or characters of several bytes would
+			// pull the rest of their row to the left
+			const int iGapStart = x;
+			while (x < iNumCells && rowText[x].f.character == ' ')
+			{
+				x++;
+			}
+			iColumn = (x - iGapStart > 1) ? x : iColumn + 1;
 			continue;
+		}
+		if (rowText[x].f.character == '|')
+		{
+			iColumn = x;	// the same for a table with lines between its columns
 		}
 
 		int iSeqLen = 1;

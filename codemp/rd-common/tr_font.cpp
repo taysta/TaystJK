@@ -563,6 +563,7 @@ public:
 	const glyphInfo_t* TTF_GetLetter(const unsigned int uiLetter, int* piShader);
 	const glyphInfo_t* GetSequenceGlyph(unsigned int uiFirst, const char** ppsText, int* piShader = NULL);
 	bool IsTTF(void) const { return m_bTTF; }
+	bool HasOutline(unsigned int uiLetter) const { return m_ftFace && FT_Get_Char_Index(m_ftFace, uiLetter); }
 	void TTF_Warm(void) { TTF_CacheGlyph('a'); }	// rasterizes the whole ASCII block
 #else
 	const glyphInfo_t* GetSequenceGlyph(unsigned int, const char**, int* = NULL) { return NULL; }
@@ -926,6 +927,11 @@ static int Japanese_CollapseUnicode( unsigned int uiLetter )
 //
 static bool Font_UTF8RunAhead( const byte *psString )
 {
+	if (!RE_Font_ReadsUTF8())
+	{
+		return false;
+	}
+
 	int iSequences = 0;
 	while ((*psString & 0x80) && iSequences < 4)
 	{
@@ -1164,6 +1170,33 @@ static const unsigned short g_cp1251[64] =
 //
 static cvar_t *r_fontCodepage;
 
+// Is there an outline font to draw Unicode characters with, a main one or a
+// fallback? Without any, text stays what it always was in this game, one byte
+// per character: UTF-8 could not be shown anyway, and names and decorations
+// made of codepage symbols that happen to look like it keep their look.
+//
+#ifdef USE_FREETYPE
+static int g_iTTFFonts = 0;
+
+qboolean RE_Font_ReadsUTF8( void )
+{
+	if (!r_useFreeType || !r_useFreeType->integer)
+	{
+		return qfalse;
+	}
+	if (!g_bFallbacksLoaded)
+	{
+		Font_LoadFallbacks();
+	}
+	return (qboolean)(g_iTTFFonts > 0 || g_iNumFallbacks > 0);
+}
+#else
+qboolean RE_Font_ReadsUTF8( void )
+{
+	return qfalse;
+}
+#endif
+
 // which codepage that is: r_fontCodepage, or the game's language when it is 0
 static Language_e Font_LegacyLanguage( void )
 {
@@ -1186,7 +1219,7 @@ static Language_e Font_LegacyLanguage( void )
 
 static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
 {
-	if (uiByte < 0x80 || uiByte > 0xFF)
+	if (uiByte < 0x80 || uiByte > 0xFF || !RE_Font_ReadsUTF8())
 	{
 		return uiByte;
 	}
@@ -1209,7 +1242,7 @@ static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
 //
 static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 {
-	if (uiLetter < 0x80)
+	if (uiLetter < 0x80 || !RE_Font_ReadsUTF8())
 	{
 		return uiLetter;
 	}
@@ -1246,6 +1279,49 @@ static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
 	}
 	return (uiLetter <= 0xFF) ? uiLetter : 0;
 }
+
+// Whether any font has this character. Two symbols of a codepage can pass for
+// one UTF-8 character that does not exist, or that nobody could see: names like
+// that were not meant as UTF-8 and stay what they are. (two bytes make at most
+// U+07FF)
+//
+#ifdef USE_FREETYPE
+static int g_iKnownFonts = -1;	// number of TTF fonts there were when iKnown was filled in
+
+static bool Font_AnyHasCharacter( unsigned int uiLetter )
+{
+	static signed char	iKnown[0x800];	// 0 = not looked up yet, 1 = yes, -1 = no
+
+	if (uiLetter >= 0x800)
+	{
+		return true;
+	}
+	if (g_iKnownFonts != g_iTTFFonts)
+	{
+		g_iKnownFonts = g_iTTFFonts;
+		memset(iKnown, 0, sizeof(iKnown));
+	}
+	if (!iKnown[uiLetter])
+	{
+		bool bFound = (uiLetter >= 0xA0 && uiLetter <= 0xFF);	// (the game's own fonts)
+		for (int i = 0; !bFound && i < g_iNumFallbacks; i++)
+		{
+			bFound = FT_Get_Char_Index(g_FallbackFaces[i], uiLetter) != 0;
+		}
+		for (size_t i = 0; !bFound && i < g_vFontArray.size(); i++)
+		{
+			bFound = g_vFontArray[i] && g_vFontArray[i]->HasOutline(uiLetter);
+		}
+		iKnown[uiLetter] = bFound ? 1 : -1;
+	}
+	return iKnown[uiLetter] > 0;
+}
+#else
+static bool Font_AnyHasCharacter( unsigned int uiLetter )
+{
+	return true;
+}
+#endif
 
 // takes char *, returns integer char at that point, and advances char * on by enough bytes to move
 //	past the letter (either western 1 byte or Asian multi-byte)...
@@ -1351,7 +1427,7 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 			//
 			int iUTF8Advance = 1;
 			const unsigned int uiUTF8 = Q_UTF8_ReadCharFromString( (const char *)psString, &iUTF8Advance );
-			if ( (iUTF8Advance == 3 && uiUTF8 >= 0x0E00 && uiUTF8 <= 0x0E7F) || g_ThaiCodes.m_mapValidCodes.empty() )
+			if ( (RE_Font_ReadsUTF8() && iUTF8Advance == 3 && uiUTF8 >= 0x0E00 && uiUTF8 <= 0x0E7F) || g_ThaiCodes.m_mapValidCodes.empty() )
 			{
 				break;
 			}
@@ -1388,11 +1464,11 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	//
 	static const byte *psLegacyRunNext = NULL;
 
-	if (psString[0] & 0x80)
+	if ((psString[0] & 0x80) && RE_Font_ReadsUTF8())
 	{
 		int iUTF8Advance = 1;
 		unsigned int uiCode = Q_UTF8_ReadCharFromString((const char*)psString, &iUTF8Advance);
-		if (iUTF8Advance > 1 && (psString != psLegacyRunNext || iUTF8Advance == 4
+		if (iUTF8Advance > 1 && Font_AnyHasCharacter( uiCode ) && (psString != psLegacyRunNext || iUTF8Advance == 4
 			|| (uiCode >= 0x2600 && uiCode <= 0x27BF) || Font_LegacyLanguage() == eWestern))
 		{
 			*piAdvanceCount = iUTF8Advance;
@@ -1781,6 +1857,7 @@ bool CFontInfo::TTF_Init(const char* psName)
 
 	mbRoundCalcs = false;
 	m_bTTF = true;
+	g_iTTFFonts++;
 
 	return true;
 }
@@ -3066,7 +3143,10 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 			return pFallback;
 		}
 #endif
-		uiSlot = '?';
+		if ( !uiSlot )
+		{
+			uiSlot = '.';	// what the empty slots have always been drawn as
+		}
 	}
 
 	const glyphInfo_t* pGlyph = &mGlyphs[uiSlot & 0xff];
@@ -3850,6 +3930,8 @@ void R_ShutdownFonts(void)
 	}
 	g_iNumFallbacks = 0;
 	g_bFallbacksLoaded = false;
+	g_iTTFFonts = 0;
+	g_iKnownFonts = -1;
 	g_GSUBCache.clear();	// keyed by FT_Face pointers which are now gone
 	g_TTFPendingUploads.clear();
 

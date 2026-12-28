@@ -543,6 +543,7 @@ void CL_ClearPing( int n );
 int CL_GetPingQueueCount( void );
 
 void CL_InitRef( void );
+qboolean CL_ReadsUTF8( void );
 unsigned int CL_LegacyByteToUnicode( byte ch );
 unsigned int CL_AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation );
 
