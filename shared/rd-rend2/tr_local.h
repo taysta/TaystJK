@@ -181,6 +181,7 @@ extern cvar_t  *r_parallaxMapping;
 extern cvar_t  *r_normalAmbient;
 extern cvar_t  *r_dlightMode;
 extern cvar_t  *r_pshadowDist;
+extern cvar_t  *r_pshadowSelfShadowing;
 extern cvar_t  *r_imageUpsample;
 extern cvar_t  *r_imageUpsampleMaxSize;
 extern cvar_t  *r_imageUpsampleType;
@@ -769,14 +770,24 @@ struct LightsBlock
 		float radius;
 	};
 
+	struct Shadow
+	{
+		matrix_t shadowVP;
+		vec4_t origin;
+		vec3_t color;
+		float radius;
+	};
+
 	matrix_t shadowVP1;
 	matrix_t shadowVP2;
 	matrix_t shadowVP3;
 
 	int numLights;
-	float pad0[3];
+	int numShadows;
+	float pad0[2];
 
 	Light lights[MAX_DLIGHTS];
+	Shadow shadows[MAX_DRAWN_PSHADOWS];
 };
 
 struct FogsBlock
@@ -903,7 +914,8 @@ enum
 	TB_ENVBRDFMAP  = 7,
 	TB_SHADOWMAPARRAY  = 8,
 	TB_SSAOMAP     = 9,
-	NUM_TEXTURE_BUNDLES = 10
+	TB_PSHADOWMAPARRAY = 10,
+	NUM_TEXTURE_BUNDLES = 11
 };
 
 typedef enum
@@ -1459,6 +1471,7 @@ typedef enum
 
 	UNIFORM_SHADOWMAP,
 	UNIFORM_SHADOWMAP2,
+	UNIFORM_SHADOWMAP3,
 
 	UNIFORM_SHADOWMVP,
 	UNIFORM_SHADOWMVP2,
@@ -1488,6 +1501,7 @@ typedef enum
 	UNIFORM_LIGHTRADIUS,
 	UNIFORM_DISINTEGRATION,
 	UNIFORM_LIGHTMASK,
+	UNIFORM_SHADOWMASK,
 	UNIFORM_FOGINDEX,
 
 	UNIFORM_FOGCOLORMASK,
@@ -1981,6 +1995,7 @@ typedef struct pshadow_s
 	vec3_t lightOrigin;
 	float  lightRadius;
 	cplane_t cullPlane;
+	matrix_t viewProjectionMatrix;
 } pshadow_t;
 
 
@@ -2638,7 +2653,6 @@ typedef struct trGlobals_s {
 	shaderProgram_t fogShader[FOGDEF_COUNT];
 	shaderProgram_t velocityShader[VELOCITYDEF_COUNT];
 	shaderProgram_t lightallShader[LIGHTDEF_COUNT];
-	shaderProgram_t pshadowShader;
 	shaderProgram_t volumeShadowShader;
 	shaderProgram_t down4xShader;
 	shaderProgram_t bokehShader;
