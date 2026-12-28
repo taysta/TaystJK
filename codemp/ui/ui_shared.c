@@ -3532,6 +3532,26 @@ void Item_TextField_Paste( itemDef_t *item ) {
 #endif
 
 extern qboolean Item_HandleAccept(itemDef_t * item);
+// true if the bytes before pos are the start of a multi-byte UTF-8 character
+// that still lacks some of its continuation bytes
+static qboolean TextField_CharUnfinished( const char *text, int pos ) {
+	int have = 1, need;
+
+	while ( have < 4 && pos - have > 0 && Q_UTF8_IsContinuationByte( (byte)text[pos - have] ) ) {
+		have++;
+	}
+	if ( pos - have < 0 ) {
+		return qfalse;
+	}
+	switch ( (byte)text[pos - have] >> 4 ) {
+	case 0xC: case 0xD:	need = 2; break;
+	case 0xE:			need = 3; break;
+	case 0xF:			need = 4; break;
+	default:			return qfalse;
+	}
+	return (qboolean)( have < need );
+}
+
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 	char buff[2048];
 	int len;
@@ -3603,11 +3623,12 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					// soft maxChars may only be exceeded by continuation bytes,
 					// so multi-byte characters are never cut in half...
 					if (editPtr->maxChars && len + seqLen > editPtr->maxChars &&
-						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]))) {
+						!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && TextField_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 			} else {
-				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars) {
+				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars &&
+					!(seqLen == 1 && Q_UTF8_IsContinuationByte((byte)seq[0]) && TextField_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
 					// UTF-8 aware overstrike: a lead byte or whole codepoint consumes
