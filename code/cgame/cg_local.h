@@ -390,10 +390,10 @@ typedef struct {
 	int			centerPrintLines;
 
 	// Scrolling text, caption text and LCARS text use this
-	char		printText[MAX_PRINTTEXT][128];
+	char		printText[MAX_PRINTTEXT][256];	// (UTF-8 takes up to twice the bytes in most scripts)
 	int			printTextY;
 
-	char		captionText[MAX_CAPTIONTEXT][256/*128*/];	// bosted for taiwanese squealy radio static speech in kejim post
+	char		captionText[MAX_CAPTIONTEXT][512/*128*/];	// bosted for taiwanese squealy radio static speech in kejim post
 	int			captionTextY;
 
 	int			scrollTextLines;	// Number of lines being printed
