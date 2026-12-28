@@ -887,6 +887,94 @@ float Con_FontScale(int iFontIndex)
 	return (iTenChars > 0) ? con.charWidth * 10.0f / iTenChars * con.xadjust : 1.0f;
 }
 
+// width in virtual units of text drawn with SCR_DrawFontString at that stretch
+// (the renderer's aspect correction is in it already)
+float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float fStretch)
+{
+	if (re->ext.Font_StrLenPixels)
+	{
+		return re->ext.Font_StrLenPixels(psText, iFontIndex, fScale) * fStretch;
+	}
+	return re->Font_StrLenPixels(psText, iFontIndex, fScale * 16.0f) * fStretch / 16.0f;
+}
+
+// Text in a font among text from the charset grid image (con_useFont 1 without
+// an outline version of the grid): the font is drawn as tall as the grid's
+// cells, raised so that both stand on the same line, and its letters are
+// stretched or squeezed to the width of a cell.
+void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, float *pfScale, float *pfStretch, float *pfRise)
+{
+	const float fHeight = (float)re->Font_HeightPixels(iFontIndex, 1.0f);
+
+	*pfScale = (fHeight > 0.0f) ? fCellHeight / fHeight : 1.0f;
+	*pfRise = fCellHeight * 0.125f;	// (a font's baseline is about 1.05 of its size down, the grid's 15/16 of a cell)
+
+	const float fTenChars = Con_FontStrWidth("aaaaaaaaaa", iFontIndex, *pfScale, 1.0f);
+	*pfStretch = (fTenChars > 0.0f) ? fCellWidth * 10.0f / fTenChars : 1.0f;
+}
+
+// The charset grid has ASCII and Latin-1. A byte that stands for something else
+// in the game's codepage (Cyrillic, Polish...) needs a font
+qboolean Con_GridHasChar(byte ch)
+{
+	return (qboolean)(ch < 0x80 || CL_LegacyByteToUnicode(ch) == ch);
+}
+
+// Bytes of the character at the start of psText, iLen bytes long: a whole
+// emoji sequence (family, flag, skin tone) when the font draws it as one glyph
+int Field_ClusterEnd(const char *psBuffer, int iPos, int iLen);	// cl_keys.cpp
+int Con_CharLength(const char *psText, int iLen, int iFontIndex)
+{
+	char	sSeq[64];
+	int		iAdvance;
+
+	Q_UTF8_ReadCharFromString(psText, &iAdvance);
+	const int iEnd = Field_ClusterEnd(psText, 0, iLen);
+	if (iEnd <= iAdvance || iEnd >= (int)sizeof(sSeq))
+	{
+		return iAdvance;
+	}
+
+	Q_strncpyz(sSeq, psText, iEnd + 1);
+	const float fWhole = Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f);
+	sSeq[iAdvance] = '\0';
+	return (fWhole < Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f) * 1.5f) ? iEnd : iAdvance;
+}
+
+// How one multi-byte character fits the columns of the console. Returns the
+// number of columns it takes: one for letters, whatever their width in the
+// font, or the text would be spaced unevenly; one or two for CJK, symbols and
+// emoji; none for combining marks. *pfStretch gets the stretch to draw it with,
+// so that it stays inside its columns, *pfOffset where it starts in them.
+// Letters are stretched by fLetterStretch, the rest is not.
+int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWidth, float fLetterStretch, float *pfStretch, float *pfOffset)
+{
+	int iAdvance;
+	const unsigned int uiCode = Q_UTF8_ReadCharFromString(psChar, &iAdvance);
+	const qboolean bLetter = (qboolean)(uiCode < 0x2000 && iAdvance == (int)strlen(psChar));	// (else CJK, or a legacy double-byte code)
+	const float fStretch = bLetter ? fLetterStretch : 1.0f;
+	const float fWidth = Con_FontStrWidth(psChar, iFontIndex, fScale, fStretch);
+
+	*pfStretch = fStretch;
+	*pfOffset = 0.0f;
+	if (fWidth < fCellWidth * 0.1f)
+	{
+		return 0;
+	}
+
+	const int iColumns = bLetter ? 1 : Com_Clampi(1, 2, (int)(fWidth / fCellWidth + 0.5f));
+	const float fRoom = iColumns * fCellWidth;
+	if (fWidth > fRoom)
+	{
+		*pfStretch *= fRoom / fWidth;
+	}
+	else
+	{
+		*pfOffset = (fRoom - fWidth) * 0.5f;
+	}
+	return iColumns;
+}
+
 static qboolean Con_RowHasUTF8(const conChar_t* rowText, int iNumCells)
 {
 	for (int x = 0; x < iNumCells; x++)
@@ -905,21 +993,30 @@ Con_DrawFontRowGridded
 
 Draws one console row through the font system while preserving the legacy
 byte grid: every buffer cell is one fixed-width column, so mods' sprintf-
-padded tables stay aligned with ANY font (monospace not required).
-Multi-byte UTF-8 sequences render at their first cell and advance by their
-measured width. With bGridASCII, single-byte characters are still drawn from
-the charset grid and only multi-byte ones use the font.
+padded tables stay aligned with any font (monospace not required).
+Multi-byte UTF-8 sequences take one column, or two when they are wide (see
+Con_FitGlyph). With bGridASCII, single-byte characters are still drawn from
+the charset grid and only multi-byte ones use the font, at a size that goes
+with it (fFontScale is not used).
 iCellZeroX = real-pixel x of column 0.
 ================
 */
 static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int iCellZeroX, float fY, int iFontIndex, float fFontScale, qboolean bGridASCII)
 {
-	char	sSeq[8];
+	char	sSeq[64];
 	int		x = 0;			// byte cell being read from the buffer
 	int		iColumn = 0;	// visual column being drawn: single bytes always
 							// advance exactly 1 (mod tables stay aligned), wider
 							// things (CJK, emoji) advance by measured width
 	int		iGridColor = -1;
+	const float	fCellVirtual = (float)con.charWidth * con.xadjust;
+	float	fLetterStretch = 1.0f;
+	float	fRise = 0.0f;
+
+	if (bGridASCII)
+	{
+		Con_GridFontLayout(iFontIndex, fCellVirtual, con.charHeight * con.yadjust, &fFontScale, &fLetterStretch, &fRise);
+	}
 
 	while (x < iNumCells)
 	{
@@ -937,17 +1034,21 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 		{
 			// Let the renderer distinguish UTF-8 from legacy Asian encodings.
 			int available = 0;
-			while (available < 4 && x + available < iNumCells) {
+			while (available < (int)sizeof(sSeq) - 1 && x + available < iNumCells && (rowText[x + available].f.character & 0x80)) {
 				sSeq[available] = rowText[x + available].f.character;
 				available++;
 			}
 			sSeq[available] = '\0';
 			re->AnyLanguage_ReadCharFromString(sSeq, &iSeqLen, NULL);
+			if (iSeqLen > 2)
+			{
+				iSeqLen = Con_CharLength(sSeq, available, iFontIndex);
+			}
 		}
 
 		sSeq[iSeqLen] = '\0';
 
-		if (bGridASCII && iSeqLen == 1)
+		if (bGridASCII && iSeqLen == 1 && Con_GridHasChar(sSeq[0]))
 		{
 			if ((int)rowText[x].f.color != iGridColor)
 			{
@@ -960,30 +1061,20 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 			continue;
 		}
 
+		int iCols = 1;		// plain ASCII: always exactly one column
+		float fStretch = fLetterStretch;
+		float fOffset = 0.0f;
+		if (iSeqLen > 1 || bGridASCII)
+		{
+			iCols = Con_FitGlyph(sSeq, iFontIndex, fFontScale, fCellVirtual, fLetterStretch, &fStretch, &fOffset);
+		}
+
 		SCR_DrawFontString(
-			con.xadjust * (float)(iCellZeroX + iColumn * con.charWidth),
-			con.yadjust * fY,
-			sSeq, g_color_table[rowText[x].f.color], iFontIndex, -1, fFontScale);
+			con.xadjust * (float)(iCellZeroX + iColumn * con.charWidth) + fOffset,
+			con.yadjust * fY - fRise,
+			sSeq, g_color_table[rowText[x].f.color], iFontIndex, -1, fFontScale, fStretch);
 		iGridColor = -1;	// the font system leaves its own colour set
-
-		if (iSeqLen == 1)
-		{
-			iColumn++;	// plain ASCII: always exactly one column
-		}
-		else
-		{
-			// multi-byte char: advance by its measured width so cyrillic
-			// stays compact while CJK/emoji get their room...
-			const float fCellVirtual = (float)con.charWidth * con.xadjust;
-			const float fGlyphVirtual = (float)re->Font_StrLenPixels(sSeq, iFontIndex, fFontScale);
-			int iCols = (int)((fGlyphVirtual / fCellVirtual) + 0.5f);
-
-			if (iCols < 1)
-			{
-				iCols = 1;
-			}
-			iColumn += iCols;
-		}
+		iColumn += iCols;
 
 		x += iSeqLen;
 	}
