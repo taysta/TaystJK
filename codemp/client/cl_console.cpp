@@ -946,7 +946,15 @@ int Con_CharLength(const char *psText, int iLen, int iFontIndex)
 	return (fWhole < Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f) * 1.5f) ? iEnd : iAdvance;
 }
 
-// How one multi-byte character fits the columns of the console. Returns the
+// whether all letters of a font are about as wide
+qboolean Con_FontIsMono(int iFontIndex)
+{
+	const float fNarrow = Con_FontStrWidth("i", iFontIndex, 1.0f, 1.0f);
+
+	return (qboolean)(Con_FontStrWidth("W", iFontIndex, 1.0f, 1.0f) < fNarrow * 1.25f);
+}
+
+// How one character fits the columns of the console. Returns the
 // number of columns it takes: one for letters, whatever their width in the
 // font, or the text would be spaced unevenly; one or two for CJK, symbols and
 // emoji; none for combining marks. *pfStretch gets the stretch to draw it with,
@@ -1018,7 +1026,8 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 	float	fLetterStretch = 1.0f;
 	float	fRise = 0.0f;
 
-	if (bGridASCII)
+	const qboolean bMono = Con_FontIsMono(iFontIndex);
+	if (bGridASCII || !bMono)
 	{
 		Con_GridFontLayout(iFontIndex, fCellVirtual, con.charHeight * con.yadjust, &fFontScale, &fLetterStretch, &fRise);
 	}
@@ -1080,7 +1089,7 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 		int iCols = 1;		// plain ASCII: always exactly one column
 		float fStretch = fLetterStretch;
 		float fOffset = 0.0f;
-		if (iSeqLen > 1 || bGridASCII)
+		if (iSeqLen > 1 || bGridASCII || !bMono)
 		{
 			iCols = Con_FitGlyph(sSeq, iFontIndex, fFontScale, fCellVirtual, fLetterStretch, &fStretch, &fOffset);
 		}

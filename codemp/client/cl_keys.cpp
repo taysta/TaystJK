@@ -410,6 +410,7 @@ float Con_FontScale(int iFontIndex);
 float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float fStretch);
 void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, float *pfScale, float *pfStretch, float *pfRise);
 qboolean Con_GridHasChar(byte ch);
+qboolean Con_FontIsMono(int iFontIndex);
 int Con_CharLength(const char *psText, int iLen, int iFontIndex);
 int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWidth, float fLetterStretch, float *pfStretch, float *pfOffset);
 
@@ -421,14 +422,16 @@ typedef struct fieldFont_s {
 	float		scale, stretch;
 	float		cell;	// width of a grid cell, in the units the font is measured in
 	float		rise;	// how far up the font goes to stand on the image's line
+	float		room;	// how many cells of text the field shows
 	qboolean	grid, image;
+	qboolean	mono;	// the font's own letters are all as wide as a cell
 } fieldFont_t;
 
 // Text on the console's grid: each character in the column that follows the one
 // before it, so that it is as evenly spaced as the console's rows.
 // x/y are what the grid drawing takes: real pixels for the console field,
 // virtual 640x480 units for the chat field.
-static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int cursorBytes, int x, int y, qboolean small, qboolean showCursor ) {
+static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int cursorBytes, float x, float y, qboolean small, qboolean showCursor ) {
 	const int	iFont = ff->font;
 	const char	*p = str;
 	int			column = 0;
@@ -463,7 +466,7 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 		} else {
 			float	fStretch = ff->stretch, fOffset = 0.0f;
 			int		columns = 1;
-			if ( *p & 0x80 ) {
+			if ( ( *p & 0x80 ) || !ff->mono ) {
 				columns = Con_FitGlyph( seq, iFont, ff->scale, ff->cell, ff->stretch, &fStretch, &fOffset );
 			}
 
@@ -471,7 +474,7 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 				SCR_DrawFontString( con.xadjust * (x + column * con.charWidth) + fOffset, con.yadjust * y - ff->rise, seq, colorWhite, iFont, -1, ff->scale, fStretch );
 			} else {
 				// (shadowed like the grid characters either side of it)
-				SCR_DrawFontStringShadowed( (x + column*BIGCHAR_WIDTH)*cls.widthRatioCoef + fOffset, y - ff->rise, seq, chatColour, iFont, -1, ff->scale, fStretch );
+				SCR_DrawFontStringShadowed( ( ff->image ? x * cls.widthRatioCoef : x ) + column * ff->cell + fOffset, y - ff->rise, seq, chatColour, iFont, -1, ff->scale, fStretch );
 			}
 			column += columns;
 		}
@@ -484,6 +487,14 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 		if ( small ) {
 			re->SetColor( colorWhite );
 			SCR_DrawSmallChar( x + cursorColumn * con.charWidth, y, seq[0] );
+		} else if ( !ff->image ) {
+			const float cursorX = x + cursorColumn * ff->cell;
+			const float cellH = re->Font_HeightPixels( iFont, ff->scale );
+			const float cursorY = kg.key_overstrikeMode ? y : y + cellH;
+			const float cursorH = kg.key_overstrikeMode ? cellH : 2.0f;	// full block, or a bar right below the line
+			const vec4_t black = { 0.0f, 0.0f, 0.0f, chatColour[3] };
+			SCR_FillRect( cursorX + 2, cursorY + 2, ff->cell, cursorH, black );
+			SCR_FillRect( cursorX, cursorY, ff->cell, cursorH, chatColour );
 		} else {
 			SCR_DrawStringExt2((x + cursorColumn*BIGCHAR_WIDTH)*cls.widthRatioCoef, y, BIGCHAR_WIDTH*cls.widthRatioCoef, BIGCHAR_HEIGHT, seq, chatColour, qfalse, qfalse);
 		}
@@ -524,7 +535,7 @@ static float Field_CharCells( const fieldFont_t *ff, const char *p, int *advance
 // Goes by the width of the characters, as they can take several bytes each.
 static int Field_ClusterStart( const char *psBuffer, int iPos );
 static int Field_Scroll( field_t *edit, const fieldFont_t *ff, int *drawLen ) {
-	const float	room = edit->widthInChars - 1 + 0.1f;	// - 1 so there is always a space for the cursor
+	const float	room = ff->room + 0.1f;
 	const char	*buffer = edit->buffer;
 	const int	len = strlen( buffer );
 	const int	cursor = Com_Clampi( 0, len, edit->cursor );
@@ -589,10 +600,16 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 	Com_Memset( &ff, 0, sizeof( ff ) );
 	ff.cell = small ? con.charWidth * con.xadjust : BIGCHAR_WIDTH * cls.widthRatioCoef;	// virtual units
 	ff.stretch = 1.0f;
+	ff.room = edit->widthInChars - 1;	// - 1 so there is always a space for the cursor
+	ff.mono = qtrue;
 	if ( small && ( useFont || ( fontMode == 1 && cls.gridFont ) ) ) {
 		ff.font = useFont ? cls.consoleFont : cls.gridFont;
 		ff.scale = Con_FontScale( ff.font );
 		ff.grid = qtrue;
+		ff.mono = Con_FontIsMono( ff.font );
+		if ( !ff.mono ) {
+			Con_GridFontLayout( ff.font, ff.cell, con.charHeight * con.yadjust, &ff.scale, &ff.stretch, &ff.rise );
+		}
 	} else if ( useFont ) {
 		const int iTenChars = re->Font_StrLenPixels( "aaaaaaaaaa", cls.consoleFont, 1.0f );
 
@@ -740,6 +757,17 @@ void Field_FontDraw( field_t *edit, float x, float y, float scale, int font, con
 	ff.scale = scale;
 	ff.stretch = 1.0f;
 	ff.cell = ( edit == &chatField ) ? BIGCHAR_WIDTH * cls.widthRatioCoef : con.charWidth * con.xadjust;
+	ff.room = edit->widthInChars - 1;	// - 1 so there is always a space for the cursor
+	ff.mono = qtrue;
+	// letters that a monospaced font has only in other widths, or not at all, go
+	// in cells like the rest
+	ff.grid = Con_FontIsMono( ff.font );
+	if ( ff.grid ) {
+		const float room = ff.room * ff.cell;
+
+		ff.cell = Con_FontStrWidth( "a", ff.font, scale, 1.0f );
+		ff.room = floorf( room / ff.cell );
+	}
 	const int prestep = Field_Scroll( edit, &ff, &drawLen );
 
 	if ( drawLen >= MAX_STRING_CHARS ) {
@@ -747,6 +775,11 @@ void Field_FontDraw( field_t *edit, float x, float y, float scale, int font, con
 	}
 	Com_Memcpy( str, edit->buffer + prestep, drawLen );
 	str[drawLen] = 0;
+
+	if ( ff.grid && edit == &chatField ) {
+		Field_DrawGridded( &ff, str, edit->cursor - prestep, x, y, qfalse, showCursor );
+		return;
+	}
 
 	// STYLE_DROPSHADOW here means the black shadow the charset grid drew
 	// (see SCR_DrawFontStringShadowed), not the font system's fainter one

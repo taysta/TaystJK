@@ -2485,12 +2485,21 @@ TTFGlyph_t* CFontInfo::TTF_CacheGlyph(unsigned int uiLetter)
 			Font_LoadFallbacks();
 		}
 
-		for (int i = 0; i < g_iNumFallbacks; i++)
+		// (emoji fonts also have signs like (TM), which belong to the text: those
+		// come from an emoji font only when no other has them)
+		//
+		const bool bTextSign = uiLetter < 0x2300;
+		for (int i = 0; i < g_iNumFallbacks * (bTextSign ? 2 : 1); i++)
 		{
-			const FT_UInt uiIdx = FT_Get_Char_Index(g_FallbackFaces[i], uiLetter);
+			const FT_Face pFallback = g_FallbackFaces[i % g_iNumFallbacks];
+			if (bTextSign && i < g_iNumFallbacks && FT_HAS_COLOR(pFallback))
+			{
+				continue;
+			}
+			const FT_UInt uiIdx = FT_Get_Char_Index(pFallback, uiLetter);
 			if (uiIdx)
 			{
-				pFace = g_FallbackFaces[i];
+				pFace = pFallback;
 				uiGlyphIndex = uiIdx;
 				FT_Set_Pixel_Sizes(pFace, 0, mPointSize * m_iTTFOversample);	// match the host font's size (incl. hi-res variants)
 				break;
@@ -3582,6 +3591,17 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			gbInShadow = qfalse;
 		}
 	}
+
+#ifdef USE_FREETYPE
+	// black text is a shadow that the caller draws himself: emoji are a black
+	// shape in it too, not a second emoji
+	struct ShadowPass_t
+	{
+		const bool bBefore;
+		explicit ShadowPass_t(bool bBlack) : bBefore(g_bFontShadowPass) { g_bFontShadowPass = bBefore || bBlack; }
+		~ShadowPass_t() { g_bFontShadowPass = bBefore; }
+	} shadowPass(rgba && rgba[0] == 0.0f && rgba[1] == 0.0f && rgba[2] == 0.0f);
+#endif
 
 	RE_SetColor( rgba );
 
