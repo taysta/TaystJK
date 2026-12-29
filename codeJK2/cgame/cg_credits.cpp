@@ -359,7 +359,7 @@ void CG_Credits_Init( const char *psStripReference, vec4_t *pv4Color )
 			{
 				// must be a letter...
 				//
-				// (copy the character's own bytes: UTF-8 takes up to four)
+				// add the whole character, however many bytes it has
 				Q_strcat(sLine, sizeof(sLine), va("%.*s", (int)(psTextParse - psLetter), psLetter));
 			}
 		}

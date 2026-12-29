@@ -5146,7 +5146,7 @@ static void Item_TextScroll_BuildLines ( itemDef_t* item )
 				continue;	// unless it's a space at the start of a line, in which case ignore it.
 			}
 
-			// (copy the character's own bytes: UTF-8 takes up to four)
+			// add the whole character, however many bytes it has
 			Q_strcat(sLineForDisplay, sizeof(sLineForDisplay), va("%.*s", iAdvanceCount, psLastGood_s));
 
 			if (uiLetter == '\n')
@@ -9767,8 +9767,9 @@ static void Item_TextField_Paste( itemDef_t *item )
 static qboolean TextField_ReadsUTF8( void ) {
 	int advance = 1;
 
-	ui.AnyLanguage_ReadCharFromString( (char *)"\xE0\xB8\x81", &advance, NULL );	// (a character no legacy encoding takes for one byte)
-	return (qboolean)( advance > 1 );
+	// only an engine that reads UTF-8 takes four bytes as one character
+	ui.AnyLanguage_ReadCharFromString( (char *)"\xF0\x9F\x98\x80", &advance, NULL );	// U+1F600
+	return (qboolean)( advance == 4 );
 }
 
 static int TextField_CharLength( const char *text ) {

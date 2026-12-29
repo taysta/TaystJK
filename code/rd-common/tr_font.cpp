@@ -42,9 +42,14 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "rd-common/tr_font_ksc.h"
 #include "rd-common/tr_font_sjis.h"
 #include "rd-common/tr_font_codepage.h"
-#include "rd-common/tr_font_ttf_glyphs.h"
 
 cvar_t *r_fontSharpness;
+cvar_t *r_fontCodepage;
+#ifdef USE_FREETYPE
+cvar_t *r_useFreeType;
+cvar_t *r_fontFallbacks;
+cvar_t *r_fontProfile;
+#endif
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -509,7 +514,7 @@ static bool Font_UTF8RunAhead( const byte *psString )
 	}
 
 	int iSequences = 0;
-	while ((*psString & 0x80) && iSequences < 4)
+	while (!Q_isascii( *psString ) && iSequences < 4)
 	{
 		int iAdvance = 1;
 		const unsigned int uiCode = Q_UTF8_ReadCharFromString( (const char *)psString, &iAdvance );
@@ -843,16 +848,16 @@ unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, 
 	// sequences decode as raw bytes, so legacy cp1251/SBCS text keeps working...
 	//
 	// Except straight after a legacy byte: a capital and a symbol in the
-	// middle of a codepage word can pass for one UTF-8 character. Not in the
-	// western codepage, which has no letters there that go together like that,
+	// middle of a codepage word can pass for one UTF-8 character. Not in
+	// Windows-1252, which has no letters there that go together like that,
 	// and emoji are always taken: nothing in a codepage looks like those.
 	//
-	// Nor when it is far more likely the end of a quoted word in a western
-	// or central european codepage, see Q_UTF8_IsCodepagePair.
+	// Nor when it is far more likely the end of a quoted word in Windows-1252
+	// or Windows-1250, see Q_UTF8_IsCodepagePair.
 	//
 	static const byte *psLegacyRunNext = NULL;
 
-	if ((psString[0] & 0x80) && RE_Font_ReadsUTF8())
+	if (!Q_isascii( psString[0] ) && RE_Font_ReadsUTF8())
 	{
 		int iUTF8Advance = 1;
 		unsigned int uiCode = Q_UTF8_ReadCharFromString((const char*)psString, &iUTF8Advance);
@@ -870,7 +875,7 @@ unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, 
 
 	uiLetter = Font_LegacyByteToUnicode( psString[0] );
 	*piAdvanceCount = 1;
-	psLegacyRunNext = (psString[0] & 0x80) ? psString + 1 : NULL;
+	psLegacyRunNext = Q_isascii( psString[0] ) ? NULL : psString + 1;
 
 	if (pbIsTrailingPunctuation)
 	{
@@ -1889,25 +1894,15 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 		const vec4_t v4DKGREY2 = {0.15f, 0.15f, 0.15f, rgba?rgba[3]:1.0f};
 
 		gbInShadow = qtrue;
-#ifdef USE_FREETYPE
-		g_bFontShadowPass = true;
-#endif
 		RE_Font_DrawStringF(ox + offset, oy + offset, psText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale, fAspect);
-#ifdef USE_FREETYPE
-		g_bFontShadowPass = false;
-#endif
 		gbInShadow = qfalse;
 	}
 
 #ifdef USE_FREETYPE
-	// black text is a shadow that the caller draws himself: emoji are a black
-	// shape in it too, not a second emoji
-	struct ShadowPass_t
-	{
-		const bool bBefore;
-		explicit ShadowPass_t(bool bBlack) : bBefore(g_bFontShadowPass) { g_bFontShadowPass = bBefore || bBlack; }
-		~ShadowPass_t() { g_bFontShadowPass = bBefore; }
-	} shadowPass(rgba && rgba[0] == 0.0f && rgba[1] == 0.0f && rgba[2] == 0.0f);
+	// Emoji are a dark shape in a shadow, not a second emoji. Black text is a
+	// shadow too, one the caller draws, but unlike in gbInShadow its colour codes
+	// still count.
+	g_bFontShadowPass = gbInShadow || (rgba && rgba[0] == 0.0f && rgba[1] == 0.0f && rgba[2] == 0.0f);
 #endif
 
 	RE_SetColor( rgba );
@@ -2163,20 +2158,7 @@ void R_InitFonts(void)
 	r_useFreeType = ri.Cvar_Get("r_useFreeType", "2", CVAR_ARCHIVE_ND | CVAR_LATCH );	// TTF/OTF fonts: 0 = off, 1 = only for fonts that have no .fontdat, 2 = preferred over a .fontdat of the same name
 	r_fontProfile = ri.Cvar_Get("r_fontProfile", "0", 0 );	// Time font drawing, rasterizing and uploads; "fontlist" prints and resets the numbers
 
-	if (!g_FTLibrary)
-	{
-		if (FT_Init_FreeType(&g_FTLibrary) == 0)
-		{
-			FT_Int iMajor, iMinor, iPatch;
-			FT_Library_Version(g_FTLibrary, &iMajor, &iMinor, &iPatch);
-			ri.Printf(PRINT_ALL, "FreeType %d.%d.%d initialized\n", iMajor, iMinor, iPatch);
-		}
-		else
-		{
-			g_FTLibrary = NULL;
-			ri.Printf(PRINT_WARNING, "FT_Init_FreeType failed, TTF/OTF fonts unavailable\n");
-		}
-	}
+	Font_InitFreeType();
 #endif
 }
 
@@ -2208,7 +2190,7 @@ void R_FontList_f( void )
 		g_fontStats.rasterized, g_fontStats.colorLayers, g_fontStats.uploads, g_fontStats.uploadKB);
 	if (r_fontProfile && r_fontProfile->integer)
 	{
-		Com_Printf("  time: drawing %.3f ms (of which rasterizing %.3f ms, uploading %.3f ms)\n",
+		Com_Printf("  time: drawing %.3f ms, rasterizing %.3f ms, uploading %.3f ms (these overlap)\n",
 			g_fontStats.drawMs, g_fontStats.rasterMs, g_fontStats.uploadMs);
 	}
 	else
@@ -2232,31 +2214,7 @@ void R_ShutdownFonts(void)
 	g_ThaiCodes.Clear();
 
 #ifdef USE_FREETYPE
-	for (int i = 0; i < g_iNumFallbacks; i++)
-	{
-		if (g_FallbackFaces[i])
-		{
-			FT_Done_Face(g_FallbackFaces[i]);
-			g_FallbackFaces[i] = NULL;
-		}
-		if (g_FallbackData[i])
-		{
-			delete[] g_FallbackData[i];
-			g_FallbackData[i] = NULL;
-		}
-	}
-	g_iNumFallbacks = 0;
-	g_bFallbacksLoaded = false;
-	g_iTTFFonts = 0;
-	g_iKnownFonts = -1;
-	g_GSUBCache.clear();	// keyed by FT_Face pointers which are now gone
-	g_TTFPendingUploads.clear();
-
-	if (g_FTLibrary)
-	{
-		FT_Done_FreeType(g_FTLibrary);
-		g_FTLibrary = NULL;
-	}
+	Font_ShutdownFreeType();
 #endif
 }
 
