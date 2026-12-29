@@ -32,7 +32,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #ifdef JK2_MODE
 #include "../qcommon/strippublic.h"
-#define LANGUAGE_CVAR	sp_language		// (a number: SP_LANGUAGE_...)
+#define LANGUAGE_CVAR	sp_language		// a number: SP_LANGUAGE_...
 #else
 #define LANGUAGE_CVAR	se_language
 #endif
@@ -266,7 +266,7 @@ static int Korean_CollapseKSC5601HangulCode(unsigned int uiCode)
 }
 
 // Korean text is handed around as Unicode like everything else, so that an
-// outline font can draw it; these convert at the edges. (0 = no such character)
+// outline font can draw it; these convert at the edges. 0 = no such character.
 //
 static unsigned int Korean_KSCToUnicode( unsigned int uiCode )
 {
@@ -470,7 +470,7 @@ static int Japanese_CollapseShiftJISCode( unsigned int uiCode )
 
 
 // Japanese text is handed around as Unicode like everything else, so that an
-// outline font can draw it; these convert at the edges. (0 = no such character)
+// outline font can draw it; these convert at the edges. 0 = no such character.
 //
 static unsigned int Japanese_ShiftJISToUnicode( unsigned int uiCode )
 {
@@ -724,7 +724,7 @@ unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, 
 	{
 		case eKorean:
 		{
-			// (chat and names from updated clients are UTF-8 whatever the language)
+			// chat and names from updated clients are UTF-8 whatever the language
 			//
 			if ( !Font_UTF8RunAhead( psString ) && Korean_ValidKSC5601Hangul( psString[0], psString[1] ))
 			{
@@ -766,7 +766,7 @@ unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, 
 
 		case eJapanese:
 		{
-			// (chat and names from updated clients are UTF-8 whatever the language)
+			// chat and names from updated clients are UTF-8 whatever the language
 			//
 			if ( !Font_UTF8RunAhead( psString ) && Japanese_ValidShiftJISCode( psString[0], psString[1] ))
 			{
@@ -842,13 +842,13 @@ unsigned int AnyLanguage_ReadCharFromString( char *psText, int *piAdvanceCount, 
 	// try UTF-8 before falling back to a raw single byte. Invalid/truncated
 	// sequences decode as raw bytes, so legacy cp1251/SBCS text keeps working...
 	//
-	// (...except straight after a legacy byte: a capital and a symbol in the
+	// Except straight after a legacy byte: a capital and a symbol in the
 	// middle of a codepage word can pass for one UTF-8 character. Not in the
 	// western codepage, which has no letters there that go together like that,
-	// and emoji are always taken: nothing in a codepage looks like those)
+	// and emoji are always taken: nothing in a codepage looks like those.
 	//
-	// (...nor when it is far more likely the end of a quoted word in a western
-	// or central european codepage, see Q_UTF8_IsCodepagePair)
+	// Nor when it is far more likely the end of a quoted word in a western
+	// or central european codepage, see Q_UTF8_IsCodepagePair.
 	//
 	static const byte *psLegacyRunNext = NULL;
 
@@ -965,7 +965,7 @@ CFontInfo::CFontInfo(const char *_fontName)
 	{
 		char sBaseName[MAX_QPATH];
 		int iDummy;
-		Font_SplitSizedName(_fontName, sBaseName, sizeof(sBaseName), &iDummy);	// (may be "aurabesh@18")
+		Font_SplitSizedName(_fontName, sBaseName, sizeof(sBaseName), &iDummy);	// may be "aurabesh@18"
 		m_bIsFakeAlienLanguage = !strcmp(sBaseName,"aurabesh");	// dont try and make SBCS or asian overrides for this
 	}
 	m_isVariant = qfalse;
@@ -1043,16 +1043,15 @@ CFontInfo::CFontInfo(const char *_fontName)
 	else
 	{
 #ifdef USE_FREETYPE
-		if (!m_bTTF)	// (may already be loaded via the r_useFreeType 2 path above)
-		{
-		mHeight = 0;
-		mShader = 0;
-			TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
-		}
-#else
-		mHeight = 0;
-		mShader = 0;
+		if (!m_bTTF)	// r_useFreeType 2 may have loaded it above
 #endif
+		{
+			mHeight = 0;
+			mShader = 0;
+#ifdef USE_FREETYPE
+			TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
+#endif
+		}
 	}
 
 	Q_strncpyz(m_sFontName, fontName, sizeof(m_sFontName));
@@ -1065,14 +1064,14 @@ CFontInfo::CFontInfo(const char *_fontName)
 	else
 #endif
 	{
-	mShader = RE_RegisterShaderNoMip(m_sFontName);
+		mShader = RE_RegisterShaderNoMip(m_sFontName);
 #ifdef USE_FREETYPE
-	if (mPointSize > 0)
-	{
-		// letters it lacks come from r_fontFallbacks, at the display's resolution
-		m_iTTFOversample = Com_Clampi(1, 8, (int)ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
-		TTF_SetAtlasSize(mPointSize * m_iTTFOversample);
-	}
+		if (mPointSize > 0)
+		{
+			// letters it lacks come from r_fontFallbacks, at the display's resolution
+			m_iTTFOversample = Com_Clampi(1, 8, (int)ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
+			TTF_SetAtlasSize(mPointSize * m_iTTFOversample);
+		}
 #endif
 	}
 
@@ -1178,8 +1177,8 @@ CFontInfo *CFontInfo::GetVariant(int index) {
 void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 {
 	// if asian language, then provide an alternative glyph set and fill in relevant fields...
-	// (TTF fonts too: text in those languages arrives in their legacy multi-byte
-	// encodings, which only the game's own glyph pages can draw)
+	// TTF fonts too: text in those languages arrives in their legacy multi-byte
+	// encodings, which only the game's own glyph pages can draw
 	//
 	if (mHeight && !m_bIsFakeAlienLanguage)	// western charset exists in first place, and isn't alien rubbish?
 	{
@@ -1217,7 +1216,7 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 							{
 								// no Thai glyph data: Thai text is UTF-8 then, drawn by
 								// the TTF fonts and r_fontFallbacks instead of glyph pages
-								// (this runs on every font lookup while there are no pages)
+								// Printed once, as this runs on every font lookup.
 								//
 								static bool bReported = false;
 								if (!bReported)
@@ -1348,11 +1347,14 @@ static CFontInfo *RE_Font_GetVariant(CFontInfo *font, float *scale) {
 const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShader /* = NULL */)
 {
 	// invisible unicode formatting codepoints (emoji variation selectors,
-	// zero-width joiners, BOM): draw as a degenerate zero-area quad.
+	// zero-width spaces and joiners, direction marks, BOM): draw as a
+	// degenerate zero-area quad.
 	// width=1 on purpose: zero width would trigger DrawString's '.' substitution...
 	if ((uiLetter >= 0xFE00 && uiLetter <= 0xFE0F) ||
-		uiLetter == 0x200C || uiLetter == 0x200D ||
-		uiLetter == 0x2060 || uiLetter == 0xFEFF)
+		(uiLetter >= 0x200B && uiLetter <= 0x200F) ||
+		(uiLetter >= 0x202A && uiLetter <= 0x202E) ||
+		(uiLetter >= 0x2060 && uiLetter <= 0x206F) ||
+		uiLetter == 0xFEFF)
 	{
 		static glyphInfo_t invisibleGlyph;
 
@@ -1368,9 +1370,9 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 	}
 
 #ifdef USE_FREETYPE
-	// (Japanese and Korean arrive as Unicode, so the font or a fallback can draw
+	// Japanese and Korean arrive as Unicode, so the font or a fallback can draw
 	// them; the other Asian languages are still in their own encodings, and
-	// anything the fonts lack is left to the game's glyph pages)
+	// anything the fonts lack is left to the game's glyph pages
 	//
 	if (m_bTTF && (!(AsianGlyphsAvailable() && GetCollapsedAsianCode(uiLetter))
 				|| ((GetLanguageEnum() == eJapanese || GetLanguageEnum() == eKorean) && TTF_CacheGlyph(uiLetter))))
@@ -1479,7 +1481,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 	// bitmap fonts of this language use
 	unsigned int uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_GlyphLanguage() );
 
-	// (the stock fonts leave many of the slots above 0x7F empty)
+	// the stock fonts leave many of the slots above 0x7F empty
 	if ( uiLetter >= 0x80 && ( !uiSlot || !mGlyphs[uiSlot & 0xff].width ) )
 	{
 #ifdef USE_FREETYPE
@@ -1491,7 +1493,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 #endif
 		if ( !uiSlot )
 		{
-			// (the game's fonts may have been replaced by ones for r_fontCodepage)
+			// the game's fonts may have been replaced by ones for r_fontCodepage
 			uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_LegacyLanguage() );
 		}
 		if ( !uiSlot )
@@ -1556,7 +1558,8 @@ const int CFontInfo::GetLetterWidth(unsigned int uiLetter)
 const int CFontInfo::GetLetterHorizAdvance(unsigned int uiLetter)
 {
 	const glyphInfo_t *pGlyph = GetLetter( uiLetter );
-	return pGlyph->horizAdvance ? pGlyph->horizAdvance : mGlyphs[(unsigned)'.'].horizAdvance;
+	// invisible characters and combining marks have a width but no advance
+	return (pGlyph->horizAdvance || pGlyph->width) ? pGlyph->horizAdvance : mGlyphs[(unsigned)'.'].horizAdvance;
 }
 
 // ensure any GetFont calls that need SBCS overriding (such as when playing in Russian) have the appropriate stuff done...
@@ -1973,7 +1976,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			pLetter = curfont->GetSequenceGlyph(uiLetter, &psText, &hShader);
 			if (!pLetter)
 			{
-			pLetter = curfont->GetLetter( uiLetter, &hShader );			// Description of pLetter
+				pLetter = curfont->GetLetter( uiLetter, &hShader );			// Description of pLetter
 			}
 			if(!pLetter->width)
 			{
@@ -2084,7 +2087,7 @@ int RE_RegisterFont(const char *psName) {
 			if (oriFont->GetNumVariants() == 0) {
 				// auto-register a single hi-res variant matching the current display,
 				// so the existing variant system keeps TTF glyphs crisp at any resolution.
-				// (renderer DLL is reloaded on vid_restart, so this is always up to date)
+				// the renderer DLL is reloaded on vid_restart, so this is always up to date
 				int iIdealSize = (int)(oriFont->GetPointSize() * ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
 				if (iIdealSize > oriFont->GetPointSize()) {
 					char sBaseName[MAX_QPATH];
