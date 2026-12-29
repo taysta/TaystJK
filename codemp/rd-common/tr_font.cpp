@@ -78,7 +78,7 @@ struct FontProfileScope_t
 //
 // When the main font has no glyph for a codepoint, these faces are searched
 // in order and the winning glyph is rasterized into the SAME atlas, at the
-// host font's size. That goes for the game's bitmap fonts too. Semicolon/space separated file names, eg "notoemoji".
+// host font's size. That goes for the game's bitmap fonts too. Comma/space/semicolon separated file names, eg "notoemoji" (a semicolon ends a console command unless the list is quoted).
 //
 #define FONT_MAX_FALLBACKS	8
 
@@ -1197,16 +1197,9 @@ qboolean RE_Font_ReadsUTF8( void )
 }
 #endif
 
-// which codepage that is: r_fontCodepage, or the game's language when it is 0
-static Language_e Font_LegacyLanguage( void )
+// the language the glyphs of the bitmap fonts are laid out for
+static Language_e Font_GlyphLanguage( void )
 {
-	switch ( r_fontCodepage ? r_fontCodepage->integer : 0 )
-	{
-		case 1250:	return ePolish;
-		case 1251:	return eRussian;
-		case 1252:	return eWestern;
-		default:	break;
-	}
 	// (Russian localisations that replace the base fonts rather than use the
 	// engine's "russian" override name their language "Rus")
 	//
@@ -1214,7 +1207,41 @@ static Language_e Font_LegacyLanguage( void )
 	{
 		return eRussian;
 	}
-	return GetLanguageEnum();
+	switch ( GetLanguageEnum() )
+	{
+		// (these never had fonts of their own: the stock ones are western. Translations
+		// that replace those are found by Font_LegacyLanguage, see GetLetter)
+		case eHungarian:
+		case eCzech:
+		case eSlovak:
+		case eUkrainian:	return eWestern;
+		default:		return GetLanguageEnum();
+	}
+}
+
+// which codepage text is in: r_fontCodepage, or the game's language when it is 0
+static Language_e Font_LegacyLanguage( void )
+{
+	switch ( r_fontCodepage ? r_fontCodepage->integer : 0 )
+	{
+		case 1250:	return ePolish;
+		case 1251:	return eRussian;
+		case 1252:	return eWestern;
+		default:	return (Font_GlyphLanguage() == eRussian) ? eRussian : GetLanguageEnum();
+	}
+}
+
+static bool Font_IsCodepagePair( const byte *psString )
+{
+	switch ( Font_LegacyLanguage() )
+	{
+		case eWestern:
+		case ePolish:
+		case eHungarian:
+		case eCzech:
+		case eSlovak:	return Q_UTF8_IsCodepagePair( (const char *)psString ) != qfalse;
+		default:		return false;
+	}
 }
 
 static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
@@ -1240,13 +1267,13 @@ static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
 // ...and back again for the bitmap fonts, whose glyphs sit in codepage slots.
 // Returns 0 for a character the codepage has no slot for.
 //
-static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter )
+static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter, Language_e eLanguage )
 {
 	if (uiLetter < 0x80 || !RE_Font_ReadsUTF8())
 	{
 		return uiLetter;
 	}
-	switch ( Font_LegacyLanguage() )
+	switch ( eLanguage )
 	{
 		case eRussian:
 		case eUkrainian:
@@ -1462,13 +1489,16 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	// western codepage, which has no letters there that go together like that,
 	// and emoji are always taken: nothing in a codepage looks like those)
 	//
+	// (...nor when it is far more likely the end of a quoted word in a western
+	// or central european codepage, see Q_UTF8_IsCodepagePair)
+	//
 	static const byte *psLegacyRunNext = NULL;
 
 	if ((psString[0] & 0x80) && RE_Font_ReadsUTF8())
 	{
 		int iUTF8Advance = 1;
 		unsigned int uiCode = Q_UTF8_ReadCharFromString((const char*)psString, &iUTF8Advance);
-		if (iUTF8Advance > 1 && Font_AnyHasCharacter( uiCode ) && (psString != psLegacyRunNext || iUTF8Advance == 4
+		if (iUTF8Advance > 1 && Font_AnyHasCharacter( uiCode ) && !Font_IsCodepagePair( psString ) && (psString != psLegacyRunNext || iUTF8Advance == 4
 			|| (uiCode >= 0x2600 && uiCode <= 0x27BF) || Font_LegacyLanguage() == eWestern))
 		{
 			*piAdvanceCount = iUTF8Advance;
@@ -3140,7 +3170,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 
 	// characters arrive as Unicode: map them back onto the codepage slots the
 	// bitmap fonts of this language use
-	unsigned int uiSlot = Font_UnicodeToLegacyByte( uiLetter );
+	unsigned int uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_GlyphLanguage() );
 
 	// (the stock fonts leave many of the slots above 0x7F empty)
 	if ( uiLetter >= 0x80 && ( !uiSlot || !mGlyphs[uiSlot & 0xff].width ) )
@@ -3152,6 +3182,11 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 			return pFallback;
 		}
 #endif
+		if ( !uiSlot )
+		{
+			// (the game's fonts may have been replaced by ones for r_fontCodepage)
+			uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_LegacyLanguage() );
+		}
 		if ( !uiSlot )
 		{
 			uiSlot = '.';	// what the empty slots have always been drawn as
@@ -3861,7 +3896,7 @@ void R_InitFonts(void)
 	cl_coloredTextShadows = ri.Cvar_Get("cl_coloredTextShadows", "0", CVAR_ARCHIVE, "Toggle JK2 1.02-style colored text shadows");
 	r_fontCodepage = ri.Cvar_Get("r_fontCodepage", "0", CVAR_ARCHIVE_ND, "Windows codepage of text that is not UTF-8 (chat and names from other clients, old string files): 1250, 1251 or 1252; 0 = by se_language");
 #ifdef USE_FREETYPE
-	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "arialnb;twemoji;dejavusans-bold;wqy-zenhei;notosansthai-bold", CVAR_ARCHIVE_ND | CVAR_LATCH, "Fonts searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
+	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts (file names in fonts/, separated by commas) searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
 #endif
 
 #ifdef USE_FREETYPE

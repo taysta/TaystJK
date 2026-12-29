@@ -1522,3 +1522,38 @@ qboolean Q_UTF8_CharUnfinished(const char* psText, int iPos)
 	}
 	return (qboolean)(iHave < iNeed);
 }
+
+// In the western and central european codepages, a capital or sharp s followed by
+// a symbol passes for one UTF-8 character: the end of a quoted word (E-acute and
+// a guillemet are C9 BB, U+027B), or "sharp s, squared". True if psText starts with
+// such a pair and the UTF-8 character is one that is hardly ever written. This
+// only goes by the two bytes, as text is also drawn and measured in pieces.
+qboolean Q_UTF8_IsCodepagePair( const char *psText )
+{
+	const byte b0 = (byte)psText[0];
+	const byte b1 = b0 ? (byte)psText[1] : 0;
+	const qboolean bGuillemet = (qboolean)(b1 == 0xAB || b1 == 0xBB);
+	const qboolean bQuote = (qboolean)(b1 == 0x93 || b1 == 0x94);
+	const qboolean bSymbol = (qboolean)(b1 == 0xAE || b1 == 0xB0 || b1 == 0xB2 || b1 == 0xB3);	// (R), degree, squared, cubed
+	const qboolean bAny = (qboolean)(bGuillemet || bQuote || bSymbol || b1 == 0x85);	// 85: ellipsis
+
+	switch (b0)
+	{
+		case 0xC8:				// E grave
+		case 0xCB:				// E diaeresis
+		case 0xDC:				// U diaeresis
+		case 0xDF:	return bAny;		// sharp s
+		case 0xC9:	return (qboolean)(bAny && !bQuote);	// E acute (not the african letters U+0253, U+0254)
+		case 0xCA:	return (qboolean)(b1 == 0xAB || b1 == 0x85);	// E circumflex (not the okina, nor small raised letters)
+		case 0xCD:	return (qboolean)(bGuillemet || bSymbol);	// I acute
+		case 0xD4:	return (qboolean)(bQuote || b1 == 0xAB || b1 == 0xAE || b1 == 0x85);	// O circumflex (not Armenian)
+		case 0xD6:	return (qboolean)(bQuote || bGuillemet || b1 == 0xAE);	// O diaeresis (not Armenian, Hebrew vowels)
+		case 0xCC:				// I grave
+		case 0xD3:				// O acute
+		case 0xD9:				// U grave
+		case 0xDB:				// U circumflex
+		case 0xDD:	return bGuillemet;	// Y acute
+		case 0xDA:	return (qboolean)(b1 == 0xBB);	// U acute (not the Pashto gaf)
+		default:	return qfalse;		// the rest are letters of living languages
+	}
+}

@@ -1933,3 +1933,4 @@ qboolean Q_UTF8_IsContinuationByte( byte b );
 int Q_UTF8_PrevCharStart( const char *psText, int iPos );	// start of the character that ends at iPos
 int Q_UTF8_CharStart( const char *psText, int iPos );	// start of the character that iPos is in
 qboolean Q_UTF8_CharUnfinished( const char *psText, int iPos );	// the bytes before iPos are only part of a character
+qboolean Q_UTF8_IsCodepagePair( const char *psText );	// two western codepage characters rather than one of UTF-8

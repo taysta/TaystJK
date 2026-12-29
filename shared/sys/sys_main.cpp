@@ -711,12 +711,17 @@ SDL2's WinMain hands us argv converted to UTF-8, but the engine's
 filesystem layer on Windows still talks to ANSI APIs (fopen, mkdir,
 FindFirstFileA, ...). Re-encode non-ASCII arguments to the ANSI codepage
 so paths like  +set fs_homepath with a non-ASCII folder  reach the filesystem intact.
+From Windows 10 1903 on the manifest makes UTF-8 the ANSI codepage of this
+process, and there is nothing to do; this is for older versions.
 Arguments that are pure ASCII or already ANSI (= invalid UTF-8) are left
 untouched, so this is safe no matter how the process was started.
 */
 static void Sys_NormalizeArgvToANSI(int argc, char** argv)
 {
 	int i;
+
+	if (GetACP() == CP_UTF8)
+		return;
 
 	for (i = 0; i < argc; i++) {
 		const char* p;

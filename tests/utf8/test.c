@@ -25,6 +25,15 @@ int main(void) {
  assert(Q_UTF8_CharStart("pi\xB3",2)==2);
  assert(Q_UTF8_CharUnfinished("A\xE4\xB8",3)); assert(!Q_UTF8_CharUnfinished("A\xE4\xB8\xAD",4));
  assert(!Q_UTF8_CharUnfinished("pi\xB3",3)); assert(!Q_UTF8_CharUnfinished("",0));
+ // codepage text that passes for UTF-8: E-acute + guillemet, sharp s + guillemet / squared, U-diaeresis + quote...
+ {
+  static const char *pairs[]={"\xC9\xBB","\xC9\xAB","\xC9\x85","\xDF\xAB","\xDF\xBB","\xDF\xB2","\xDF\x93","\xDC\xAB","\xDC\x93","\xC8\xBB","\xCD\xBB","\xD3\xBB","\xD9\xBB","\xDA\xBB","\xD6\xAB","\xD4\xAB"};
+  // ...and letters that are not: Polish, Czech, Romanian, Azerbaijani, Vietnamese, Ewe, okina, raised h, Greek, Russian, Ukrainian, Kazakh, Armenian, Hebrew, Arabic, Pashto
+  static const char *letters[]={"\xC2\xBB","\xC3\x89","\xC3\x9F","\xC5\x82","\xC5\xBB","\xC4\x85","\xC5\x99","\xC8\x99","\xC8\x9B","\xC9\x99","\xC6\xB0","\xC9\x94","\xCA\xBB","\xCA\xB0","\xCE\xBB","\xCF\x83","\xD0\xBB","\xD1\x85","\xD1\x94","\xD2\x91","\xD2\x9B","\xD2\xBB","\xD3\x99","\xD4\xBB","\xD5\xAB","\xD6\x85","\xD7\x91","\xD8\xB3","\xD9\x85","\xDA\xAB","A","","\xDF"};
+  size_t i;
+  for(i=0;i<sizeof(pairs)/sizeof(pairs[0]);i++) assert(Q_UTF8_IsCodepagePair(pairs[i]));
+  for(i=0;i<sizeof(letters)/sizeof(letters[0]);i++) assert(!Q_UTF8_IsCodepagePair(letters[i]));
+ }
  puts("UTF-8 tests passed: all Unicode scalar values round-trip; invalid and truncated sequences preserve byte fallback.");
  return 0;
 }

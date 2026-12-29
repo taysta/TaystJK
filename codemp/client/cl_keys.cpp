@@ -494,6 +494,28 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 	re->SetColor( NULL );
 }
 
+// Length in bytes of the character at psText as it is drawn: the renderer takes
+// some pairs of bytes that could be UTF-8 for two codepage characters
+static int Field_CharLength(const char *psText) {
+	int iAdvance, iDrawn;
+
+	Q_UTF8_ReadCharFromString(psText, &iAdvance);
+	if (iAdvance == 2 && Q_UTF8_IsCodepagePair(psText)) {
+		re->AnyLanguage_ReadCharFromString(psText, &iDrawn, NULL);
+		if (iDrawn == 1) {
+			return 1;
+		}
+	}
+	return iAdvance;
+}
+
+// start of the character that ends at iPos
+static int Field_PrevCharStart(const char *psText, int iPos) {
+	const int iStart = Q_UTF8_PrevCharStart(psText, iPos);
+
+	return (iPos - iStart == 2 && Field_CharLength(psText + iStart) == 1) ? iPos - 1 : iStart;
+}
+
 // width in grid cells of the character at p, *advance gets its length in bytes
 static float Field_CharCells( const fieldFont_t *ff, const char *p, int *advance ) {
 	char	seq[64];
@@ -503,7 +525,7 @@ static float Field_CharCells( const fieldFont_t *ff, const char *p, int *advance
 		if ( ff->font ) {
 			*advance = Con_CharLength( p, strlen( p ), ff->font );
 		} else {
-			Q_UTF8_ReadCharFromString( p, advance );
+			*advance = Field_CharLength( p );
 		}
 	}
 	if ( !ff->font ) {
@@ -537,8 +559,11 @@ static int Field_Scroll( field_t *edit, const fieldFont_t *ff, int *drawLen ) {
 
 	// not in the middle of a character or an emoji sequence
 	if ( start > 0 && CL_ReadsUTF8() ) {
-		start = Q_UTF8_CharStart( buffer, start );
-		Q_UTF8_ReadCharFromString( buffer + start, &advance );
+		const int first = Q_UTF8_CharStart( buffer, start );
+		if ( Field_CharLength( buffer + first ) > 1 ) {
+			start = first;
+		}
+		advance = Field_CharLength( buffer + start );
 		if ( start + advance <= len ) {
 			start = Field_ClusterStart( buffer, start + advance );
 		}
@@ -787,7 +812,7 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 		return iPos - 1;
 	}
 
-	int iStart = Q_UTF8_PrevCharStart(psBuffer, iPos);
+	int iStart = Field_PrevCharStart(psBuffer, iPos);
 
 	for (;;) {
 		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iStart, &iAdvance);
@@ -795,18 +820,18 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 		if (Field_IsSeqLinker(cp)) {
 			// linker glues to whatever precedes it...
 			if (iStart > 0) {
-				iStart = Q_UTF8_PrevCharStart(psBuffer, iStart);
+				iStart = Field_PrevCharStart(psBuffer, iStart);
 				continue;
 			}
 			break;
 		}
 
 		if (iStart > 0) {
-			const int iPrev = Q_UTF8_PrevCharStart(psBuffer, iStart);
+			const int iPrev = Field_PrevCharStart(psBuffer, iStart);
 			const unsigned int cpPrev = Q_UTF8_ReadCharFromString(psBuffer + iPrev, &iAdvance);
 
 			if (cpPrev == 0x200D && iPrev > 0) {
-				iStart = Q_UTF8_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
+				iStart = Field_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
 				continue;
 			}
 			if (Field_IsRegionalIndicator(cp) && Field_IsRegionalIndicator(cpPrev)) {
@@ -832,7 +857,7 @@ int Field_ClusterEnd(const char* psBuffer, int iPos, int iLen) {
 	}
 
 	const unsigned int cpFirst = Q_UTF8_ReadCharFromString(psBuffer + iPos, &iAdvance);
-	int iEnd = iPos + iAdvance;
+	int iEnd = iPos + Field_CharLength(psBuffer + iPos);
 	qboolean bRIPaired = qfalse;
 
 	while (iEnd < iLen) {
@@ -1145,7 +1170,7 @@ void Field_CharEvent( field_t *edit, int ch ) {
 	if ( kg.key_overstrikeMode && edit->buffer[edit->cursor] && !continues ) {
 		replaced = 1;
 		if ( utf8 ) {
-			Q_UTF8_ReadCharFromString( edit->buffer + edit->cursor, &replaced );
+			replaced = Field_CharLength( edit->buffer + edit->cursor );
 		}
 	}
 	// - 2 to leave room for the leading slash and trailing \0
