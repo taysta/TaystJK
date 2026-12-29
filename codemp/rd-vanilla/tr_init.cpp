@@ -1952,6 +1952,12 @@ void RE_Shutdown( qboolean destroyWindow, qboolean restarting ) {
 				SaveGhoul2InfoArray();
 			}
 		}
+#ifdef USE_FREETYPE
+		else
+		{
+			R_Font_DeleteAtlasImages();
+		}
+#endif
 	}
 
 	// shut down platform specific OpenGL stuff

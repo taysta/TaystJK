@@ -26,319 +26,25 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #include "qcommon/stringed_ingame.h"
 
+#include "rd-common/tr_font_ttf.h"
+#include "rd-common/tr_font_info.h"
+#include "rd-common/tr_font_ksc.h"
+#include "rd-common/tr_font_sjis.h"
+#include "rd-common/tr_font_codepage.h"
+
 cvar_t *r_fontSharpness;
-
+cvar_t *r_fontCodepage;
 #ifdef USE_FREETYPE
-cvar_t* r_useFreeType;
-
-#include <ft2build.h>
-#include FT_FREETYPE_H
-#include FT_COLOR_H
-#include FT_TRUETYPE_TABLES_H	// FT_Load_Sfnt_Table (GSUB, for emoji ZWJ ligatures)
-
-#include <vector>
-#include <unordered_map>
-#include <algorithm>	// std::stable_sort (GSUB ligature ordering)
-
-static FT_Library g_FTLibrary = NULL;
-
-// ---- r_fontProfile: counters and timings, printed (and reset) by "fontlist" ----
-//
-#include <chrono>
-
-static cvar_t* r_fontProfile;
-
-static struct fontStats_t
-{
-	unsigned int	draws, quads, pageSwitches;
-	unsigned int	rasterized, colorLayers, uploads;
-	unsigned int	uploadKB;
-	double			drawMs, rasterMs, uploadMs;
-} g_fontStats;
-
-static inline double Font_ProfileClock(void)
-{
-	if (!r_fontProfile || !r_fontProfile->integer)
-	{
-		return 0.0;
-	}
-	return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
-}
-
-struct FontProfileScope_t
-{
-	double* pTotal;
-	double	start;
-
-	explicit FontProfileScope_t(double* pTotalMs) : pTotal(pTotalMs), start(Font_ProfileClock()) {}
-	~FontProfileScope_t() { if (start) { *pTotal += Font_ProfileClock() - start; } }
-};
-
-// ---- per-glyph fallback fonts (r_fontFallbacks) ----
-//
-// When the main font has no glyph for a codepoint, these faces are searched
-// in order and the winning glyph is rasterized into the SAME atlas, at the
-// host font's size. That goes for the game's bitmap fonts too. Comma/space/semicolon separated file names, eg "notoemoji" (a semicolon ends a console command unless the list is quoted).
-//
-#define FONT_MAX_FALLBACKS	8
-
-static FT_Face	g_FallbackFaces[FONT_MAX_FALLBACKS];
-static byte* g_FallbackData[FONT_MAX_FALLBACKS];
-static int		g_iNumFallbacks = 0;
-static bool		g_bFallbacksLoaded = false;
-cvar_t* r_fontFallbacks;
-
-static void Font_LoadFallbacks(void)
-{
-	char	sList[MAX_STRING_CHARS];
-	char* psName;
-
-	g_bFallbacksLoaded = true;
-
-	if (!g_FTLibrary || !r_fontFallbacks || !r_fontFallbacks->string[0])
-	{
-		return;
-	}
-
-	Q_strncpyz(sList, r_fontFallbacks->string, sizeof(sList));
-
-	for (psName = strtok(sList, "; ,"); psName && g_iNumFallbacks < FONT_MAX_FALLBACKS; psName = strtok(NULL, "; ,"))
-	{
-		char		sPath[MAX_QPATH];
-		int			iLen = -1;
-		const char* psExtensions[] = { "ttf", "otf" };
-		void* pvBuff;
-
-		for (size_t i = 0; i < ARRAY_LEN(psExtensions); i++)
-		{
-			Com_sprintf(sPath, sizeof(sPath), "fonts/%s.%s", psName, psExtensions[i]);
-			iLen = ri.FS_ReadFile(sPath, NULL);
-			if (iLen > 0)
-			{
-				break;
-			}
-		}
-
-		if (iLen <= 0)
-		{
-			ri.Printf(PRINT_DEVELOPER, "r_fontFallbacks: fonts/%s.ttf|otf not found\n", psName);
-			continue;
-		}
-
-		ri.FS_ReadFile(sPath, &pvBuff);
-		g_FallbackData[g_iNumFallbacks] = new byte[iLen];
-		memcpy(g_FallbackData[g_iNumFallbacks], pvBuff, iLen);
-		ri.FS_FreeFile(pvBuff);
-
-		if (FT_New_Memory_Face(g_FTLibrary, g_FallbackData[g_iNumFallbacks], iLen, 0, &g_FallbackFaces[g_iNumFallbacks]) != 0)
-		{
-			ri.Printf(PRINT_WARNING, "r_fontFallbacks: FT_New_Memory_Face failed on %s\n", sPath);
-			delete[] g_FallbackData[g_iNumFallbacks];
-			g_FallbackData[g_iNumFallbacks] = NULL;
-			continue;
-		}
-
-		ri.Printf(PRINT_ALL, "Fallback font %d: %s\n", g_iNumFallbacks, sPath);
-		g_iNumFallbacks++;
-	}
-}
-
-#define TTF_ATLAS_SIZE			512		// smallest atlas page, see CFontInfo::TTF_Init
-#define TTF_ATLAS_MAX_SIZE		2048
-#define TTF_ATLAS_MAX_PAGES		16
-#define TTF_DIRECT_GLYPHS		256		// codepoints below this are looked up through a flat table
-#define TTF_PRECACHE_LIMIT		0x2000	// alphabetic scripts live below this: rasterized a 128 codepoint block at a time
-#define TTF_GLYPH_PADDING		2
-
-struct TTFGlyph_t
-{
-	glyphInfo_t	glyph;
-	qhandle_t	hShader;		// atlas page this glyph lives on
-	qhandle_t	hShadowShader;	// vertex-tinted twin, used by the dropshadow pass
-	bool		bMissing;		// rasterization failed: remembered so it isn't retried on every draw
-};
-
-typedef std::unordered_map<unsigned int, TTFGlyph_t> TTFGlyphMap_t;
-
-struct TTFAtlasPage_t
-{
-	qhandle_t	hShader;
-	qhandle_t	hShadowShader;	// vertex-tinted twin of hShader (== hShader for text pages)
-	void* pImage;		// opaque renderer image, see R_Font_CreateAtlasImage
-	int			iCursorX;
-	int			iCursorY;
-	int			iRowHeight;
-};
-
-// Freshly rasterized glyphs are not sent to the GPU one by one: they queue up
-// here and TTF_FlushUploads() sends each run of neighbours on an atlas shelf as
-// a single texture update...
-//
-struct TTFPendingUpload_t
-{
-	void*				pImage;
-	int					iX, iY, iW, iH;
-	std::vector<byte>	rgba;
-};
-
-static std::vector<TTFPendingUpload_t> g_TTFPendingUploads;
-
-// takes over the contents of rgba...
-//
-static void TTF_QueueUpload(void* pImage, int iX, int iY, int iW, int iH, std::vector<byte>& rgba)
-{
-	g_TTFPendingUploads.push_back(TTFPendingUpload_t());
-
-	TTFPendingUpload_t& upload = g_TTFPendingUploads.back();
-	upload.pImage = pImage;
-	upload.iX = iX;
-	upload.iY = iY;
-	upload.iW = iW;
-	upload.iH = iH;
-	upload.rgba.swap(rgba);
-}
-
-// one upload: a run of neighbours on a shelf, or several whole shelves...
-//
-struct TTFUploadRun_t
-{
-	size_t	iFirst, iEnd;	// [iFirst, iEnd) in g_TTFPendingUploads
-	int		iX, iY, iW, iH;
-};
-
-static void TTF_FlushUploads(void)
-{
-	const size_t iNumUploads = g_TTFPendingUploads.size();
-	if (!iNumUploads)
-	{
-		return;
-	}
-
-	FontProfileScope_t profile(&g_fontStats.uploadMs);
-	std::vector<TTFUploadRun_t> runs;
-
-	// the shelf packer hands out space left to right, so glyphs queued one
-	// after another on the same shelf are neighbours with nothing but padding
-	// (and the unused space below shorter glyphs) between them...
-	for (size_t i = 0; i < iNumUploads; )
-	{
-		const TTFPendingUpload_t& first = g_TTFPendingUploads[i];
-		TTFUploadRun_t run;
-
-		run.iFirst = i;
-		run.iX = first.iX;
-		run.iY = first.iY;
-		run.iH = first.iH;
-		for (i++; i < iNumUploads
-			&& g_TTFPendingUploads[i].pImage == first.pImage
-			&& g_TTFPendingUploads[i].iY == first.iY
-			&& g_TTFPendingUploads[i].iX > g_TTFPendingUploads[i - 1].iX; i++)
-		{
-			if (g_TTFPendingUploads[i].iH > run.iH)
-			{
-				run.iH = g_TTFPendingUploads[i].iH;
-			}
-		}
-		run.iEnd = i;
-		run.iW = (g_TTFPendingUploads[i - 1].iX + g_TTFPendingUploads[i - 1].iW) - run.iX;
-
-		// ...and a shelf that was filled from its left edge holds nothing but
-		// this run, so it can join the run of the shelf right above it when
-		// that one started at the left edge too: whole blocks of new glyphs
-		// then go up as one rectangle instead of one per shelf
-		if (!runs.empty())
-		{
-			TTFUploadRun_t& prev = runs.back();
-			if (run.iX == 0 && prev.iX == 0 && run.iY > prev.iY
-				&& g_TTFPendingUploads[prev.iFirst].pImage == first.pImage)
-			{
-				prev.iEnd = run.iEnd;
-				prev.iH = (run.iY + run.iH) - prev.iY;
-				if (run.iW > prev.iW)
-				{
-					prev.iW = run.iW;
-				}
-				continue;
-			}
-		}
-		runs.push_back(run);
-	}
-
-	std::vector<byte> merged;
-	for (size_t r = 0; r < runs.size(); r++)
-	{
-		const TTFUploadRun_t& run = runs[r];
-		const TTFPendingUpload_t& first = g_TTFPendingUploads[run.iFirst];
-
-		if (run.iEnd == run.iFirst + 1)
-		{
-			R_Font_UpdateAtlasImage(first.pImage, first.iX, first.iY, first.iW, first.iH, &first.rgba[0]);
-		}
-		else
-		{
-			merged.assign((size_t)run.iW * run.iH * 4, 0);
-			for (size_t k = run.iFirst; k < run.iEnd; k++)
-			{
-				const TTFPendingUpload_t& upload = g_TTFPendingUploads[k];
-				for (int iRow = 0; iRow < upload.iH; iRow++)
-				{
-					memcpy(&merged[((size_t)(upload.iY - run.iY + iRow) * run.iW + (upload.iX - run.iX)) * 4],
-						&upload.rgba[(size_t)iRow * upload.iW * 4],
-						(size_t)upload.iW * 4);
-				}
-			}
-			R_Font_UpdateAtlasImage(first.pImage, run.iX, run.iY, run.iW, run.iH, &merged[0]);
-		}
-		g_fontStats.uploads++;
-		g_fontStats.uploadKB += (unsigned int)(((size_t)run.iW * run.iH * 4) >> 10);
-	}
-
-	g_TTFPendingUploads.clear();
-}
-
-#endif // USE_FREETYPE
-
-#define TTF_DEFAULT_POINTSIZE	16
-
-// font name may carry an "@NN" point size suffix, eg "myfont@24"...
-// (needed without FreeType as well: cgame and ui always register sized names)
-//
-static void Font_SplitSizedName(const char* psName, char* psBaseName, int iBaseNameSize, int* piPointSize)
-{
-	char* psAt;
-
-	Q_strncpyz(psBaseName, psName, iBaseNameSize);
-	*piPointSize = TTF_DEFAULT_POINTSIZE;
-
-	psAt = strrchr(psBaseName, '@');
-	if (psAt && atoi(psAt + 1) > 0)
-	{
-		*piPointSize = atoi(psAt + 1);
-		*psAt = '\0';
-	}
-}
+cvar_t *r_useFreeType;
+cvar_t *r_fontFallbacks;
+cvar_t *r_fontProfile;
+#endif
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 // This file is shared in the single and multiplayer codebases, so be CAREFUL WHAT YOU ADD/CHANGE!!!!!
 //
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-typedef enum
-{
-	eWestern,	// ( I only care about asian languages in here at the moment )
-	eRussian,	//  .. but now I need to care about this, since it uses a different TP
-	ePolish,	// ditto
-	eHungarian,	// Windows-1250 like Polish, but never had a font of its own
-	eCzech,		// ditto
-	eSlovak,	// ditto
-	eUkrainian,	// Windows-1251 like Russian, ditto
-	eKorean,
-	eTaiwanese,	// 15x15 glyphs tucked against BR of 16x16 space
-	eJapanese,	// 15x15 glyphs tucked against TL of 16x16 space
-	eChinese,	// 15x15 glyphs tucked against TL of 16x16 space
-	eThai,		// 16x16 cells with glyphs against left edge, special file (tha_widths.dat) for variable widths
-} Language_e;
 
 // this is to cut down on all the stupid string compares I've been doing, and convert asian stuff to switch-case
 //
@@ -355,10 +61,6 @@ Language_e GetLanguageEnum()
 
 				if ( Language_IsRussian()	)	eLanguage = eRussian;
 		else	if ( Language_IsPolish()	)	eLanguage = ePolish;
-		else	if ( Language_IsHungarian() )	eLanguage = eHungarian;
-		else	if ( Language_IsCzech()		)	eLanguage = eCzech;
-		else	if ( Language_IsSlovak()	)	eLanguage = eSlovak;
-		else	if ( Language_IsUkrainian() )	eLanguage = eUkrainian;
 		else	if ( Language_IsKorean()	)	eLanguage = eKorean;
 		else	if ( Language_IsTaiwanese()	)	eLanguage = eTaiwanese;
 		else	if ( Language_IsJapanese()	)	eLanguage = eJapanese;
@@ -485,133 +187,6 @@ struct ThaiCodes_t
 };
 
 
-#define GLYPH_MAX_KOREAN_SHADERS	3
-#define GLYPH_MAX_TAIWANESE_SHADERS 4
-#define GLYPH_MAX_JAPANESE_SHADERS	3
-#define GLYPH_MAX_CHINESE_SHADERS	3
-#define GLYPH_MAX_THAI_SHADERS		3
-#define GLYPH_MAX_ASIAN_SHADERS		4	// this MUST equal the larger of the above defines
-
-#define MAX_FONT_VARIANTS 8
-
-class CFontInfo
-{
-private:
-	// From the fontdat file
-	glyphInfo_t		mGlyphs[GLYPH_COUNT];
-
-//	int				mAsianHack;				// unused junk from John's fontdat file format.
-	// end of fontdat data
-
-	int				mShader;   				// handle to the shader with the glyph
-
-	int				m_hAsianShaders[GLYPH_MAX_ASIAN_SHADERS];	// shaders for Korean glyphs where applicable
-	glyphInfo_t		m_AsianGlyph;			// special glyph containing asian->western scaling info for all glyphs
-	int				m_iAsianGlyphsAcross;	// needed to dynamically calculate S,T coords
-	int				m_iAsianPagesLoaded;
-	bool			m_bAsianLastPageHalfHeight;
-	int				m_iLanguageModificationCount;	// doesn't matter what this is, so long as it's comparable as being changed
-
-	ThaiCodes_t		*m_pThaiData;
-
-#ifdef USE_FREETYPE
-	FT_Face			m_ftFace;
-	byte* m_pFaceData;		// FreeType requires the font file data to stay alive
-	TTFAtlasPage_t	m_TTFPages[TTF_ATLAS_MAX_PAGES];
-	int				m_iTTFNumPages;
-	TTFAtlasPage_t	m_TTFColorPages[TTF_ATLAS_MAX_PAGES];	// identity-colour pages for emoji/colour glyphs
-	int				m_iTTFNumColorPages;
-	int				m_iTTFAtlasSize;		// width and height of this font's atlas pages
-	int				m_iTTFOversample;		// fallback glyphs of a bitmap font: rasterized this many times larger than its glyphs
-	bool			m_bTTFAtlasFull;
-	TTFGlyphMap_t	m_TTFGlyphs;
-	TTFGlyph_t*		m_TTFDirect[TTF_DIRECT_GLYPHS];	// m_TTFGlyphs entries of the low codepoints, NULL until cached
-	uint64_t		m_uiTTFPrecachedBlocks;	// one bit per 128 codepoint block below TTF_PRECACHE_LIMIT
-	std::map<std::vector<unsigned int>, unsigned int> m_TTFSeqCache;	// emoji sequence -> synthetic m_TTFGlyphs key (0 = known failure)
-
-	TTFGlyph_t* TTF_CacheGlyph(unsigned int uiLetter);
-	TTFGlyph_t* TTF_RenderGlyphIndex(FT_Face pFace, FT_UInt uiGlyphIndex, unsigned int uiCacheKey);
-	TTFAtlasPage_t* TTF_AllocAtlasSpace(int iWidth, int iHeight, int* piX, int* piY, bool bColor);
-	void TTF_SetAtlasSize(int iPixelSize);
-	bool TTF_PlaceGlyph(TTFGlyph_t& entry, std::vector<byte>& rgba, int iW, int iH, int iLeft, int iTop, int iAdvance, bool bColor);
-	const glyphInfo_t* GetFallbackLetter(unsigned int uiLetter, int* piShader);
-#endif
-
-public:
-	char			m_sFontName[MAX_QPATH];	// eg "fonts/lcd"	// needed for korean font-hint if we need >1 hangul set
-	int				mPointSize;
-	int				mHeight;
-	int				mAscender;
-	int				mDescender;
-
-	bool			mbRoundCalcs;	// trying to make this !@#$%^ thing work with scaling
-	int				m_iThisFont;	// handle to itself
-	int				m_iAltSBCSFont;	// -1 == NULL // alternative single-byte font for languages like russian/polish etc that need to override high characters ?
-	int				m_iOriginalFontWhenSBCSOverriden;
-	float			m_fAltSBCSFontScaleFactor;	// -1, else amount to adjust returned values by to make them fit the master western font they're substituting for
-	bool			m_bIsFakeAlienLanguage;	// ... if true, don't process as MBCS or override as SBCS etc
-
-	CFontInfo		*m_variants[MAX_FONT_VARIANTS];
-	int				m_numVariants;
-	int				m_handle;
-	qboolean		m_isVariant;
-
-#ifdef USE_FREETYPE
-	bool			m_bTTF;
-
-	bool TTF_Init(const char* psName);
-	const glyphInfo_t* TTF_GetLetter(const unsigned int uiLetter, int* piShader);
-	const glyphInfo_t* GetSequenceGlyph(unsigned int uiFirst, const char** ppsText, int* piShader = NULL);
-	bool IsTTF(void) const { return m_bTTF; }
-	bool HasOutline(unsigned int uiLetter) const { return m_ftFace && FT_Get_Char_Index(m_ftFace, uiLetter); }
-	void TTF_Warm(void) { TTF_CacheGlyph('a'); }	// rasterizes the whole ASCII block
-#else
-	const glyphInfo_t* GetSequenceGlyph(unsigned int, const char**, int* = NULL) { return NULL; }
-	bool IsTTF(void) const { return false; }
-#endif
-
-	CFontInfo(const char *fontName);
-//	CFontInfo(int fill) { memset(this, fill, sizeof(*this)); }	// wtf?
-	~CFontInfo(void)
-	{
-#ifdef USE_FREETYPE
-		if (m_ftFace)
-		{
-			FT_Done_Face(m_ftFace);
-			m_ftFace = NULL;
-		}
-		if (m_pFaceData)
-		{
-			delete[] m_pFaceData;
-			m_pFaceData = NULL;
-		}
-#endif
-	}
-
-	const int GetPointSize(void) const { return(mPointSize); }
-	const int GetHeight(void) const { return(mHeight); }
-	const int GetAscender(void) const { return(mAscender); }
-	const int GetDescender(void) const { return(mDescender); }
-
-	const glyphInfo_t *GetLetter(const unsigned int uiLetter, int *piShader = NULL);
-	const int GetCollapsedAsianCode(ulong uiLetter) const;
-
-	const int GetLetterWidth(const unsigned int uiLetter);
-	const int GetLetterHorizAdvance(const unsigned int uiLetter);
-	const int GetShader(void) const { return(mShader); }
-	bool IsScaledSBCSGlyph(const glyphInfo_t *pGlyph) const { return m_fAltSBCSFontScaleFactor != -1 && pGlyph == &m_AsianGlyph; }
-
-	void FlagNoAsianGlyphs(void) { m_hAsianShaders[0] = 0; m_iLanguageModificationCount = -1; }	// used during constructor
-	bool AsianGlyphsAvailable(void) const { return !!(m_hAsianShaders[0]); }
-
-	void UpdateAsianIfNeeded( bool bForceReEval = false);
-
-	int GetHandle();
-
-	void AddVariant(CFontInfo *variant);
-	int GetNumVariants();
-	CFontInfo *GetVariant(int index);
-};
 
 //================================================
 
@@ -675,10 +250,8 @@ static int Korean_CollapseKSC5601HangulCode(unsigned int uiCode)
 	return 0;
 }
 
-#include "tr_font_ksc.h"
-
 // Korean text is handed around as Unicode like everything else, so that an
-// outline font can draw it; these convert at the edges. (0 = no such character)
+// outline font can draw it; these convert at the edges. 0 = no such character.
 //
 static unsigned int Korean_KSCToUnicode( unsigned int uiCode )
 {
@@ -881,20 +454,8 @@ static int Japanese_CollapseShiftJISCode( unsigned int uiCode )
 }
 
 
-#include "tr_font_sjis.h"
-
-// Shift-JIS single bytes 0xA1-0xDF, half-width katakana, as their full-width
-// forms: those are the ones the fonts and the glyph pages have
-//
-static const unsigned short g_sjisHalfWidth[63] = {
-	0x3002,0x300C,0x300D,0x3001,0x30FB,0x30F2,0x30A1,0x30A3,0x30A5,0x30A7,0x30A9,0x30E3,0x30E5,0x30E7,0x30C3,0x30FC,
-	0x30A2,0x30A4,0x30A6,0x30A8,0x30AA,0x30AB,0x30AD,0x30AF,0x30B1,0x30B3,0x30B5,0x30B7,0x30B9,0x30BB,0x30BD,0x30BF,
-	0x30C1,0x30C4,0x30C6,0x30C8,0x30CA,0x30CB,0x30CC,0x30CD,0x30CE,0x30CF,0x30D2,0x30D5,0x30D8,0x30DB,0x30DE,0x30DF,
-	0x30E0,0x30E1,0x30E2,0x30E4,0x30E6,0x30E8,0x30E9,0x30EA,0x30EB,0x30EC,0x30ED,0x30EF,0x30F3,0x309B,0x309C,
-};
-
 // Japanese text is handed around as Unicode like everything else, so that an
-// outline font can draw it; these convert at the edges. (0 = no such character)
+// outline font can draw it; these convert at the edges. 0 = no such character.
 //
 static unsigned int Japanese_ShiftJISToUnicode( unsigned int uiCode )
 {
@@ -933,7 +494,7 @@ static bool Font_UTF8RunAhead( const byte *psString )
 	}
 
 	int iSequences = 0;
-	while ((*psString & 0x80) && iSequences < 4)
+	while (!Q_isascii( *psString ) && iSequences < 4)
 	{
 		int iAdvance = 1;
 		const unsigned int uiCode = Q_UTF8_ReadCharFromString( (const char *)psString, &iAdvance );
@@ -1075,7 +636,7 @@ static int Thai_ValidTISCode( const byte *psString, int &iThaiBytes )
 		// thai codes can be up to 3 bytes long, so see how high we can get...
 		//
 		int i;
-		for (i=0; i<3; i++)
+		for (i=0; i<3 && psString[i]; i++)	// not past the end of the text
 		{
 			CodeToTry.sChars[i] = psString[i];
 
@@ -1134,222 +695,6 @@ static int Thai_InitFields(int &iGlyphTPs, const char *&psLang)
 
 // ============================================================================
 
-// Windows-1250 (central european: polish, hungarian, czech...) 0x80-0xFF as Unicode
-static const unsigned short g_cp1250[128] =
-{
-	0x20AC,0x0081,0x201A,0x0083,0x201E,0x2026,0x2020,0x2021,0x0088,0x2030,0x0160,0x2039,0x015A,0x0164,0x017D,0x0179,
-	0x0090,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0x0098,0x2122,0x0161,0x203A,0x015B,0x0165,0x017E,0x017A,
-	0x00A0,0x02C7,0x02D8,0x0141,0x00A4,0x0104,0x00A6,0x00A7,0x00A8,0x00A9,0x015E,0x00AB,0x00AC,0x00AD,0x00AE,0x017B,
-	0x00B0,0x00B1,0x02DB,0x0142,0x00B4,0x00B5,0x00B6,0x00B7,0x00B8,0x0105,0x015F,0x00BB,0x013D,0x02DD,0x013E,0x017C,
-	0x0154,0x00C1,0x00C2,0x0102,0x00C4,0x0139,0x0106,0x00C7,0x010C,0x00C9,0x0118,0x00CB,0x011A,0x00CD,0x00CE,0x010E,
-	0x0110,0x0143,0x0147,0x00D3,0x00D4,0x0150,0x00D6,0x00D7,0x0158,0x016E,0x00DA,0x0170,0x00DC,0x00DD,0x0162,0x00DF,
-	0x0155,0x00E1,0x00E2,0x0103,0x00E4,0x013A,0x0107,0x00E7,0x010D,0x00E9,0x0119,0x00EB,0x011B,0x00ED,0x00EE,0x010F,
-	0x0111,0x0144,0x0148,0x00F3,0x00F4,0x0151,0x00F6,0x00F7,0x0159,0x016F,0x00FA,0x0171,0x00FC,0x00FD,0x0163,0x02D9
-};
-
-// Windows-1252 (western european) 0x80-0x9F as Unicode; 0xA0-0xFF are the same in both
-static const unsigned short g_cp1252[32] =
-{
-	0x20AC,0x0081,0x201A,0x0192,0x201E,0x2026,0x2020,0x2021,0x02C6,0x2030,0x0160,0x2039,0x0152,0x008D,0x017D,0x008F,
-	0x0090,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0x02DC,0x2122,0x0161,0x203A,0x0153,0x009D,0x017E,0x0178
-};
-
-// Windows-1251 (cyrillic) 0x80-0xBF as Unicode; 0xC0-0xFF are U+0410..U+044F
-static const unsigned short g_cp1251[64] =
-{
-	0x0402,0x0403,0x201A,0x0453,0x201E,0x2026,0x2020,0x2021,0x20AC,0x2030,0x0409,0x2039,0x040A,0x040C,0x040B,0x040F,
-	0x0452,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0x0098,0x2122,0x0459,0x203A,0x045A,0x045C,0x045B,0x045F,
-	0x00A0,0x040E,0x045E,0x0408,0x00A4,0x0490,0x00A6,0x00A7,0x0401,0x00A9,0x0404,0x00AB,0x00AC,0x00AD,0x00AE,0x0407,
-	0x00B0,0x00B1,0x0406,0x0456,0x0491,0x00B5,0x00B6,0x00B7,0x0451,0x2116,0x0454,0x00BB,0x0458,0x0405,0x0455,0x0457
-};
-
-// Text that is not valid UTF-8 is in the single-byte codepage of the game's
-// language: stock string files, old translations, chat from other clients.
-// Characters are passed around as Unicode, so a raw high byte is translated
-// here, on the way in...
-//
-static cvar_t *r_fontCodepage;
-
-// Is there an outline font to draw Unicode characters with, a main one or a
-// fallback? Without any, text stays what it always was in this game, one byte
-// per character: UTF-8 could not be shown anyway, and names and decorations
-// made of codepage symbols that happen to look like it keep their look.
-//
-#ifdef USE_FREETYPE
-static int g_iTTFFonts = 0;
-
-qboolean RE_Font_ReadsUTF8( void )
-{
-	if (!r_useFreeType || !r_useFreeType->integer)
-	{
-		return qfalse;
-	}
-	if (!g_bFallbacksLoaded)
-	{
-		Font_LoadFallbacks();
-	}
-	return (qboolean)(g_iTTFFonts > 0 || g_iNumFallbacks > 0);
-}
-#else
-qboolean RE_Font_ReadsUTF8( void )
-{
-	return qfalse;
-}
-#endif
-
-// the language the glyphs of the bitmap fonts are laid out for
-static Language_e Font_GlyphLanguage( void )
-{
-	// (Russian localisations that replace the base fonts rather than use the
-	// engine's "russian" override name their language "Rus")
-	//
-	if (se_language && !Q_stricmpn( se_language->string, "rus", 3 ))
-	{
-		return eRussian;
-	}
-	switch ( GetLanguageEnum() )
-	{
-		// (these never had fonts of their own: the stock ones are western. Translations
-		// that replace those are found by Font_LegacyLanguage, see GetLetter)
-		case eHungarian:
-		case eCzech:
-		case eSlovak:
-		case eUkrainian:	return eWestern;
-		default:		return GetLanguageEnum();
-	}
-}
-
-// which codepage text is in: r_fontCodepage, or the game's language when it is 0
-static Language_e Font_LegacyLanguage( void )
-{
-	switch ( r_fontCodepage ? r_fontCodepage->integer : 0 )
-	{
-		case 1250:	return ePolish;
-		case 1251:	return eRussian;
-		case 1252:	return eWestern;
-		default:	return (Font_GlyphLanguage() == eRussian) ? eRussian : GetLanguageEnum();
-	}
-}
-
-static bool Font_IsCodepagePair( const byte *psString )
-{
-	switch ( Font_LegacyLanguage() )
-	{
-		case eWestern:
-		case ePolish:
-		case eHungarian:
-		case eCzech:
-		case eSlovak:	return Q_UTF8_IsCodepagePair( (const char *)psString ) != qfalse;
-		default:		return false;
-	}
-}
-
-static unsigned int Font_LegacyByteToUnicode( unsigned int uiByte )
-{
-	if (uiByte < 0x80 || uiByte > 0xFF || !RE_Font_ReadsUTF8())
-	{
-		return uiByte;
-	}
-	switch ( Font_LegacyLanguage() )
-	{
-		case eRussian:
-		case eUkrainian:	return (uiByte >= 0xC0) ? uiByte - 0xC0 + 0x0410 : g_cp1251[uiByte - 0x80];
-		case ePolish:
-		case eHungarian:
-		case eCzech:
-		case eSlovak:	return g_cp1250[uiByte - 0x80];
-		case eWestern:	return (uiByte <= 0x9F) ? g_cp1252[uiByte - 0x80] : uiByte;
-		case eJapanese:	return (uiByte >= 0xA1 && uiByte <= 0xDF) ? g_sjisHalfWidth[uiByte - 0xA1] : uiByte;
-		default:		return uiByte;
-	}
-}
-
-// ...and back again for the bitmap fonts, whose glyphs sit in codepage slots.
-// Returns 0 for a character the codepage has no slot for.
-//
-static unsigned int Font_UnicodeToLegacyByte( unsigned int uiLetter, Language_e eLanguage )
-{
-	if (uiLetter < 0x80 || !RE_Font_ReadsUTF8())
-	{
-		return uiLetter;
-	}
-	switch ( eLanguage )
-	{
-		case eRussian:
-		case eUkrainian:
-			if (uiLetter >= 0x0410 && uiLetter <= 0x044F)
-			{
-				return uiLetter - 0x0410 + 0xC0;
-			}
-			for (int i = 0; i < 64; i++)
-			{
-				if (g_cp1251[i] == uiLetter) return 0x80 + i;
-			}
-			return 0;
-		case ePolish:
-		case eHungarian:
-		case eCzech:
-		case eSlovak:
-			for (int i = 0; i < 128; i++)
-			{
-				if (g_cp1250[i] == uiLetter) return 0x80 + i;
-			}
-			return 0;
-		case eWestern:
-			for (int i = 0; i < 32; i++)
-			{
-				if (g_cp1252[i] == uiLetter) return 0x80 + i;
-			}
-			break;
-		default:
-			break;
-	}
-	return (uiLetter <= 0xFF) ? uiLetter : 0;
-}
-
-// Whether any font has this character. Two symbols of a codepage can pass for
-// one UTF-8 character that does not exist, or that nobody could see: names like
-// that were not meant as UTF-8 and stay what they are. (two bytes make at most
-// U+07FF)
-//
-#ifdef USE_FREETYPE
-static int g_iKnownFonts = -1;	// number of TTF fonts there were when iKnown was filled in
-
-static bool Font_AnyHasCharacter( unsigned int uiLetter )
-{
-	static signed char	iKnown[0x800];	// 0 = not looked up yet, 1 = yes, -1 = no
-
-	if (uiLetter >= 0x800)
-	{
-		return true;
-	}
-	if (g_iKnownFonts != g_iTTFFonts)
-	{
-		g_iKnownFonts = g_iTTFFonts;
-		memset(iKnown, 0, sizeof(iKnown));
-	}
-	if (!iKnown[uiLetter])
-	{
-		bool bFound = (uiLetter >= 0xA0 && uiLetter <= 0xFF);	// (the game's own fonts)
-		for (int i = 0; !bFound && i < g_iNumFallbacks; i++)
-		{
-			bFound = FT_Get_Char_Index(g_FallbackFaces[i], uiLetter) != 0;
-		}
-		for (size_t i = 0; !bFound && i < g_vFontArray.size(); i++)
-		{
-			bFound = g_vFontArray[i] && g_vFontArray[i]->HasOutline(uiLetter);
-		}
-		iKnown[uiLetter] = bFound ? 1 : -1;
-	}
-	return iKnown[uiLetter] > 0;
-}
-#else
-static bool Font_AnyHasCharacter( unsigned int uiLetter )
-{
-	return true;
-}
-#endif
-
 // takes char *, returns integer char at that point, and advances char * on by enough bytes to move
 //	past the letter (either western 1 byte or Asian multi-byte)...
 //
@@ -1366,7 +711,7 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	{
 		case eKorean:
 		{
-			// (chat and names from updated clients are UTF-8 whatever the language)
+			// chat and names from updated clients are UTF-8 whatever the language
 			//
 			if ( !Font_UTF8RunAhead( psString ) && Korean_ValidKSC5601Hangul( psString[0], psString[1] ))
 			{
@@ -1408,7 +753,7 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 		case eJapanese:
 		{
-			// (chat and names from updated clients are UTF-8 whatever the language)
+			// chat and names from updated clients are UTF-8 whatever the language
 			//
 			if ( !Font_UTF8RunAhead( psString ) && Japanese_ValidShiftJISCode( psString[0], psString[1] ))
 			{
@@ -1449,12 +794,15 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 		case eThai:
 		{
-			// Thai in UTF-8 (U+0E00-U+0E7F, E0 B8/B9 xx) is read as UTF-8 below, and the
-			// TIS-620 codes only mean something when the game's Thai glyph data is installed
+			// Thai in UTF-8 (U+0E00-U+0E7F, E0 B8/B9 xx) and emoji (F0 9F xx xx, whose first
+			// byte is a digit in TIS-620) are read as UTF-8 below, and the TIS-620 codes
+			// only mean something when the game's Thai glyph data is installed
 			//
 			int iUTF8Advance = 1;
 			const unsigned int uiUTF8 = Q_UTF8_ReadCharFromString( (const char *)psString, &iUTF8Advance );
-			if ( (RE_Font_ReadsUTF8() && iUTF8Advance == 3 && uiUTF8 >= 0x0E00 && uiUTF8 <= 0x0E7F) || g_ThaiCodes.m_mapValidCodes.empty() )
+			const bool bThaiOrEmoji = (iUTF8Advance == 3 && uiUTF8 >= 0x0E00 && uiUTF8 <= 0x0E7F)
+				|| (iUTF8Advance == 4 && uiUTF8 <= 0x1FFFF);
+			if ( (RE_Font_ReadsUTF8() && bThaiOrEmoji) || g_ThaiCodes.m_mapValidCodes.empty() )
 			{
 				break;
 			}
@@ -1484,24 +832,30 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 	// try UTF-8 before falling back to a raw single byte. Invalid/truncated
 	// sequences decode as raw bytes, so legacy cp1251/SBCS text keeps working...
 	//
-	// (...except straight after a legacy byte: a capital and a symbol in the
-	// middle of a codepage word can pass for one UTF-8 character. Not in the
-	// western codepage, which has no letters there that go together like that,
-	// and emoji are always taken: nothing in a codepage looks like those)
+	// Except straight after a legacy byte: a capital and a symbol in the
+	// middle of a codepage word can pass for one UTF-8 character. Not in
+	// Windows-1252, which has no letters there that go together like that,
+	// and emoji are always taken: nothing in a codepage looks like those.
 	//
-	// (...nor when it is far more likely the end of a quoted word in a western
-	// or central european codepage, see Q_UTF8_IsCodepagePair)
+	// Nor when it is far more likely codepage text, see Q_UTF8_IsCodepageText.
+	//
+	// The console and the chat line draw a text one character at a time, from a
+	// copy: strings that end here have no say in what comes next.
 	//
 	static const byte *psLegacyRunNext = NULL;
 
-	if ((psString[0] & 0x80) && RE_Font_ReadsUTF8())
+	if (!Q_isascii( psString[0] ) && RE_Font_ReadsUTF8())
 	{
 		int iUTF8Advance = 1;
 		unsigned int uiCode = Q_UTF8_ReadCharFromString((const char*)psString, &iUTF8Advance);
-		if (iUTF8Advance > 1 && Font_AnyHasCharacter( uiCode ) && !Font_IsCodepagePair( psString ) && (psString != psLegacyRunNext || iUTF8Advance == 4
+		if (iUTF8Advance > 1 && Font_AnyHasCharacter( uiCode ) && !Font_IsCodepageText( psString ) && (psString != psLegacyRunNext || iUTF8Advance == 4
 			|| (uiCode >= 0x2600 && uiCode <= 0x27BF) || Font_LegacyLanguage() == eWestern))
 		{
 			*piAdvanceCount = iUTF8Advance;
+			if (psString[iUTF8Advance])
+			{
+				psLegacyRunNext = NULL;
+			}
 			if (pbIsTrailingPunctuation)
 			{
 				*pbIsTrailingPunctuation = qfalse;
@@ -1512,7 +866,10 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 	uiLetter = Font_LegacyByteToUnicode( psString[0] );
 	*piAdvanceCount = 1;
-	psLegacyRunNext = (psString[0] & 0x80) ? psString + 1 : NULL;
+	if (psString[0] && psString[1])
+	{
+		psLegacyRunNext = Q_isascii( psString[0] ) ? NULL : psString + 1;
+	}
 
 	if (pbIsTrailingPunctuation)
 	{
@@ -1597,7 +954,7 @@ CFontInfo::CFontInfo(const char *_fontName)
 	{
 		char sBaseName[MAX_QPATH];
 		int iDummy;
-		Font_SplitSizedName(_fontName, sBaseName, sizeof(sBaseName), &iDummy);	// (may be "aurabesh@18")
+		Font_SplitSizedName(_fontName, sBaseName, sizeof(sBaseName), &iDummy);	// may be "aurabesh@18"
 		m_bIsFakeAlienLanguage = !strcmp(sBaseName,"aurabesh");	// dont try and make SBCS or asian overrides for this
 	}
 	m_isVariant = qfalse;
@@ -1675,16 +1032,15 @@ CFontInfo::CFontInfo(const char *_fontName)
 	else
 	{
 #ifdef USE_FREETYPE
-		if (!m_bTTF)	// (may already be loaded via the r_useFreeType 2 path above)
-		{
-		mHeight = 0;
-		mShader = 0;
-			TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
-		}
-#else
-		mHeight = 0;
-		mShader = 0;
+		if (!m_bTTF)	// r_useFreeType 2 may have loaded it above
 #endif
+		{
+			mHeight = 0;
+			mShader = 0;
+#ifdef USE_FREETYPE
+			TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
+#endif
+		}
 	}
 
 	Q_strncpyz(m_sFontName, fontName, sizeof(m_sFontName));
@@ -1697,14 +1053,14 @@ CFontInfo::CFontInfo(const char *_fontName)
 	else
 #endif
 	{
-	mShader = RE_RegisterShaderNoMip(m_sFontName);
+		mShader = RE_RegisterShaderNoMip(m_sFontName);
 #ifdef USE_FREETYPE
-	if (mPointSize > 0)
-	{
-		// letters it lacks come from r_fontFallbacks, at the display's resolution
-		m_iTTFOversample = Com_Clampi(1, 8, (int)ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
-		TTF_SetAtlasSize(mPointSize * m_iTTFOversample);
-	}
+		if (mPointSize > 0)
+		{
+			// letters it lacks come from r_fontFallbacks, at the display's resolution
+			m_iTTFOversample = Com_Clampi(1, 8, (int)ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
+			TTF_SetAtlasSize(mPointSize * m_iTTFOversample);
+		}
 #endif
 	}
 
@@ -1789,1072 +1145,6 @@ CFontInfo::CFontInfo(const char *_fontName)
 	m_numVariants = 0;
 }
 
-#ifdef USE_FREETYPE
-// ==================== TTF/OTF (FreeType) support ====================
-//
-// Fonts are rasterized at exactly mPointSize pixels; high-res crispness is
-// achieved through the existing font-variant system (see RE_RegisterFont).
-//
-static bool g_bTTFRegisteringVariant = false;	// see CFontInfo::TTF_Init
-
-bool CFontInfo::TTF_Init(const char* psName)
-{
-	char			sBaseName[MAX_QPATH];
-	char			sPath[MAX_QPATH];
-	int				iPointSize;
-	int				iLen = -1;
-	const char* psExtensions[] = { "ttf", "otf" };
-	fileBuffer_t	buff;
-
-	if (!g_FTLibrary || !r_useFreeType || !r_useFreeType->integer)
-	{
-		return false;
-	}
-
-	Font_SplitSizedName(psName, sBaseName, sizeof(sBaseName), &iPointSize);
-
-	// a TTF standing in for a bitmap font keeps that font's point size, whatever
-	// size was asked for: menus and HUD were laid out against the bitmap font's
-	// glyph metrics, and text scales are relative to its size. (the hi-res
-	// variants ask for a multiple of that size, and have to get it)
-	if (!g_bTTFRegisteringVariant)
-	{
-		Com_sprintf(sPath, sizeof(sPath), "fonts/%s.fontdat", COM_SkipPath(sBaseName));
-		if (ri.FS_ReadFile(sPath, NULL) == sizeof(dfontdat_t))
-		{
-			ri.FS_ReadFile(sPath, &buff.v);
-			const int iBitmapPointSize = LittleShort(((dfontdat_t*)buff.v)->mPointSize);
-			ri.FS_FreeFile(buff.v);
-			if (iBitmapPointSize > 0)
-			{
-				iPointSize = iBitmapPointSize;
-			}
-		}
-	}
-
-	for (size_t i = 0; i < ARRAY_LEN(psExtensions); i++)
-	{
-		Com_sprintf(sPath, sizeof(sPath), "fonts/%s.%s", COM_SkipPath(sBaseName), psExtensions[i]);
-		iLen = ri.FS_ReadFile(sPath, NULL);
-		if (iLen > 0)
-		{
-			break;
-		}
-	}
-
-	if (iLen <= 0)
-	{
-		return false;
-	}
-
-	ri.FS_ReadFile(sPath, &buff.v);
-	m_pFaceData = new byte[iLen];
-	memcpy(m_pFaceData, buff.b, iLen);
-	ri.FS_FreeFile(buff.v);
-
-	if (FT_New_Memory_Face(g_FTLibrary, m_pFaceData, iLen, 0, &m_ftFace) != 0)
-	{
-		ri.Printf(PRINT_WARNING, "TTF_Init: FT_New_Memory_Face failed on %s\n", sPath);
-		m_ftFace = NULL;
-		delete[] m_pFaceData;
-		m_pFaceData = NULL;
-		return false;
-	}
-
-	if (FT_Set_Pixel_Sizes(m_ftFace, 0, iPointSize) != 0)
-	{
-		ri.Printf(PRINT_WARNING, "TTF_Init: FT_Set_Pixel_Sizes(%d) failed on %s\n", iPointSize, sPath);
-		FT_Done_Face(m_ftFace);
-		m_ftFace = NULL;
-		delete[] m_pFaceData;
-		m_pFaceData = NULL;
-		return false;
-	}
-
-	mPointSize = iPointSize;
-	mHeight = (int)(m_ftFace->size->metrics.height >> 6);
-	mAscender = (int)(m_ftFace->size->metrics.ascender >> 6);
-	mDescender = (int)((-m_ftFace->size->metrics.descender) >> 6);	// FT descender is negative, JA wants positive
-
-	if (mHeight <= 0)
-	{
-		mHeight = mPointSize;
-		mAscender = mPointSize - Round(((float)mPointSize / 10.0f) + 2);
-		mDescender = mHeight - mAscender;
-	}
-
-	TTF_SetAtlasSize(iPointSize);
-
-	mbRoundCalcs = false;
-	m_bTTF = true;
-	g_iTTFFonts++;
-
-	return true;
-}
-
-// size the atlas pages so that the glyphs of ordinary text end up on one
-// page: quads are only batched into a single draw while their shader (ie
-// their page) stays the same. Matters for the hi-res variants, whose
-// glyphs are several times larger than the base font's...
-//
-void CFontInfo::TTF_SetAtlasSize(int iPixelSize)
-{
-	m_iTTFAtlasSize = TTF_ATLAS_SIZE;
-	while (m_iTTFAtlasSize < TTF_ATLAS_MAX_SIZE && iPixelSize * 18 > m_iTTFAtlasSize)
-	{
-		m_iTTFAtlasSize <<= 1;
-	}
-	while (m_iTTFAtlasSize > TTF_ATLAS_SIZE && glConfig.maxTextureSize > 0 && m_iTTFAtlasSize > glConfig.maxTextureSize)
-	{
-		m_iTTFAtlasSize >>= 1;
-	}
-}
-
-// simple shelf packer over up to TTF_ATLAS_MAX_PAGES atlas textures...
-//
-TTFAtlasPage_t* CFontInfo::TTF_AllocAtlasSpace(int iWidth, int iHeight, int* piX, int* piY, bool bColor)
-{
-	const int iPaddedW = iWidth + TTF_GLYPH_PADDING;
-	const int iPaddedH = iHeight + TTF_GLYPH_PADDING;
-
-	if (iPaddedW > m_iTTFAtlasSize || iPaddedH > m_iTTFAtlasSize)
-	{
-		return NULL;	// glyph bigger than a whole page?!
-	}
-
-	// text glyphs live on vertex-tinted pages, colour glyphs (emoji) on
-	// identity-colour pages -- see R_Font_CreateAtlasImage...
-	TTFAtlasPage_t* pPageArray = bColor ? m_TTFColorPages : m_TTFPages;
-	int& iNumPages = bColor ? m_iTTFNumColorPages : m_iTTFNumPages;
-
-	TTFAtlasPage_t* pPage = (iNumPages > 0) ? &pPageArray[iNumPages - 1] : NULL;
-
-	if (pPage)
-	{
-		if (pPage->iCursorX + iPaddedW > m_iTTFAtlasSize)
-		{
-			// start a new shelf...
-			pPage->iCursorX = 0;
-			pPage->iCursorY += pPage->iRowHeight;
-			pPage->iRowHeight = 0;
-		}
-		if (pPage->iCursorY + iPaddedH > m_iTTFAtlasSize)
-		{
-			pPage = NULL;	// page is full
-		}
-	}
-
-	if (!pPage)
-	{
-		if (iNumPages == TTF_ATLAS_MAX_PAGES)
-		{
-			if (!m_bTTFAtlasFull)
-			{
-				m_bTTFAtlasFull = true;
-				ri.Printf(PRINT_WARNING, "TTF font %s: out of atlas pages\n", m_sFontName);
-			}
-			return NULL;
-		}
-		// creating an image can make the renderer issue the draw commands
-		// queued so far, so the glyphs they use must be on the GPU first...
-		TTF_FlushUploads();
-		pPage = &pPageArray[iNumPages++];
-		pPage->iCursorX = pPage->iCursorY = pPage->iRowHeight = 0;
-		pPage->pImage = R_Font_CreateAtlasImage(m_iTTFAtlasSize, m_iTTFAtlasSize, &pPage->hShader, bColor ? qtrue : qfalse, &pPage->hShadowShader);
-		if (!pPage->pImage)
-		{
-			iNumPages--;
-			return NULL;
-		}
-	}
-
-	*piX = pPage->iCursorX;
-	*piY = pPage->iCursorY;
-
-	pPage->iCursorX += iPaddedW;
-	if (iPaddedH > pPage->iRowHeight)
-	{
-		pPage->iRowHeight = iPaddedH;
-	}
-
-	return pPage;
-}
-
-// ==================== GSUB ligatures: emoji ZWJ / flag / keycap sequences ====================
-//
-// FreeType rasterizes single glyphs but does no OpenType shaping, so multi-
-// codepoint emoji (family 👨‍👩‍👧, flags 🇱🇻, keycaps 1️⃣, skin tones 👍🏽) fall apart
-// into their components. Colour emoji fonts (Twemoji Mozilla, Segoe UI Emoji)
-// express those sequences as plain GSUB LigatureSubst lookups, so we parse just
-// that one lookup type out of the raw GSUB table and apply it ourselves.
-//
-struct GSUBLigature_t
-{
-	std::vector<FT_UInt>	comps;	// component glyphs AFTER the first one
-	FT_UInt					lig;	// resulting ligature glyph
-};
-
-struct GSUBData_t
-{
-	std::map<FT_UInt, std::vector<GSUBLigature_t> > ligMap;	// first component glyph -> candidates (longest first)
-};
-
-static std::map<FT_Face, GSUBData_t> g_GSUBCache;
-
-// set while RE_Font_DrawString renders its dropshadow pass: colour glyphs then
-// hand out their vertex-tinted shadow shader instead of the identity one...
-static bool g_bFontShadowPass = false;
-
-static inline FT_UInt  GSUB_U16(const byte* p) { return ((FT_UInt)p[0] << 8) | p[1]; }
-static inline FT_ULong GSUB_U32(const byte* p) { return ((FT_ULong)p[0] << 24) | ((FT_ULong)p[1] << 16) | ((FT_ULong)p[2] << 8) | p[3]; }
-
-static bool GSUB_LigatureLonger(const GSUBLigature_t& a, const GSUBLigature_t& b)
-{
-	return a.comps.size() > b.comps.size();
-}
-
-// LigatureSubstFormat1 (GSUB LookupType 4)...
-static void GSUB_ParseLigSubtable(const byte* pTable, FT_ULong iLen, FT_ULong iOffset, GSUBData_t& data)
-{
-	if (iOffset > iLen || iLen - iOffset < 6)
-	{
-		return;
-	}
-	const byte* pSub = pTable + iOffset;
-	if (GSUB_U16(pSub) != 1)
-	{
-		return;
-	}
-	const FT_ULong	covOff = iOffset + GSUB_U16(pSub + 2);
-	const FT_UInt	ligSetCount = GSUB_U16(pSub + 4);
-
-	// coverage table: which glyph starts which LigatureSet...
-	std::vector<FT_UInt> coverage;
-	if (covOff + 4 > iLen)
-	{
-		return;
-	}
-	const byte* pCov = pTable + covOff;
-	const FT_UInt covFmt = GSUB_U16(pCov);
-	if (covFmt == 1)
-	{
-		const FT_UInt n = GSUB_U16(pCov + 2);
-		if (covOff + 4 + (FT_ULong)n * 2 > iLen)
-		{
-			return;
-		}
-		for (FT_UInt i = 0; i < n; i++)
-		{
-			coverage.push_back(GSUB_U16(pCov + 4 + i * 2));
-		}
-	}
-	else if (covFmt == 2)
-	{
-		const FT_UInt n = GSUB_U16(pCov + 2);
-		if (covOff + 4 + (FT_ULong)n * 6 > iLen)
-		{
-			return;
-		}
-		for (FT_UInt i = 0; i < n && coverage.size() < 0x10000; i++)
-		{
-			const FT_UInt iStart = GSUB_U16(pCov + 4 + i * 6);
-			const FT_UInt iEnd = GSUB_U16(pCov + 4 + i * 6 + 2);
-			for (FT_UInt g = iStart; g <= iEnd && coverage.size() < 0x10000; g++)
-			{
-				coverage.push_back(g);
-			}
-		}
-	}
-	else
-	{
-		return;
-	}
-
-	if (iOffset + 6 + (FT_ULong)ligSetCount * 2 > iLen)
-	{
-		return;
-	}
-
-	for (FT_UInt s = 0; s < ligSetCount && s < coverage.size(); s++)
-	{
-		const FT_ULong setOff = iOffset + GSUB_U16(pSub + 6 + s * 2);
-		if (setOff + 2 > iLen)
-		{
-			continue;
-		}
-		const FT_UInt ligCount = GSUB_U16(pTable + setOff);
-		if (setOff + 2 + (FT_ULong)ligCount * 2 > iLen)
-		{
-			continue;
-		}
-		for (FT_UInt l = 0; l < ligCount; l++)
-		{
-			const FT_ULong ligOff = setOff + GSUB_U16(pTable + setOff + 2 + l * 2);
-			if (ligOff + 4 > iLen)
-			{
-				continue;
-			}
-			const FT_UInt ligGlyph = GSUB_U16(pTable + ligOff);
-			const FT_UInt compCount = GSUB_U16(pTable + ligOff + 2);
-			if (compCount < 2 || compCount > 32 || ligOff + 4 + (FT_ULong)(compCount - 1) * 2 > iLen)
-			{
-				continue;
-			}
-			GSUBLigature_t entry;
-			entry.lig = ligGlyph;
-			for (FT_UInt c = 1; c < compCount; c++)
-			{
-				entry.comps.push_back(GSUB_U16(pTable + ligOff + 4 + (c - 1) * 2));
-			}
-			data.ligMap[coverage[s]].push_back(entry);
-		}
-	}
-}
-
-static GSUBData_t* Font_GetGSUB(FT_Face pFace)
-{
-	std::map<FT_Face, GSUBData_t>::iterator it = g_GSUBCache.find(pFace);
-	if (it != g_GSUBCache.end())
-	{
-		return &(*it).second;
-	}
-
-	GSUBData_t& data = g_GSUBCache[pFace];	// inserted empty: negative result caches too
-
-	FT_ULong iLen = 0;
-	if (FT_Load_Sfnt_Table(pFace, FT_MAKE_TAG('G', 'S', 'U', 'B'), 0, NULL, &iLen) != 0 || iLen < 10)
-	{
-		return &data;
-	}
-	byte* pTable = new byte[iLen];
-	if (FT_Load_Sfnt_Table(pFace, FT_MAKE_TAG('G', 'S', 'U', 'B'), 0, pTable, &iLen) != 0)
-	{
-		delete[] pTable;
-		return &data;
-	}
-
-	// header: version(4) scriptList(2) featureList(2) lookupList(2). We take
-	// every ligature lookup in the font regardless of script/feature: only
-	// emoji sequences ever reach the matcher, so 'liga'-style text ligatures
-	// (fi/fl) can never fire by accident...
-	const FT_ULong lookupListOff = GSUB_U16(pTable + 8);
-	if (lookupListOff + 2 <= iLen)
-	{
-		const FT_UInt lookupCount = GSUB_U16(pTable + lookupListOff);
-		if (lookupListOff + 2 + (FT_ULong)lookupCount * 2 <= iLen)
-		{
-			for (FT_UInt i = 0; i < lookupCount; i++)
-			{
-				const FT_ULong lookOff = lookupListOff + GSUB_U16(pTable + lookupListOff + 2 + i * 2);
-				if (lookOff + 6 > iLen)
-				{
-					continue;
-				}
-				const FT_UInt uiType = GSUB_U16(pTable + lookOff);
-				const FT_UInt subCount = GSUB_U16(pTable + lookOff + 4);
-				if (lookOff + 6 + (FT_ULong)subCount * 2 > iLen)
-				{
-					continue;
-				}
-				for (FT_UInt s = 0; s < subCount; s++)
-				{
-					const FT_ULong subOff = lookOff + GSUB_U16(pTable + lookOff + 6 + s * 2);
-					if (uiType == 4)
-					{
-						GSUB_ParseLigSubtable(pTable, iLen, subOff, data);
-					}
-					else if (uiType == 7)	// extension: 32-bit offset wrapper
-					{
-						if (subOff + 8 > iLen || GSUB_U16(pTable + subOff) != 1)
-						{
-							continue;
-						}
-						if (GSUB_U16(pTable + subOff + 2) == 4)
-						{
-							const FT_ULong extOff = GSUB_U32(pTable + subOff + 4);
-							if (extOff <= iLen - subOff)
-							{
-								GSUB_ParseLigSubtable(pTable, iLen, subOff + extOff, data);
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	delete[] pTable;
-
-	// longest-match-first within each starting glyph...
-	for (std::map<FT_UInt, std::vector<GSUBLigature_t> >::iterator itLig = data.ligMap.begin(); itLig != data.ligMap.end(); ++itLig)
-	{
-		std::stable_sort((*itLig).second.begin(), (*itLig).second.end(), GSUB_LigatureLonger);
-	}
-
-	return &data;
-}
-
-// repeatedly substitute leftmost-longest ligatures until stable. Multi-stage
-// sequences (skin-toned pairs etc) need more than one pass...
-static bool GSUB_ApplyLigatures(GSUBData_t* pData, std::vector<FT_UInt>& glyphs)
-{
-	bool bAny = false;
-	for (int iPass = 0; iPass < 8; iPass++)
-	{
-		bool bSubstituted = false;
-		for (size_t i = 0; i < glyphs.size(); i++)
-		{
-			std::map<FT_UInt, std::vector<GSUBLigature_t> >::const_iterator it = pData->ligMap.find(glyphs[i]);
-			if (it == pData->ligMap.end())
-			{
-				continue;
-			}
-			const std::vector<GSUBLigature_t>& vLigs = (*it).second;
-			for (size_t l = 0; l < vLigs.size(); l++)
-			{
-				const GSUBLigature_t& lig = vLigs[l];
-				if (i + 1 + lig.comps.size() > glyphs.size())
-				{
-					continue;
-				}
-				bool bMatch = true;
-				for (size_t c = 0; c < lig.comps.size(); c++)
-				{
-					if (glyphs[i + 1 + c] != lig.comps[c])
-					{
-						bMatch = false;
-						break;
-					}
-				}
-				if (bMatch)
-				{
-					glyphs[i] = lig.lig;
-					glyphs.erase(glyphs.begin() + i + 1, glyphs.begin() + i + 1 + lig.comps.size());
-					bSubstituted = bAny = true;
-					break;
-				}
-			}
-		}
-		if (!bSubstituted)
-		{
-			break;
-		}
-	}
-	return bAny;
-}
-
-// codepoints that glue an emoji sequence together...
-static inline bool Font_IsSeqLinker(unsigned int cp)
-{
-	return cp == 0x200D							// zero-width joiner
-		|| cp == 0xFE0E || cp == 0xFE0F			// variation selectors 15/16
-		|| (cp >= 0x1F3FB && cp <= 0x1F3FF)		// skin tone modifiers
-		|| cp == 0x20E3							// combining keycap
-		|| (cp >= 0xE0020 && cp <= 0xE007F);	// tag characters (subdivision flags)
-}
-
-static inline bool Font_IsRegionalIndicator(unsigned int cp)
-{
-	return cp >= 0x1F1E6 && cp <= 0x1F1FF;
-}
-
-// If the text at *ppsText continues uiFirst into an emoji sequence the font can
-// ligate, rasterize the ligature, advance *ppsText past the consumed codepoints
-// and return the glyph. Returns NULL (and leaves *ppsText alone) otherwise.
-//
-const glyphInfo_t* CFontInfo::GetSequenceGlyph(unsigned int uiFirst, const char** ppsText, int* piShader /* = NULL */)
-{
-	if (!ppsText || !*ppsText || !r_useFreeType || !r_useFreeType->integer)
-	{
-		return NULL;
-	}
-
-	// cheap gate: every linker/regional-indicator starts with a UTF-8 lead
-	// byte >= 0xE2, so plain text bails after one byte compare...
-	if ((unsigned char)(*ppsText)[0] < 0xE2)
-	{
-		return NULL;
-	}
-
-	const char* ps = *ppsText;
-	int iAdvance;
-	unsigned int cp = AnyLanguage_ReadCharFromString(ps, &iAdvance, NULL);
-
-	const bool bRegionalPair = Font_IsRegionalIndicator(uiFirst) && Font_IsRegionalIndicator(cp);
-	if (!bRegionalPair && !Font_IsSeqLinker(cp))
-	{
-		return NULL;
-	}
-
-	// ---- collect the codepoint sequence ----
-	std::vector<unsigned int> seq;
-	seq.push_back(uiFirst);
-
-	if (bRegionalPair)
-	{
-		seq.push_back(cp);
-		ps += iAdvance;
-	}
-	else
-	{
-		while (seq.size() < 24)
-		{
-			cp = AnyLanguage_ReadCharFromString(ps, &iAdvance, NULL);
-			if (cp == 0x200D)
-			{
-				// joiner must be followed by another emoji...
-				int iAdvance2;
-				const unsigned int cpNext = AnyLanguage_ReadCharFromString(ps + iAdvance, &iAdvance2, NULL);
-				if (!cpNext || Font_IsSeqLinker(cpNext))
-				{
-					break;
-				}
-				seq.push_back(cp);
-				seq.push_back(cpNext);
-				ps += iAdvance + iAdvance2;
-			}
-			else if (Font_IsSeqLinker(cp))
-			{
-				seq.push_back(cp);
-				ps += iAdvance;
-			}
-			else
-			{
-				break;
-			}
-		}
-	}
-
-	if (seq.size() < 2)
-	{
-		return NULL;
-	}
-
-	// ---- cached? ----
-	std::map<std::vector<unsigned int>, unsigned int>::iterator itSeq = m_TTFSeqCache.find(seq);
-	if (itSeq != m_TTFSeqCache.end())
-	{
-		if ((*itSeq).second == 0)
-		{
-			return NULL;	// known-unligatable
-		}
-		TTFGlyph_t& cached = m_TTFGlyphs[(*itSeq).second];
-		if (piShader)
-		{
-			*piShader = (g_bFontShadowPass && cached.hShadowShader) ? cached.hShadowShader : cached.hShader;
-		}
-		*ppsText = ps;
-		return &cached.glyph;
-	}
-
-	// ---- pick the face that owns the base codepoint (same walk as TTF_CacheGlyph) ----
-	FT_Face pFace = m_ftFace;
-	int iFaceId = 0;
-	if (!pFace || FT_Get_Char_Index(pFace, seq[0]) == 0)
-	{
-		if (!g_bFallbacksLoaded)
-		{
-			Font_LoadFallbacks();
-		}
-		pFace = NULL;
-		for (int i = 0; i < g_iNumFallbacks; i++)
-		{
-			if (FT_Get_Char_Index(g_FallbackFaces[i], seq[0]))
-			{
-				pFace = g_FallbackFaces[i];
-				iFaceId = 1 + i;
-				FT_Set_Pixel_Sizes(pFace, 0, mPointSize * m_iTTFOversample);
-				break;
-			}
-		}
-	}
-
-	FT_UInt uiLigGlyph = 0;
-	if (pFace)
-	{
-		// ---- codepoints -> glyph ids ----
-		std::vector<FT_UInt> glyphs;
-		bool bResolved = true;
-		for (size_t i = 0; i < seq.size(); i++)
-		{
-			const FT_UInt g = FT_Get_Char_Index(pFace, seq[i]);
-			if (g)
-			{
-				glyphs.push_back(g);
-			}
-			else if (seq[i] == 0xFE0E || seq[i] == 0xFE0F)
-			{
-				continue;	// fonts routinely omit variation selector glyphs: drop
-			}
-			else
-			{
-				bResolved = false;
-				break;
-			}
-		}
-
-		// ---- ligate ----
-		if (bResolved && !glyphs.empty())
-		{
-			GSUBData_t* pGSUB = Font_GetGSUB(pFace);
-			if (glyphs.size() > 1)
-			{
-				GSUB_ApplyLigatures(pGSUB, glyphs);
-			}
-			if (glyphs.size() > 1)
-			{
-				// leftover variation selectors that no ligature consumed are
-				// ignorable per Unicode: strip their glyphs and retry...
-				const FT_UInt uiVS15 = FT_Get_Char_Index(pFace, 0xFE0E);
-				const FT_UInt uiVS16 = FT_Get_Char_Index(pFace, 0xFE0F);
-				for (size_t i = glyphs.size(); i-- > 0; )
-				{
-					if ((uiVS15 && glyphs[i] == uiVS15) || (uiVS16 && glyphs[i] == uiVS16))
-					{
-						glyphs.erase(glyphs.begin() + i);
-					}
-				}
-				if (glyphs.size() > 1)
-				{
-					GSUB_ApplyLigatures(pGSUB, glyphs);
-				}
-			}
-			if (glyphs.size() == 1)
-			{
-				uiLigGlyph = glyphs[0];
-			}
-		}
-	}
-
-	if (!uiLigGlyph)
-	{
-		m_TTFSeqCache[seq] = 0;
-		return NULL;
-	}
-
-	// glyph indices are 16-bit in OpenType: pack face+glyph into a synthetic
-	// cache key far above the Unicode range...
-	const unsigned int uiCacheKey = 0x40000000u | ((unsigned int)iFaceId << 16) | (uiLigGlyph & 0xFFFF);
-
-	TTFGlyph_t* pEntry;
-	TTFGlyphMap_t::iterator itGlyph = m_TTFGlyphs.find(uiCacheKey);
-	if (itGlyph != m_TTFGlyphs.end())
-	{
-		pEntry = &(*itGlyph).second;
-	}
-	else
-	{
-		pEntry = TTF_RenderGlyphIndex(pFace, uiLigGlyph, uiCacheKey);
-	}
-
-	if (!pEntry)
-	{
-		m_TTFSeqCache[seq] = 0;
-		return NULL;
-	}
-
-	m_TTFSeqCache[seq] = uiCacheKey;
-	if (piShader)
-	{
-		*piShader = (g_bFontShadowPass && pEntry->hShadowShader) ? pEntry->hShadowShader : pEntry->hShader;
-	}
-	*ppsText = ps;
-	return &pEntry->glyph;
-}
-
-TTFGlyph_t* CFontInfo::TTF_CacheGlyph(unsigned int uiLetter)
-{
-	if (uiLetter < TTF_DIRECT_GLYPHS)
-	{
-		TTFGlyph_t* pDirect = m_TTFDirect[uiLetter];
-		if (pDirect)
-		{
-			return pDirect->bMissing ? NULL : pDirect;
-		}
-	}
-	else
-	{
-		TTFGlyphMap_t::iterator it = m_TTFGlyphs.find(uiLetter);
-		if (it != m_TTFGlyphs.end())
-		{
-			return (*it).second.bMissing ? NULL : &(*it).second;
-		}
-	}
-
-	// first use of an alphabetic block: rasterize every glyph the font has in
-	// it right away, so they reach the GPU as a few large uploads here rather
-	// than trickling in one at a time as text using them shows up...
-	if (m_ftFace && uiLetter < TTF_PRECACHE_LIMIT)
-	{
-		const uint64_t uiBlockBit = (uint64_t)1 << (uiLetter >> 7);
-		if (!(m_uiTTFPrecachedBlocks & uiBlockBit))
-		{
-			m_uiTTFPrecachedBlocks |= uiBlockBit;
-
-			const unsigned int uiBlockStart = uiLetter & ~0x7Fu;
-			for (unsigned int uiOther = uiBlockStart; uiOther < uiBlockStart + 0x80; uiOther++)
-			{
-				if (uiOther != uiLetter && FT_Get_Char_Index(m_ftFace, uiOther))
-				{
-					TTF_CacheGlyph(uiOther);
-				}
-			}
-		}
-	}
-
-	FT_Face pFace = m_ftFace;
-	FT_UInt uiGlyphIndex = pFace ? FT_Get_Char_Index(pFace, uiLetter) : 0;
-
-	if (uiGlyphIndex == 0)
-	{
-		// main font lacks this codepoint: walk the fallback chain. If nothing
-		// has it either, we render the main font's ".notdef" box (tofu), or
-		// report it missing when the main font is a bitmap one...
-		//
-		if (!g_bFallbacksLoaded)
-		{
-			Font_LoadFallbacks();
-		}
-
-		// (emoji fonts also have signs like (TM), which belong to the text: those
-		// come from an emoji font only when no other has them)
-		//
-		const bool bTextSign = uiLetter < 0x2300;
-		for (int i = 0; i < g_iNumFallbacks * (bTextSign ? 2 : 1); i++)
-		{
-			const FT_Face pFallback = g_FallbackFaces[i % g_iNumFallbacks];
-			if (bTextSign && i < g_iNumFallbacks && FT_HAS_COLOR(pFallback))
-			{
-				continue;
-			}
-			const FT_UInt uiIdx = FT_Get_Char_Index(pFallback, uiLetter);
-			if (uiIdx)
-			{
-				pFace = pFallback;
-				uiGlyphIndex = uiIdx;
-				FT_Set_Pixel_Sizes(pFace, 0, mPointSize * m_iTTFOversample);	// match the host font's size (incl. hi-res variants)
-				break;
-			}
-		}
-	}
-
-	TTFGlyph_t* pEntry = pFace ? TTF_RenderGlyphIndex(pFace, uiGlyphIndex, uiLetter) : NULL;
-	if (!pEntry)
-	{
-		// (broken glyph, atlas full...) cache the failure as well, or every
-		// draw of this character would try to rasterize it all over again
-		pEntry = &m_TTFGlyphs[uiLetter];
-		memset(pEntry, 0, sizeof(*pEntry));
-		pEntry->bMissing = true;
-	}
-	if (uiLetter < TTF_DIRECT_GLYPHS)
-	{
-		m_TTFDirect[uiLetter] = pEntry;
-	}
-	return pEntry->bMissing ? NULL : pEntry;
-}
-
-// rasterize a glyph by its index in pFace and cache it in m_TTFGlyphs under
-// uiCacheKey. Split out of TTF_CacheGlyph so that emoji ZWJ ligature glyphs
-// (which have a glyph index but no codepoint of their own) can be rendered too...
-//
-TTFGlyph_t* CFontInfo::TTF_RenderGlyphIndex(FT_Face pFace, FT_UInt uiGlyphIndex, unsigned int uiCacheKey)
-{
-	TTFGlyph_t entry;
-	memset(&entry, 0, sizeof(entry));
-
-	FontProfileScope_t profile(&g_fontStats.rasterMs);
-	g_fontStats.rasterized++;
-
-	// ---- colour path: COLRv0 layered glyphs (Segoe UI Emoji, Twemoji...) ----
-	//
-	// each layer is a monochrome glyph tinted by a palette colour; composite
-	// them src-over into an RGBA canvas and park it on an identity-colour page...
-	//
-	{
-		FT_LayerIterator	iterScan;
-		FT_UInt				uiLayerGlyph, uiLayerColor;
-
-		iterScan.p = NULL;
-		if (FT_Get_Color_Glyph_Layer(pFace, uiGlyphIndex, &uiLayerGlyph, &uiLayerColor, &iterScan))
-		{
-			FT_Color* pPalette = NULL;
-			int			iXMin = 99999, iYMin = 99999, iXMax = -99999, iYMax = -99999;
-			int			iAdvance = 0;
-
-			FT_Palette_Select(pFace, 0, &pPalette);
-
-			// rasterize every layer once, keeping its coverage bitmap for the
-			// compositing below, and gather the union bounding box...
-			struct ColorLayer_t
-			{
-				int					iLeft, iTop, iW, iH;
-				FT_UInt				uiColor;
-				std::vector<byte>	coverage;
-			};
-			std::vector<ColorLayer_t> layers;
-
-			FT_LayerIterator iterBox; iterBox.p = NULL;
-			while (FT_Get_Color_Glyph_Layer(pFace, uiGlyphIndex, &uiLayerGlyph, &uiLayerColor, &iterBox))
-			{
-				if (FT_Load_Glyph(pFace, uiLayerGlyph, FT_LOAD_RENDER) != 0)
-				{
-					continue;
-				}
-				const FT_GlyphSlot s = pFace->glyph;
-				if (!s->bitmap.width || !s->bitmap.rows || s->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
-				{
-					continue;
-				}
-				g_fontStats.colorLayers++;
-				if (s->bitmap_left < iXMin) { iXMin = s->bitmap_left; }
-				if (s->bitmap_left + (int)s->bitmap.width > iXMax) { iXMax = s->bitmap_left + (int)s->bitmap.width; }
-				if (s->bitmap_top > iYMax) { iYMax = s->bitmap_top; }
-				if (s->bitmap_top - (int)s->bitmap.rows < iYMin) { iYMin = s->bitmap_top - (int)s->bitmap.rows; }
-
-				layers.push_back(ColorLayer_t());
-				ColorLayer_t& layer = layers.back();
-				layer.iLeft = s->bitmap_left;
-				layer.iTop = s->bitmap_top;
-				layer.iW = (int)s->bitmap.width;
-				layer.iH = (int)s->bitmap.rows;
-				layer.uiColor = uiLayerColor;
-				layer.coverage.resize((size_t)layer.iW * layer.iH);
-				for (int iRow = 0; iRow < layer.iH; iRow++)
-				{
-					memcpy(&layer.coverage[(size_t)iRow * layer.iW], s->bitmap.buffer + iRow * s->bitmap.pitch, layer.iW);
-				}
-			}
-
-			if (FT_Load_Glyph(pFace, uiGlyphIndex, FT_LOAD_DEFAULT) == 0)
-			{
-				iAdvance = (int)(pFace->glyph->advance.x >> 6);
-			}
-
-			if (pPalette && iXMax > iXMin && iYMax > iYMin)
-			{
-				const int iW = iXMax - iXMin;
-				const int iH = iYMax - iYMin;
-				std::vector<byte> rgba((size_t)iW * iH * 4, 0);
-				byte* pRGBA = &rgba[0];
-
-				// composite the layers src-over, in layer order...
-				for (size_t iLayer = 0; iLayer < layers.size(); iLayer++)
-				{
-					const ColorLayer_t& layer = layers[iLayer];
-
-					byte r = 255, g = 255, b = 255, a = 255;	// 0xFFFF = "text foreground": use white
-					if (layer.uiColor != 0xFFFF)
-					{
-						r = pPalette[layer.uiColor].red;
-						g = pPalette[layer.uiColor].green;
-						b = pPalette[layer.uiColor].blue;
-						a = pPalette[layer.uiColor].alpha;
-					}
-
-					for (int iRow = 0; iRow < layer.iH; iRow++)
-					{
-						const byte* pSrc = &layer.coverage[(size_t)iRow * layer.iW];
-						const int	iDstY = (iYMax - layer.iTop) + iRow;
-						byte* pDstRow = pRGBA + (iDstY * iW + (layer.iLeft - iXMin)) * 4;
-
-						for (int iCol = 0; iCol < layer.iW; iCol++)
-						{
-							const int iSrcA = (pSrc[iCol] * a) / 255;
-							if (!iSrcA)
-							{
-								continue;
-							}
-							byte* pDst = pDstRow + iCol * 4;
-							const int iInvA = 255 - iSrcA;
-							pDst[0] = (byte)((r * iSrcA + pDst[0] * iInvA) / 255);
-							pDst[1] = (byte)((g * iSrcA + pDst[1] * iInvA) / 255);
-							pDst[2] = (byte)((b * iSrcA + pDst[2] * iInvA) / 255);
-							pDst[3] = (byte)(iSrcA + (pDst[3] * iInvA) / 255);
-						}
-					}
-				}
-
-				if (TTF_PlaceGlyph(entry, rgba, iW, iH, iXMin, iYMax, iAdvance ? iAdvance : iW + 1, true))
-				{
-					m_TTFGlyphs[uiCacheKey] = entry;
-					return &m_TTFGlyphs[uiCacheKey];
-				}
-			}
-		}
-	}
-
-	// ---- monochrome path ----
-	//
-	// glyph index 0 is the ".notdef" box (tofu), exactly what we want for missing chars...
-	//
-	if (FT_Load_Glyph(pFace, uiGlyphIndex, FT_LOAD_RENDER) != 0)
-	{
-		return NULL;
-	}
-
-	FT_GlyphSlot	pSlot = pFace->glyph;
-	FT_Bitmap* pBitmap = &pSlot->bitmap;
-
-	const int iW = (int)pBitmap->width;
-	const int iH = (int)pBitmap->rows;
-	const bool bMono = (pBitmap->pixel_mode == FT_PIXEL_MODE_MONO);	// 1 bit per pixel (embedded bitmap strikes)
-
-	if (iW > 0 && iH > 0 && !bMono && pBitmap->pixel_mode != FT_PIXEL_MODE_GRAY)
-	{
-		return NULL;	// (BGRA / LCD bitmaps: not something we can expand below)
-	}
-
-	if (iW > 0 && iH > 0)
-	{
-		// expand FreeType's 8-bit coverage bitmap into white RGBA...
-		//
-		std::vector<byte> rgba((size_t)iW * iH * 4);
-		byte* pRGBA = &rgba[0];
-		for (int iRow = 0; iRow < iH; iRow++)
-		{
-			const byte* pSrc = pBitmap->buffer + iRow * pBitmap->pitch;
-			byte* pDst = pRGBA + iRow * iW * 4;
-			for (int iCol = 0; iCol < iW; iCol++)
-			{
-				pDst[iCol * 4 + 0] = 255;
-				pDst[iCol * 4 + 1] = 255;
-				pDst[iCol * 4 + 2] = 255;
-				pDst[iCol * 4 + 3] = bMono ? ((pSrc[iCol >> 3] & (0x80 >> (iCol & 7))) ? 255 : 0) : pSrc[iCol];
-			}
-		}
-		if (!TTF_PlaceGlyph(entry, rgba, iW, iH, pSlot->bitmap_left, pSlot->bitmap_top, (int)(pSlot->advance.x >> 6), false))
-		{
-			return NULL;
-		}
-	}
-	else
-	{
-		if (m_iTTFNumPages > 0)
-		{
-			entry.hShader = m_TTFPages[0].hShader;	// eg space: no bitmap, any page will do
-			entry.hShadowShader = m_TTFPages[0].hShadowShader;
-		}
-		entry.glyph.horizAdvance = ((int)(pSlot->advance.x >> 6) + m_iTTFOversample / 2) / m_iTTFOversample;
-	}
-
-	m_TTFGlyphs[uiCacheKey] = entry;
-	return &m_TTFGlyphs[uiCacheKey];
-}
-
-// Puts a rasterized glyph (RGBA, iW x iH, its top left corner at iLeft, iTop
-// from the pen position, y up) into the atlas and fills in its glyphInfo_t.
-//
-// Glyph metrics are whole numbers in the font's own size. A bitmap font's
-// fallback glyphs are rasterized m_iTTFOversample times larger than that, so
-// they get transparent edges that bring them out to whole units.
-//
-bool CFontInfo::TTF_PlaceGlyph(TTFGlyph_t& entry, std::vector<byte>& rgba, int iW, int iH, int iLeft, int iTop, int iAdvance, bool bColor)
-{
-	const int n = m_iTTFOversample;
-	const int iUnitLeft = (int)floorf((float)iLeft / n);
-	const int iUnitTop = (int)ceilf((float)iTop / n);
-	const int iPadLeft = iLeft - iUnitLeft * n;
-	const int iPadTop = iUnitTop * n - iTop;
-	const int iUnitW = (iPadLeft + iW + n - 1) / n;
-	const int iUnitH = (iPadTop + iH + n - 1) / n;
-	const int iFullW = iUnitW * n;
-	const int iFullH = iUnitH * n;
-
-	int iX, iY;
-	TTFAtlasPage_t* pPage = TTF_AllocAtlasSpace(iFullW, iFullH, &iX, &iY, bColor);
-	if (!pPage)
-	{
-		return false;
-	}
-
-	if (n == 1)
-	{
-		TTF_QueueUpload(pPage->pImage, iX, iY, iW, iH, rgba);
-	}
-	else
-	{
-		// (white rather than black under the transparent edges of text, which
-		// texture filtering would otherwise darken)
-		std::vector<byte> padded((size_t)iFullW * iFullH * 4, bColor ? 0 : 255);
-		if (!bColor)
-		{
-			for (size_t i = 3; i < padded.size(); i += 4)
-			{
-				padded[i] = 0;
-			}
-		}
-		for (int iRow = 0; iRow < iH; iRow++)
-		{
-			memcpy(&padded[((size_t)(iPadTop + iRow) * iFullW + iPadLeft) * 4], &rgba[(size_t)iRow * iW * 4], (size_t)iW * 4);
-		}
-		TTF_QueueUpload(pPage->pImage, iX, iY, iFullW, iFullH, padded);
-	}
-
-	entry.glyph.s = (float)iX / (float)m_iTTFAtlasSize;
-	entry.glyph.t = (float)iY / (float)m_iTTFAtlasSize;
-	entry.glyph.s2 = (float)(iX + iFullW) / (float)m_iTTFAtlasSize;
-	entry.glyph.t2 = (float)(iY + iFullH) / (float)m_iTTFAtlasSize;
-	entry.glyph.width = iUnitW;
-	entry.glyph.height = iUnitH;
-	entry.glyph.horizAdvance = (iAdvance + n / 2) / n;
-	entry.glyph.horizOffset = iUnitLeft;
-	entry.glyph.baseline = iUnitTop;
-	entry.hShader = pPage->hShader;
-	entry.hShadowShader = pPage->hShadowShader;
-	return true;
-}
-
-// a letter this bitmap font has no glyph for, from r_fontFallbacks. NULL when
-// no fallback font has it either
-//
-const glyphInfo_t* CFontInfo::GetFallbackLetter(unsigned int uiLetter, int* piShader)
-{
-	if (m_bTTF || !r_useFreeType || !r_useFreeType->integer)
-	{
-		return NULL;
-	}
-
-	const TTFGlyph_t* pEntry = TTF_CacheGlyph(uiLetter);
-	if (!pEntry)
-	{
-		return NULL;
-	}
-	if (piShader)
-	{
-		*piShader = (g_bFontShadowPass && pEntry->hShadowShader) ? pEntry->hShadowShader : pEntry->hShader;
-	}
-	return &pEntry->glyph;
-}
-
-const glyphInfo_t* CFontInfo::TTF_GetLetter(const unsigned int uiLetterIn, int* piShader)
-{
-	unsigned int uiLetter = uiLetterIn;
-
-	TTFGlyph_t* pEntry = TTF_CacheGlyph(uiLetter);
-
-	if (!pEntry)
-	{
-		pEntry = TTF_CacheGlyph('.');	// last-ditch fallback
-		if (!pEntry)
-		{
-			static glyphInfo_t emptyGlyph;	// static storage == zero-initialized
-			if (piShader)
-			{
-				*piShader = 0;
-			}
-			return &emptyGlyph;
-		}
-	}
-
-	if (piShader)
-	{
-		*piShader = (g_bFontShadowPass && pEntry->hShadowShader) ? pEntry->hShadowShader : pEntry->hShader;
-	}
-
-	return &pEntry->glyph;
-}
-#endif // USE_FREETYPE
-
 int CFontInfo::GetHandle() {
 	return m_handle;
 }
@@ -2874,8 +1164,8 @@ CFontInfo *CFontInfo::GetVariant(int index) {
 void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 {
 	// if asian language, then provide an alternative glyph set and fill in relevant fields...
-	// (TTF fonts too: text in those languages arrives in their legacy multi-byte
-	// encodings, which only the game's own glyph pages can draw)
+	// TTF fonts too: text in those languages arrives in their legacy multi-byte
+	// encodings, which only the game's own glyph pages can draw
 	//
 	if (mHeight && !m_bIsFakeAlienLanguage)	// western charset exists in first place, and isn't alien rubbish?
 	{
@@ -2913,7 +1203,7 @@ void CFontInfo::UpdateAsianIfNeeded( bool bForceReEval /* = false */ )
 							{
 								// no Thai glyph data: Thai text is UTF-8 then, drawn by
 								// the TTF fonts and r_fontFallbacks instead of glyph pages
-								// (this runs on every font lookup while there are no pages)
+								// Printed once, as this runs on every font lookup.
 								//
 								static bool bReported = false;
 								if (!bReported)
@@ -3036,17 +1326,29 @@ static CFontInfo *RE_Font_GetVariant(CFontInfo *font, float *scale) {
 	return font;
 }
 
+// the spaces of Unicode (em space, thin space, ideographic space...). The
+// non-breaking one is also a byte of the codepages, which is drawn as it always
+// was when text isn't read as UTF-8
+static bool Font_IsUnicodeSpace( unsigned int uiLetter )
+{
+	return (uiLetter >= 0x2000 && uiLetter <= 0x200A) || uiLetter == 0x1680 || uiLetter == 0x202F
+		|| uiLetter == 0x205F || uiLetter == 0x3000 || (uiLetter == 0x00A0 && RE_Font_ReadsUTF8());
+}
+
 // needed to add *piShader param because of multiple TPs,
 //	if not passed in, then I also skip S,T calculations for re-usable static asian glyphinfo struct...
 //
 const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShader /* = NULL */)
 {
 	// invisible unicode formatting codepoints (emoji variation selectors,
-	// zero-width joiners, BOM): draw as a degenerate zero-area quad.
-	// width=1 on purpose — zero width would trigger DrawString's '.' substitution...
+	// zero-width spaces and joiners, direction marks, BOM): draw as a
+	// degenerate zero-area quad.
+	// width=1 on purpose: zero width would trigger DrawString's '.' substitution...
 	if ((uiLetter >= 0xFE00 && uiLetter <= 0xFE0F) ||
-		uiLetter == 0x200C || uiLetter == 0x200D ||
-		uiLetter == 0x2060 || uiLetter == 0xFEFF)
+		(uiLetter >= 0x200B && uiLetter <= 0x200F) ||
+		(uiLetter >= 0x202A && uiLetter <= 0x202E) ||
+		(uiLetter >= 0x2060 && uiLetter <= 0x206F) ||
+		uiLetter == 0xFEFF)
 	{
 		static glyphInfo_t invisibleGlyph;
 
@@ -3061,10 +1363,35 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 		return &invisibleGlyph;
 	}
 
+	// spaces have no pixels either: as wide as the font has them, or as its
+	// normal space if it doesn't
+	if (Font_IsUnicodeSpace( uiLetter ) && !(AsianGlyphsAvailable() && GetCollapsedAsianCode( uiLetter )))
+	{
+		static glyphInfo_t spaceGlyph;
+		int iAdvance = 0;
+
 #ifdef USE_FREETYPE
-	// (Japanese and Korean arrive as Unicode, so the font or a fallback can draw
+		if (m_bTTF || (r_useFreeType && r_useFreeType->integer))
+		{
+			const TTFGlyph_t *pEntry = TTF_CacheGlyph( uiLetter );
+			iAdvance = pEntry ? pEntry->glyph.horizAdvance : 0;
+		}
+#endif
+		spaceGlyph.width = 1;
+		spaceGlyph.height = 0;
+		spaceGlyph.horizAdvance = iAdvance > 0 ? iAdvance : GetLetter( ' ' )->horizAdvance;
+
+		if (piShader)
+		{
+			*piShader = GetShader();
+		}
+		return &spaceGlyph;
+	}
+
+#ifdef USE_FREETYPE
+	// Japanese and Korean arrive as Unicode, so the font or a fallback can draw
 	// them; the other Asian languages are still in their own encodings, and
-	// anything the fonts lack is left to the game's glyph pages)
+	// anything the fonts lack is left to the game's glyph pages
 	//
 	if (m_bTTF && (!(AsianGlyphsAvailable() && GetCollapsedAsianCode(uiLetter))
 				|| ((GetLanguageEnum() == eJapanese || GetLanguageEnum() == eKorean) && TTF_CacheGlyph(uiLetter))))
@@ -3172,7 +1499,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 	// bitmap fonts of this language use
 	unsigned int uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_GlyphLanguage() );
 
-	// (the stock fonts leave many of the slots above 0x7F empty)
+	// the stock fonts leave many of the slots above 0x7F empty
 	if ( uiLetter >= 0x80 && ( !uiSlot || !mGlyphs[uiSlot & 0xff].width ) )
 	{
 #ifdef USE_FREETYPE
@@ -3184,7 +1511,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 #endif
 		if ( !uiSlot )
 		{
-			// (the game's fonts may have been replaced by ones for r_fontCodepage)
+			// the game's fonts may have been replaced by ones for r_fontCodepage
 			uiSlot = Font_UnicodeToLegacyByte( uiLetter, Font_LegacyLanguage() );
 		}
 		if ( !uiSlot )
@@ -3226,6 +1553,10 @@ const int CFontInfo::GetCollapsedAsianCode(ulong uiLetter) const
 
 	if (AsianGlyphsAvailable())
 	{
+		if (uiLetter >= 0x10000 && GetLanguageEnum() != eThai)
+		{
+			return 0;	// emoji: Big5 and GB codes have two bytes
+		}
 		switch ( GetLanguageEnum() )
 		{
 			case eKorean:		iCollapsedAsianCode = Korean_CollapseUnicode( uiLetter );			break;
@@ -3249,7 +1580,8 @@ const int CFontInfo::GetLetterWidth(unsigned int uiLetter)
 const int CFontInfo::GetLetterHorizAdvance(unsigned int uiLetter)
 {
 	const glyphInfo_t *pGlyph = GetLetter( uiLetter );
-	return pGlyph->horizAdvance ? pGlyph->horizAdvance : mGlyphs[(unsigned)'.'].horizAdvance;
+	// invisible characters and combining marks have a width but no advance
+	return (pGlyph->horizAdvance || pGlyph->width) ? pGlyph->horizAdvance : mGlyphs[(unsigned)'.'].horizAdvance;
 }
 
 // ensure any GetFont calls that need SBCS overriding (such as when playing in Russian) have the appropriate stuff done...
@@ -3481,12 +1813,14 @@ void RE_Font_DrawString(int ox, int oy, const char *psText, const float *rgba, c
 
 // The position is in 640x480 virtual units, which are several real pixels
 // apiece at high resolutions: text laid out one cell at a time (the console)
-// needs the fractions, or its spacing comes out uneven. fStretch makes the
-// letters that much wider, on top of the aspect correction.
+// needs the fractions, or its spacing comes out uneven.
 //
 void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rgba, const int iFontHandleIn, int iMaxPixelWidth, const float fScaleIn, const float fStretch)
 {
 	static qboolean gbInShadow = qfalse;	// MUST default to this
+#ifdef USE_FREETYPE
+	static bool bShadowPass = false;	// like gbInShadow, but in coloured shadows too
+#endif
 	float				fox, foy, fx, fy;
 	int					colour, offset;
 	const glyphInfo_t	*pLetter;
@@ -3603,11 +1937,11 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			dropShadowText[r] = 0;
 
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = true;
+			bShadowPass = true;
 #endif
 			RE_Font_DrawStringF(ox + offset, oy + offset, dropShadowText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale, fStretch);
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = false;
+			bShadowPass = false;
 #endif
 		}
 		else
@@ -3618,25 +1952,21 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 
 			gbInShadow = qtrue;
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = true;
+			bShadowPass = true;
 #endif
 			RE_Font_DrawStringF(ox + offset, oy + offset, psText, v4DKGREY2, iFontHandle & SET_MASK, iMaxPixelWidth, fScale, fStretch);
 #ifdef USE_FREETYPE
-			g_bFontShadowPass = false;
+			bShadowPass = false;
 #endif
 			gbInShadow = qfalse;
 		}
 	}
 
 #ifdef USE_FREETYPE
-	// black text is a shadow that the caller draws himself: emoji are a black
-	// shape in it too, not a second emoji
-	struct ShadowPass_t
-	{
-		const bool bBefore;
-		explicit ShadowPass_t(bool bBlack) : bBefore(g_bFontShadowPass) { g_bFontShadowPass = bBefore || bBlack; }
-		~ShadowPass_t() { g_bFontShadowPass = bBefore; }
-	} shadowPass(rgba && rgba[0] == 0.0f && rgba[1] == 0.0f && rgba[2] == 0.0f);
+	// Emoji are a dark shape in a shadow, not a second emoji. Black text is a
+	// shadow too, one the caller draws, but unlike in gbInShadow its colour codes
+	// still count.
+	g_bFontShadowPass = bShadowPass || (rgba && rgba[0] == 0.0f && rgba[1] == 0.0f && rgba[2] == 0.0f);
 #endif
 
 	RE_SetColor( rgba );
@@ -3706,7 +2036,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			pLetter = curfont->GetSequenceGlyph(uiLetter, &psText, &hShader);
 			if (!pLetter)
 			{
-			pLetter = curfont->GetLetter( uiLetter, &hShader );			// Description of pLetter
+				pLetter = curfont->GetLetter( uiLetter, &hShader );			// Description of pLetter
 			}
 			if(!pLetter->width)
 			{
@@ -3719,7 +2049,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			//
 			if (uiLetter == TIS_SARA_AM && GetLanguageEnum() == eThai)
 			{
-				fx -= curfont->mbRoundCalcs ? Round(7.0f * fThisScale) : 7.0f * fThisScale;
+				fx -= curfont->mbRoundCalcs ? Round(7.0f * fThisScale * fStretch) : 7.0f * fThisScale * fStretch;
 			}
 
 			float fAdvancePixels = (curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fThisScale) : pLetter->horizAdvance * fThisScale) * fStretch;
@@ -3755,8 +2085,8 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 					}
 				}
 #endif
-				// (GetLetter has already corrected the width of the scaled ones, but not of
-				// the fallback fonts' letters)
+				// GetLetter has already corrected the width of the scaled ones, but not of
+				// the fallback fonts' letters
 				const float fWidth = curfont->IsScaledSBCSGlyph(pLetter) ? Round(pLetter->width * fThisScale) : pLetter->width * fThisScale * tr.widthRatioCoef;
 
 				RE_StretchPic(fx + (curfont->mbRoundCalcs ? Round(pLetter->horizOffset * fThisScale) : pLetter->horizOffset * fThisScale) * fStretch, // float x
@@ -3831,7 +2161,7 @@ int RE_RegisterFont(const char *psName) {
 			if (oriFont->GetNumVariants() == 0) {
 				// auto-register a single hi-res variant matching the current display,
 				// so the existing variant system keeps TTF glyphs crisp at any resolution.
-				// (renderer DLL is reloaded on vid_restart, so this is always up to date)
+				// the renderer DLL is reloaded on vid_restart, so this is always up to date
 				int iIdealSize = (int)(oriFont->GetPointSize() * ceilf((float)glConfig.vidHeight / SCREEN_HEIGHT));
 				if (iIdealSize > oriFont->GetPointSize()) {
 					char sBaseName[MAX_QPATH];
@@ -3876,7 +2206,7 @@ int RE_RegisterFont(const char *psName) {
 			}
 		}
 	} else {
-		// "name@size" but no TTF/OTF on disk (or no FreeType / r_useFreeType 0):
+		// "name@size" but no TTF/OTF of that name (or no FreeType / r_useFreeType 0):
 		// quietly fall back to the plain bitmap font so menus keep working...
 		char sBaseName[MAX_QPATH];
 		int iDummy;
@@ -3901,27 +2231,14 @@ void R_InitFonts(void)
 	cl_coloredTextShadows = ri.Cvar_Get("cl_coloredTextShadows", "0", CVAR_ARCHIVE, "Toggle JK2 1.02-style colored text shadows");
 	r_fontCodepage = ri.Cvar_Get("r_fontCodepage", "0", CVAR_ARCHIVE_ND, "Windows codepage of text that is not UTF-8 (chat and names from other clients, old string files): 1250, 1251 or 1252; 0 = by se_language");
 #ifdef USE_FREETYPE
-	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts (file names in fonts/, separated by commas) searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
+	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts (names of files in fonts/ or of fonts installed on the system, separated by commas) searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
 #endif
 
 #ifdef USE_FREETYPE
 	r_useFreeType = ri.Cvar_Get("r_useFreeType", "2", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts: 0 = off, 1 = only for fonts that have no .fontdat, 2 = preferred over a .fontdat of the same name");
 	r_fontProfile = ri.Cvar_Get("r_fontProfile", "0", CVAR_NONE, "Time font drawing, rasterizing and uploads; \"fontlist\" prints and resets the numbers");
 
-	if (!g_FTLibrary)
-	{
-		if (FT_Init_FreeType(&g_FTLibrary) == 0)
-		{
-			FT_Int iMajor, iMinor, iPatch;
-			FT_Library_Version(g_FTLibrary, &iMajor, &iMinor, &iPatch);
-			ri.Printf(PRINT_ALL, "FreeType %d.%d.%d initialized\n", iMajor, iMinor, iPatch);
-		}
-		else
-		{
-			g_FTLibrary = NULL;
-			ri.Printf(PRINT_WARNING, "FT_Init_FreeType failed, TTF/OTF fonts unavailable\n");
-		}
-	}
+	Font_InitFreeType();
 #endif
 }
 
@@ -3951,7 +2268,7 @@ void R_FontList_f( void ) {
 		g_fontStats.rasterized, g_fontStats.colorLayers, g_fontStats.uploads, g_fontStats.uploadKB);
 	if (r_fontProfile && r_fontProfile->integer)
 	{
-		Com_Printf("  time: drawing %.3f ms (of which rasterizing %.3f ms, uploading %.3f ms)\n",
+		Com_Printf("  time: drawing %.3f ms, rasterizing %.3f ms, uploading %.3f ms (these overlap)\n",
 			g_fontStats.drawMs, g_fontStats.rasterMs, g_fontStats.uploadMs);
 	}
 	else
@@ -3975,31 +2292,7 @@ void R_ShutdownFonts(void)
 	g_ThaiCodes.Clear();
 
 #ifdef USE_FREETYPE
-	for (int i = 0; i < g_iNumFallbacks; i++)
-	{
-		if (g_FallbackFaces[i])
-		{
-			FT_Done_Face(g_FallbackFaces[i]);
-			g_FallbackFaces[i] = NULL;
-		}
-		if (g_FallbackData[i])
-		{
-			delete[] g_FallbackData[i];
-			g_FallbackData[i] = NULL;
-		}
-	}
-	g_iNumFallbacks = 0;
-	g_bFallbacksLoaded = false;
-	g_iTTFFonts = 0;
-	g_iKnownFonts = -1;
-	g_GSUBCache.clear();	// keyed by FT_Face pointers which are now gone
-	g_TTFPendingUploads.clear();
-
-	if (g_FTLibrary)
-	{
-		FT_Done_FreeType(g_FTLibrary);
-		g_FTLibrary = NULL;
-	}
+	Font_ShutdownFreeType();
 #endif
 }
 

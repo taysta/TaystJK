@@ -3534,11 +3534,13 @@ void Item_TextField_Paste( itemDef_t *item ) {
 extern qboolean Item_HandleAccept(itemDef_t * item);
 // Text is only UTF-8 when the renderer reads it that way, which takes a TTF/OTF
 // font. Otherwise every byte in an edit field is a character of its own.
+// An engine without UTF-8 never reads four bytes as one character, so asking it
+// for one works with every engine and needs no new API.
 static qboolean TextField_ReadsUTF8( void ) {
 	int advance = 1;
 
-	DC->AnyLanguage_ReadCharFromString( "\xE0\xB8\x81", &advance, NULL );	// (a character no legacy encoding takes for one byte)
-	return (qboolean)( advance > 1 );
+	DC->AnyLanguage_ReadCharFromString( "\xF0\x9F\x98\x80", &advance, NULL );	// U+1F600
+	return (qboolean)( advance == 4 );
 }
 
 static int TextField_CharLength( const char *text ) {
@@ -3546,8 +3548,8 @@ static int TextField_CharLength( const char *text ) {
 
 	if ( TextField_ReadsUTF8() ) {
 		Q_UTF8_ReadCharFromString( text, &advance );
-		if ( advance == 2 && Q_UTF8_IsCodepagePair( text ) ) {	// (or two codepage characters, that the renderer tells apart)
-			int drawn = 2;
+		if ( advance > 1 && Q_UTF8_IsCodepageText( text, 0 ) ) {	// or several codepage characters, that the renderer tells apart
+			int drawn = advance;
 
 			DC->AnyLanguage_ReadCharFromString( text, &drawn, NULL );
 			if ( drawn == 1 ) {
@@ -3561,7 +3563,7 @@ static int TextField_CharLength( const char *text ) {
 static int TextField_PrevCharStart( const char *text, int pos ) {
 	const int start = TextField_ReadsUTF8() ? Q_UTF8_PrevCharStart( text, pos ) : pos - 1;
 
-	return ( pos - start == 2 && TextField_CharLength( text + start ) == 1 ) ? pos - 1 : start;
+	return ( pos - start > 1 && TextField_CharLength( text + start ) == 1 ) ? pos - 1 : start;
 }
 
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
@@ -3574,7 +3576,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 		buff[0] = 0;
 		DC->getCVarString(item->cvar, buff, sizeof(buff));
-		len = strlen(buff);	// (may be a few bytes over maxChars, see below)
+		len = strlen(buff);	// may be a few bytes over maxChars, see below
 		if ( key & K_CHAR_FLAG ) {
 			key &= ~K_CHAR_FLAG;
 
@@ -3661,8 +3663,8 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 					editPtr->paintOffset += seqLen;
 				}
 			}
-			// (the checks below are for keys: some bytes have the same numbers, like
-			// the cursor keys, which end the editing of this field)
+			// the checks below are for keys: some bytes have the same numbers, like
+			// the cursor keys, which end the editing of this field
 			return qtrue;
 
 		} else {
@@ -8852,7 +8854,7 @@ qboolean Item_Parse(int handle, itemDef_t *item) {
 
 static void Item_TextScroll_BuildLines ( itemDef_t* item )
 {
-	char text[4096];	// (translations in UTF-8 run to twice or three times the bytes)
+	char text[4096];	// translations in UTF-8 run to twice or three times the bytes
 
 #if 1
 
@@ -8913,7 +8915,7 @@ static void Item_TextScroll_BuildLines ( itemDef_t* item )
 				continue;	// unless it's a space at the start of a line, in which case ignore it.
 			}
 
-			// (copy the character's own bytes: UTF-8 takes up to four)
+			// add the whole character, however many bytes it has
 			{
 				const int iLineLen = strlen(sLineForDisplay);
 				if (iLineLen + iAdvanceCount < (int)sizeof(sLineForDisplay))

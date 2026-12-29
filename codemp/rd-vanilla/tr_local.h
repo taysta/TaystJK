@@ -1424,6 +1424,9 @@ void		R_InitFogTable( void );
 float		R_FogFactor( float s, float t );
 void		R_InitImages( void );
 void		R_DeleteTextures( void );
+#ifdef USE_FREETYPE
+void		R_Font_DeleteAtlasImages( void );
+#endif
 float		R_SumOfUsedImages( qboolean bUseFormat );
 void		R_InitSkins( void );
 skin_t		*R_GetSkinByHandle( qhandle_t hSkin );

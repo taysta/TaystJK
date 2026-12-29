@@ -895,9 +895,9 @@ static void IN_ProcessEvents( int eventTime )
 
 				if ( key == A_BACKSPACE )
 					Sys_QueEvent( 0, SE_CHAR, CTRL('h'), qfalse, 0, NULL);
-				// (AltGr is ctrl+alt on Windows, and types letters: Polish c-acute
+				// AltGr is ctrl+alt on Windows, and types letters: Polish c-acute
 				// must not be ctrl-c as well. Not kg.keys: a ctrl pressed in the same frame
-				// is still in the event queue)
+				// is still in the event queue
 				else if ( ( e.key.keysym.mod & KMOD_CTRL ) && !( e.key.keysym.mod & KMOD_ALT ) )
 				{
 					const SDL_Scancode scancode = e.key.keysym.scancode;

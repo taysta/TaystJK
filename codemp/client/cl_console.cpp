@@ -46,6 +46,7 @@ cvar_t		*con_height;
 cvar_t		*con_scale;
 cvar_t		*con_timestamps;
 cvar_t		*con_datetime;
+cvar_t		*con_useFont;
 
 #define	DEFAULT_CONSOLE_WIDTH	78
 
@@ -666,6 +667,8 @@ void Con_Init (void) {
 	con_scale = Cvar_Get ("con_scale", "1", CVAR_ARCHIVE_ND, "Scale console font");
 	con_timestamps = Cvar_Get ("con_timestamps", "2", CVAR_ARCHIVE_ND, "Display timestamps infront of console lines");
 	con_datetime = Cvar_Get ("con_datetime", "0", CVAR_ARCHIVE_ND, "Display human readable date/time in console");
+	con_useFont = Cvar_Get ("con_useFont", "1", CVAR_ARCHIVE_ND, "Console text: 0 = original character grid, 1 = grid plus fonts for characters it lacks, 2 = console font for everything");
+	Cvar_Get ("con_fontName", "ocr_a", CVAR_ARCHIVE_ND|CVAR_LATCH, "Console font: name or name@size");
 
 	Field_Clear( &g_consoleField );
 	g_consoleField.widthInChars = DEFAULT_CONSOLE_WIDTH;
@@ -857,35 +860,17 @@ How console text is drawn (con_useFont):
 */
 int Con_FontMode(void)
 {
-	static cvar_t* con_useFont = NULL;
-
-	if (!con_useFont)
-	{
-		con_useFont = Cvar_Get("con_useFont", "1", CVAR_ARCHIVE, "Console text: 0 = charset grid image only, 1 = the grid (as the outline font fonts/charsgrid_med.ttf when present) plus fonts for characters it lacks, 2 = the console font for everything");
-	}
-
 	if (re->Language_IsAsian() || con_useFont->integer >= 2)
 	{
 		return 2;
 	}
-	// (without a TTF font there is nothing to add to the grid)
+	// without a TTF font there is nothing to add to the grid
 	return (con_useFont->integer > 0 && CL_ReadsUTF8()) ? 1 : 0;
 }
 
 qboolean Con_UseFontSystem(void)
 {
 	return (qboolean)(Con_FontMode() == 2);
-}
-
-float Con_FontScale(int iFontIndex)
-{
-	// match ten glyph cells of the grid, same normalisation Raven used. The
-	// cells are spaced in horizontal virtual units, and the measured width
-	// already carries the renderer's aspect correction, so scale by xadjust:
-	// yadjust only agrees with it while cl_ratioFix corrects the aspect fully
-	const int iTenChars = re->Font_StrLenPixels("aaaaaaaaaa", iFontIndex, 1.0f);
-
-	return (iTenChars > 0) ? con.charWidth * 10.0f / iTenChars * con.xadjust : 1.0f;
 }
 
 // width in virtual units of text drawn with SCR_DrawFontString at that stretch
@@ -899,6 +884,23 @@ float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float f
 	return re->Font_StrLenPixels(psText, iFontIndex, fScale * 16.0f) * fStretch / 16.0f;
 }
 
+// scale at which ten letters are as wide as ten cells of the charset grid
+float Con_FontScale(int iFontIndex, float fCellWidth)
+{
+	const float fTenChars = Con_FontStrWidth("aaaaaaaaaa", iFontIndex, 1.0f, 1.0f);
+
+	return (fTenChars > 0.0f) ? fCellWidth * 10.0f / fTenChars : 1.0f;
+}
+
+static float Con_RowFontScale(int iFontIndex)
+{
+	return Con_FontScale(iFontIndex, con.charWidth * con.xadjust);
+}
+
+// A font's letters stand two of the 16 pixel rows of a cell lower than the
+// ones in the charset grid image
+#define GRID_FONT_RISE	( 2.0f / 16.0f )
+
 // Text in a font among text from the charset grid image (con_useFont 1 without
 // an outline version of the grid): the font is drawn as tall as the grid's
 // cells, raised so that both stand on the same line, and its letters are
@@ -908,7 +910,7 @@ void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, flo
 	const float fHeight = (float)re->Font_HeightPixels(iFontIndex, 1.0f);
 
 	*pfScale = (fHeight > 0.0f) ? fCellHeight / fHeight : 1.0f;
-	*pfRise = fCellHeight * 0.125f;	// (a font's baseline is about 1.05 of its size down, the grid's 15/16 of a cell)
+	*pfRise = fCellHeight * GRID_FONT_RISE;
 
 	const float fTenChars = Con_FontStrWidth("aaaaaaaaaa", iFontIndex, *pfScale, 1.0f);
 	*pfStretch = (fTenChars > 0.0f) ? fCellWidth * 10.0f / fTenChars : 1.0f;
@@ -918,22 +920,26 @@ void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, flo
 // in the game's codepage (Cyrillic, Polish...) needs a font
 qboolean Con_GridHasChar(byte ch)
 {
-	return (qboolean)(ch < 0x80 || CL_LegacyByteToUnicode(ch) == ch);
+	return (qboolean)(Q_isascii(ch) || CL_LegacyByteToUnicode(ch) == ch);
 }
 
 // Bytes of the character at the start of psText, iLen bytes long: a whole
-// emoji sequence (family, flag, skin tone) when the font draws it as one glyph
-int Field_ClusterEnd(const char *psBuffer, int iPos, int iLen);	// cl_keys.cpp
+// emoji sequence (family, flag, skin tone, keycap) when the font draws it as one
+// glyph. Read a text from its start: the renderer tells UTF-8 from codepage
+// characters by what comes before them as well.
 int Con_CharLength(const char *psText, int iLen, int iFontIndex)
 {
 	char	sSeq[64];
-	int		iAdvance;
+	int		iAdvance, iUTF8Advance;
 
-	if (!CL_ReadsUTF8())
-	{
-		return 1;
-	}
 	re->AnyLanguage_ReadCharFromString(psText, &iAdvance, NULL);
+	Q_UTF8_ReadCharFromString(psText, &iUTF8Advance);
+	const bool bCodepage = iAdvance != iUTF8Advance || (iAdvance == 1 && !Q_isascii(*psText));
+
+	if (iLen <= iAdvance || Q_isascii(psText[iAdvance]) || bCodepage || !CL_ReadsUTF8())
+	{
+		return iAdvance;
+	}
 	const int iEnd = Field_ClusterEnd(psText, 0, iLen);
 	if (iEnd <= iAdvance || iEnd >= (int)sizeof(sSeq))
 	{
@@ -942,16 +948,21 @@ int Con_CharLength(const char *psText, int iLen, int iFontIndex)
 
 	Q_strncpyz(sSeq, psText, iEnd + 1);
 	const float fWhole = Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f);
+	if (Q_isascii(*psText))
+	{
+		// a keycap is wider than the digit in it, but not than all its parts
+		const float fParts = Con_FontStrWidth(sSeq + iAdvance, iFontIndex, 1.0f, 1.0f);
+		sSeq[iAdvance] = '\0';
+		return (fWhole < fParts + Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f)) ? iEnd : iAdvance;
+	}
 	sSeq[iAdvance] = '\0';
+	// a font that lacks the sequence draws its parts side by side: at least two characters wide
 	return (fWhole < Con_FontStrWidth(sSeq, iFontIndex, 1.0f, 1.0f) * 1.5f) ? iEnd : iAdvance;
 }
 
-// whether all letters of a font are about as wide
 qboolean Con_FontIsMono(int iFontIndex)
 {
-	const float fNarrow = Con_FontStrWidth("i", iFontIndex, 1.0f, 1.0f);
-
-	return (qboolean)(Con_FontStrWidth("W", iFontIndex, 1.0f, 1.0f) < fNarrow * 1.25f);
+	return (qboolean)(Con_FontStrWidth("W", iFontIndex, 1.0f, 1.0f) <= Con_FontStrWidth("a", iFontIndex, 1.0f, 1.0f));
 }
 
 // How one character fits the columns of the console. Returns the
@@ -964,13 +975,13 @@ int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWi
 {
 	int iAdvance;
 	const unsigned int uiCode = Q_UTF8_ReadCharFromString(psChar, &iAdvance);
-	const qboolean bLetter = (qboolean)(uiCode < 0x2000 && iAdvance == (int)strlen(psChar));	// (else CJK, or a legacy double-byte code)
+	const qboolean bLetter = (qboolean)(uiCode < 0x2000 && iAdvance == (int)strlen(psChar));	// else CJK, or a legacy double-byte code
 	const float fStretch = bLetter ? fLetterStretch : 1.0f;
 	const float fWidth = Con_FontStrWidth(psChar, iFontIndex, fScale, fStretch);
 
 	*pfStretch = fStretch;
 	*pfOffset = 0.0f;
-	if (fWidth < fCellWidth * 0.1f)
+	if (fWidth < fCellWidth * 0.1f)	// next to no width: a combining mark
 	{
 		return 0;
 	}
@@ -992,7 +1003,7 @@ static qboolean Con_RowHasUTF8(const conChar_t* rowText, int iNumCells)
 {
 	for (int x = 0; x < iNumCells; x++)
 	{
-		if (rowText[x].f.character & 0x80)
+		if (!Q_isascii(rowText[x].f.character))
 		{
 			return qtrue;
 		}
@@ -1016,6 +1027,7 @@ iCellZeroX = real-pixel x of column 0.
 */
 static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int iCellZeroX, float fY, int iFontIndex, float fFontScale, qboolean bGridASCII)
 {
+	static char	sRow[CON_TEXTSIZE + 1];	// a row can be as long as the screen is wide
 	char	sSeq[64];
 	int		x = 0;			// byte cell being read from the buffer
 	int		iColumn = 0;	// visual column being drawn: single bytes always
@@ -1032,13 +1044,20 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 		Con_GridFontLayout(iFontIndex, fCellVirtual, con.charHeight * con.yadjust, &fFontScale, &fLetterStretch, &fRise);
 	}
 
+	for (int i = 0; i < iNumCells; i++)
+	{
+		sRow[i] = rowText[i].f.character;
+	}
+	sRow[iNumCells] = '\0';
+
 	while (x < iNumCells)
 	{
 		if (rowText[x].f.character == ' ')
 		{
 			// tables are padded by the byte: after a gap, go on in the column
 			// that byte has always had, or characters of several bytes would
-			// pull the rest of their row to the left
+			// pull the rest of their row to the left. Mods pad with ASCII spaces:
+			// Unicode ones are drawn like any other character
 			const int iGapStart = x;
 			while (x < iNumCells && rowText[x].f.character == ' ')
 			{
@@ -1052,26 +1071,8 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 			iColumn = x;	// the same for a table with lines between its columns
 		}
 
-		int iSeqLen = 1;
-		sSeq[0] = rowText[x].f.character;
-
-		if (sSeq[0] & 0x80)
-		{
-			// Let the renderer distinguish UTF-8 from legacy Asian encodings.
-			int available = 0;
-			while (available < (int)sizeof(sSeq) - 1 && x + available < iNumCells && (rowText[x + available].f.character & 0x80)) {
-				sSeq[available] = rowText[x + available].f.character;
-				available++;
-			}
-			sSeq[available] = '\0';
-			re->AnyLanguage_ReadCharFromString(sSeq, &iSeqLen, NULL);
-			if (iSeqLen > 2)
-			{
-				iSeqLen = Con_CharLength(sSeq, available, iFontIndex);
-			}
-		}
-
-		sSeq[iSeqLen] = '\0';
+		const int iSeqLen = Con_CharLength(sRow + x, iNumCells - x, iFontIndex);
+		Q_strncpyz(sSeq, sRow + x, iSeqLen + 1);
 
 		if (bGridASCII && iSeqLen == 1 && Con_GridHasChar(sSeq[0]))
 		{
@@ -1097,7 +1098,7 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 		SCR_DrawFontString(
 			con.xadjust * (float)(iCellZeroX + iColumn * con.charWidth) + fOffset,
 			con.yadjust * fY - fRise,
-			sSeq, g_color_table[rowText[x].f.color], iFontIndex, -1, fFontScale, fStretch);
+			sSeq, g_color_table[rowText[x].f.color], iFontIndex, -1, fFontScale, fStretch, qfalse);
 		iGridColor = -1;	// the font system leaves its own colour set
 		iColumn += iCols;
 
@@ -1177,7 +1178,7 @@ void Con_DrawNotify (void)
 	int iPixelHeightToAdvance = 0;
 	if (Con_UseFontSystem())
 	{
-		fFontScale = Con_FontScale(iFontIndex);
+		fFontScale = Con_RowFontScale(iFontIndex);
 		iPixelHeightToAdvance = 2+(1.3/con.yadjust) * re->Font_HeightPixels(iFontIndex, fFontScale);
 	}
 
@@ -1220,14 +1221,14 @@ void Con_DrawNotify (void)
 		else if (Con_FontMode() == 1 && cls.gridFont)
 		{
 			// the grid's own typeface as an outline font: same cells, full resolution
-			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, cls.gridFont, Con_FontScale(cls.gridFont), qfalse);
+			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, cls.gridFont, Con_RowFontScale(cls.gridFont), qfalse);
 			currentColor = -1;
 
 			v += con.charHeight;
 		}
 		else if (Con_FontMode() == 1 && Con_RowHasUTF8(text, lineLimit))
 		{
-			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, iFontIndex, Con_FontScale(iFontIndex), qtrue);
+			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, iFontIndex, Con_RowFontScale(iFontIndex), qtrue);
 			currentColor = -1;
 
 			v += con.charHeight;
@@ -1395,7 +1396,7 @@ void Con_DrawSolidConsole( float frac ) {
 	int iPixelHeightToAdvance = con.charHeight;
 	if (Con_UseFontSystem())
 	{
-		fFontScale = Con_FontScale(iFontIndex);
+		fFontScale = Con_RowFontScale(iFontIndex);
 		iPixelHeightToAdvance = 2+(1.3/con.yadjust) * re->Font_HeightPixels(iFontIndex, fFontScale);
 	}
 
@@ -1421,12 +1422,12 @@ void Con_DrawSolidConsole( float frac ) {
 		}
 		else if (Con_FontMode() == 1 && cls.gridFont)
 		{
-			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, cls.gridFont, Con_FontScale(cls.gridFont), qfalse);
+			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, cls.gridFont, Con_RowFontScale(cls.gridFont), qfalse);
 			currentColor = -1;
 		}
 		else if (Con_FontMode() == 1 && Con_RowHasUTF8(text, con.linewidth + 1))
 		{
-			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, iFontIndex, Con_FontScale(iFontIndex), qtrue);
+			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, iFontIndex, Con_RowFontScale(iFontIndex), qtrue);
 			currentColor = -1;
 		}
 		else
