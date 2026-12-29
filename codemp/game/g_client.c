@@ -2128,7 +2128,7 @@ static void CheckDuplicateName(int clientNum) {
 		// assuming a number will be 2 digits in length
 		// format will be like "%s ^7[%d]"
 
-		if (len > 28) netname[28] = 0;
+		if (len > 28) netname[Q_UTF8_CharStart(netname, 28)] = 0;	// not in the middle of a character
 		do {
 			// move the new name to the buffer, since we shouldn't read and write in same location
 			Com_sprintf(bufname, MAX_NETNAME, "%s^7[%d]", netname, num);
