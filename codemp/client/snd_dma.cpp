@@ -207,7 +207,6 @@ typedef struct
 
 	// For Open AL
 	bool	bProcessed;
-	bool	bRelative;
 } loopSound_t;
 
 #define	MAX_LOOP_SOUNDS		32
@@ -313,6 +312,7 @@ void UnloadEALFile();
 void UpdateEAXListener();
 void UpdateEAXBuffer(channel_t *ch);
 void EALFileInit(const char *level);
+static void ResetEAXSends();
 float CalcDistance(EMPOINT A, EMPOINT B);
 
 static const char *S_GetCurrentMapName()
@@ -1079,6 +1079,7 @@ void S_BeginRegistration( void )
 		{
 			s_FXSlotInfo[i].lEnvID = -1;
 		}
+		ResetEAXSends();
 	}
 #endif
 
@@ -2799,7 +2800,19 @@ void S_Respatialize( int entityNum, const vec3_t head, matrix3_t axis, int inwat
 				}
 				else
 				{
+					const long lastUpdate = s_lLastEnvUpdate;
 					UpdateEAXListener();
+
+					// The reverb depends on the listener's room too, also for sounds that stay in place
+					if (s_lLastEnvUpdate != lastUpdate)
+					{
+						ch = s_channels + 1;
+						for (i = 1; i < s_numChannels; i++, ch++)
+						{
+							if (ch->bPlaying)
+								UpdateEAXBuffer(ch);
+						}
+					}
 				}
 			}
 		}
@@ -3493,7 +3506,7 @@ void UpdateLoopingSounds()
 						&& (loop->origin[2] == listener_pos[1]) )
 					{
 						// Assume that this sound is head relative
-						if (!loop->bRelative)
+						if (!ch->fixed_origin)
 						{
 							// Set position to 0,0,0 and turn on Head Relative Mode
 							float pos[3];
@@ -3503,7 +3516,8 @@ void UpdateLoopingSounds()
 
 							alSourcefv(s_channels[i].alSource, AL_POSITION, pos);
 							alSourcei(s_channels[i].alSource, AL_SOURCE_RELATIVE, AL_TRUE);
-							loop->bRelative = true;
+							ch->fixed_origin = qtrue;
+							VectorClear(ch->origin);
 						}
 
 						// Make sure Gain is set correctly
@@ -3560,6 +3574,12 @@ void UpdateLoopingSounds()
 					pos[1] = loop->origin[2];
 					pos[2] = -loop->origin[1];
 					alSourcefv(s_channels[i].alSource, AL_POSITION, pos);
+					if (ch->fixed_origin)
+					{
+						// Was at the listener until now
+						alSourcei(s_channels[i].alSource, AL_SOURCE_RELATIVE, AL_FALSE);
+						ch->fixed_origin = qfalse;
+					}
 
 					ch->master_vol = loop->volume;
 					alSourcef(s_channels[i].alSource, AL_GAIN, ((float)(ch->master_vol) * s_volume->value * volume->value) / 255.f);
@@ -3612,7 +3632,7 @@ void UpdateLoopingSounds()
 						&& (loop->origin[2] == listener_pos[1]) )
 			{
 				// Assume that this sound is head relative
-				loop->bRelative = true;
+				ch->fixed_origin = qtrue;
 				ch->origin[0] = 0.f;
 				ch->origin[1] = 0.f;
 				ch->origin[2] = 0.f;
@@ -3622,10 +3642,9 @@ void UpdateLoopingSounds()
 				ch->origin[0] = loop->origin[0];
 				ch->origin[1] = loop->origin[1];
 				ch->origin[2] = loop->origin[2];
-				loop->bRelative = false;
+				ch->fixed_origin = qfalse;
 			}
 
-			ch->fixed_origin = (qboolean)loop->bRelative;
 			pos[0] = ch->origin[0];
 			pos[1] = ch->origin[2];
 			pos[2] = -ch->origin[1];
@@ -5935,6 +5954,44 @@ void UnloadEALFile()
 	return;
 }
 
+// Every source sends to the listener's reverb, and UpdateEAXBuffer adds the one of its own room. This is the default of
+// EAX 4.0, but OpenAL Soft has slot 0 instead of the primary one.
+static void ResetEAXSends()
+{
+	if (!s_bEAX)
+		return;
+
+	EAXACTIVEFXSLOTS slots;
+	slots.guidActiveFXSlots[0] = EAX_NULL_GUID;
+	slots.guidActiveFXSlots[1] = EAX_PrimaryFXSlotID;
+
+	s_eaxSet(&EAXPROPERTYID_EAX40_Context, EAXCONTEXT_PRIMARYFXSLOTID, 0, (ALvoid *)&EAXPROPERTYID_EAX40_FXSlot0, sizeof(GUID));
+	for (int i = 1; i < s_numChannels; i++)
+	{
+		s_channels[i].lSlotID = -1;
+		s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, s_channels[i].alSource, &slots, sizeof(slots));
+	}
+}
+
+// Position of a source in the left-handed system of EAGLE
+static void GetEAXSourcePosition(const channel_t *ch, EMPOINT *point)
+{
+	if (ch->bLooping ? ch->fixed_origin : (!ch->fixed_origin && ch->entnum == listener_number))
+	{
+		// At the listener. Converting from Open AL ... invert Z
+		point->fX = listener_pos[0];
+		point->fY = listener_pos[1];
+		point->fZ = -listener_pos[2];
+		return;
+	}
+
+	// Converting from Quake ... swap Y and Z
+	const float *origin = ch->fixed_origin || ch->bLooping ? ch->origin : s_entityPosition[ch->entnum];
+	point->fX = origin[0];
+	point->fY = origin[2];
+	point->fZ = origin[1];
+}
+
 /*
 	Updates the current EAX Reverb setting, based on the location of the listener
 */
@@ -6170,40 +6227,13 @@ void UpdateEAXListener()
 							ch = s_channels + 1;
 							for (k = 1; k < s_numChannels; k++, ch++)
 							{
-								if (ch->fixed_origin)
-								{
-									// Converting from Quake -> DS3D (for EAGLE) ... swap Y and Z
-									EMSourcePoint.fX = ch->origin[0];
-									EMSourcePoint.fY = ch->origin[2];
-									EMSourcePoint.fZ = ch->origin[1];
-								}
-								else
-								{
-									if (ch->entnum == listener_number)
-									{
-										// Source at same position as listener
-										// Probably won't be any Occlusion / Obstruction effect -- unless the listener is underwater
-										// Converting from Open AL -> DS3D (for EAGLE) ... invert Z
-										EMSourcePoint.fX = listener_pos[0];
-										EMSourcePoint.fY = listener_pos[1];
-										EMSourcePoint.fZ = -listener_pos[2];
-									}
-									else
-									{
-										// Get position of Entity
-										// Converting from Quake -> DS3D (for EAGLE) ... swap Y and Z
-										const float *origin = ch->bLooping ? ch->origin : s_entityPosition[ch->entnum];
-										EMSourcePoint.fX = origin[0];
-										EMSourcePoint.fY = origin[2];
-										EMSourcePoint.fZ = origin[1];
-									}
-								}
+								GetEAXSourcePosition(ch, &EMSourcePoint);
 
 								// Get Source Environment point
 								if (s_lpEAXManager->GetListenerDynamicAttributes(0, &EMSourcePoint, &lSourceID, 0)!=EM_OK)
 									Com_DPrintf("Failed to get environment zone for Source\n");
 
-								if (lSourceID == i)
+								if (lSourceID == ReverbData[j].lEnvID)
 								{
 									if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, ch->alSource, (void*)&(s_FXSlotInfo[i].FXSlotGuid), sizeof(GUID))!=AL_NO_ERROR)
 									{
@@ -6399,7 +6429,7 @@ void UpdateEAXBuffer(channel_t *ch)
 	EAXOBSTRUCTIONPROPERTIES eaxOBProp;
 	EAXOCCLUSIONPROPERTIES eaxOCProp;
 	int i;
-	int32_t lSourceID;
+	int32_t lSourceID = -1;
 
 	// If EAX Manager is not initialized, or there is no EAX support, or the listener
 	// is underwater, return
@@ -6410,43 +6440,7 @@ void UpdateEAXBuffer(channel_t *ch)
 	// EAX Manager)
 	eaxOCProp.flOcclusionDirectRatio = EAXSOURCE_DEFAULTOCCLUSIONDIRECTRATIO;
 
-	// Convert Source co-ordinate to left-handed system
-	if (ch->fixed_origin)
-	{
-		// Converting from Quake -> DS3D (for EAGLE) ... swap Y and Z
-		EMSourcePoint.fX = ch->origin[0];
-		EMSourcePoint.fY = ch->origin[2];
-		EMSourcePoint.fZ = ch->origin[1];
-	}
-	else
-	{
-		if (ch->entnum == listener_number)
-		{
-			// Source at same position as listener
-			// Probably won't be any Occlusion / Obstruction effect -- unless the listener is underwater
-			// Converting from Open AL -> DS3D (for EAGLE) ... invert Z
-			EMSourcePoint.fX = listener_pos[0];
-			EMSourcePoint.fY = listener_pos[1];
-			EMSourcePoint.fZ = -listener_pos[2];
-		}
-		else
-		{
-			// Get position of Entity
-			// Converting from Quake -> DS3D (for EAGLE) ... swap Y and Z
-			if (ch->bLooping)
-			{
-				EMSourcePoint.fX = ch->origin[0];
-				EMSourcePoint.fY = ch->origin[2];
-				EMSourcePoint.fZ = ch->origin[1];
-			}
-			else
-			{
-				EMSourcePoint.fX = s_entityPosition[ch->entnum][0];
-				EMSourcePoint.fY = s_entityPosition[ch->entnum][2];
-				EMSourcePoint.fZ = s_entityPosition[ch->entnum][1];
-			}
-		}
-	}
+	GetEAXSourcePosition(ch, &EMSourcePoint);
 
 	int32_t lExclusion;
 
@@ -6471,6 +6465,13 @@ void UpdateEAXBuffer(channel_t *ch)
 				break;
 			}
 		}
+
+		// No reverb for this environment, so leave the one of the last environment
+		if (i == s_NumFXSlots && s_lpEnvTable && ch->lSlotID != -1)
+		{
+			s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_ACTIVEFXSLOTID, ch->alSource, (void*)&EAX_NULL_GUID, sizeof(GUID));
+			ch->lSlotID = -1;
+		}
 	}
 	else
 	{
@@ -6478,8 +6479,7 @@ void UpdateEAXBuffer(channel_t *ch)
 	}
 
 	// Add some Exclusion to sounds that are not located in the Listener's environment
-	// (lSlotID is -1 while no slot renders the source's environment)
-	if (ch->lSlotID >= 0 && s_FXSlotInfo[ch->lSlotID].lEnvID == s_EnvironmentID)
+	if (lSourceID == s_EnvironmentID)
 	{
 		lExclusion = 0;
 		if (s_eaxSet(&EAXPROPERTYID_EAX40_Source, EAXSOURCE_EXCLUSION, ch->alSource, &lExclusion, sizeof(lExclusion))!=AL_NO_ERROR)
