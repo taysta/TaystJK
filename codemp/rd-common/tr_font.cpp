@@ -3389,6 +3389,9 @@ float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const 
 				: (float)curfont->GetLetterHorizAdvance(uiLetter);
 
 			float fValue = iPixelAdvance * ((uiLetter > (unsigned)g_iNonScaledCharRange) ? fScaleAsian : fScale);
+			if ( curfont->mbRoundCalcs ) {
+				fValue = Round( fValue );	// before the aspect correction, as when drawing
+			}
 
 			if ( r_aspectCorrectFonts->integer == 1 || cl_ratioFix->integer == 1 ) {
 				fValue *= tr.widthRatioCoef;
@@ -3398,11 +3401,9 @@ float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const 
 					fValue * tr.widthRatioCoef
 				);
 			}
-			thisLineWidth += curfont->mbRoundCalcs
-				? roundf( fValue )
-				: (r_aspectCorrectFonts->integer == 2)
-					? ceilf( fValue )
-					: fValue;
+			thisLineWidth += (r_aspectCorrectFonts->integer == 2)
+				? ceilf( fValue )
+				: fValue;
 			if ( thisLineWidth > maxLineWidth ) {
 				maxLineWidth = thisLineWidth;
 			}
@@ -3671,7 +3672,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 			break;
 		case 32:						// Space
 			pLetter = curfont->GetLetter(' ');
-			fx += (curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fScale) : pLetter->horizAdvance * fScale * tr.widthRatioCoef) * fStretch;
+			fx += (curfont->mbRoundCalcs ? Round(pLetter->horizAdvance * fScale) : pLetter->horizAdvance * fScale) * tr.widthRatioCoef * fStretch;
 
 			bNextTextWouldOverflow = ( iMaxPixelWidth != -1 && ((fx-fox) > (float)iMaxPixelWidth) ) ? qtrue : qfalse; // yeuch
 			break;
@@ -3754,9 +3755,13 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 					}
 				}
 #endif
+				// (GetLetter has already corrected the width of the scaled ones, but not of
+				// the fallback fonts' letters)
+				const float fWidth = curfont->IsScaledSBCSGlyph(pLetter) ? Round(pLetter->width * fThisScale) : pLetter->width * fThisScale * tr.widthRatioCoef;
+
 				RE_StretchPic(fx + (curfont->mbRoundCalcs ? Round(pLetter->horizOffset * fThisScale) : pLetter->horizOffset * fThisScale) * fStretch, // float x
 								(uiLetter > (unsigned)g_iNonScaledCharRange) ? fy - fAsianYAdjust : fy,	// float y
-								(curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale) : pLetter->width * fThisScale * tr.widthRatioCoef) * fStretch,	// float w
+								fWidth * fStretch,	// float w
 								curfont->mbRoundCalcs ? Round(pLetter->height * fThisScale) : pLetter->height * fThisScale, // float h
 								pLetter->s,						// float s1
 								pLetter->t,						// float t1
