@@ -3526,12 +3526,46 @@ void Item_TextField_Paste( itemDef_t *item ) {
 	// send as if typed, so insert / overstrike works properly
 	pasteLen = strlen( buff );
 	for ( i = 0; i < pasteLen; i++ ) {
-		Item_TextField_HandleKey( item, buff[i]|K_CHAR_FLAG );
+		Item_TextField_HandleKey(item, ((unsigned char*)buff)[i] | K_CHAR_FLAG);
 	}
 }
 #endif
 
 extern qboolean Item_HandleAccept(itemDef_t * item);
+// Text is only UTF-8 when the renderer reads it that way, which takes a TTF/OTF
+// font. Otherwise every byte in an edit field is a character of its own.
+// An engine without UTF-8 never reads four bytes as one character, so asking it
+// for one works with every engine and needs no new API.
+static qboolean TextField_ReadsUTF8( void ) {
+	int advance = 1;
+
+	DC->AnyLanguage_ReadCharFromString( "\xF0\x9F\x98\x80", &advance, NULL );	// U+1F600
+	return (qboolean)( advance == 4 );
+}
+
+static int TextField_CharLength( const char *text ) {
+	int advance = 1;
+
+	if ( TextField_ReadsUTF8() ) {
+		Q_UTF8_ReadCharFromString( text, &advance );
+		if ( advance > 1 && Q_UTF8_IsCodepageText( text, 0 ) ) {	// or several codepage characters, that the renderer tells apart
+			int drawn = advance;
+
+			DC->AnyLanguage_ReadCharFromString( text, &drawn, NULL );
+			if ( drawn == 1 ) {
+				advance = 1;
+			}
+		}
+	}
+	return advance;
+}
+
+static int TextField_PrevCharStart( const char *text, int pos ) {
+	const int start = TextField_ReadsUTF8() ? Q_UTF8_PrevCharStart( text, pos ) : pos - 1;
+
+	return ( pos - start > 1 && TextField_CharLength( text + start ) == 1 ) ? pos - 1 : start;
+}
+
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 	char buff[2048];
 	int len;
@@ -3542,10 +3576,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 		buff[0] = 0;
 		DC->getCVarString(item->cvar, buff, sizeof(buff));
-		len = strlen(buff);
-		if (editPtr->maxChars && len > editPtr->maxChars) {
-			len = editPtr->maxChars;
-		}
+		len = strlen(buff);	// may be a few bytes over maxChars, see below
 		if ( key & K_CHAR_FLAG ) {
 			key &= ~K_CHAR_FLAG;
 
@@ -3558,10 +3589,11 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 			if (key == 'h' - 'a' + 1 )	{	// ctrl-h is backspace
 				if ( item->cursorPos > 0 ) {
-					memmove( &buff[item->cursorPos - 1], &buff[item->cursorPos], len + 1 - item->cursorPos);
-					item->cursorPos--;
+					int iStart = TextField_PrevCharStart(buff, item->cursorPos);
+					memmove(&buff[iStart], &buff[item->cursorPos], len + 1 - item->cursorPos);
+					item->cursorPos = iStart;
 					if (item->cursorPos < editPtr->paintOffset) {
-						editPtr->paintOffset--;
+						editPtr->paintOffset = item->cursorPos;
 					}
 				}
 				DC->setCVar(item->cvar, buff);
@@ -3569,7 +3601,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			}
 
 			//
-			// ignore any non printable chars
+			// ignore any non printable chars (UTF-8 bytes >= 0x80 are welcome)
 			//
 			if ( key < 32 || !item->cvar) {
 			    return qtrue;
@@ -3581,43 +3613,66 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 				}
 			}
 
+			{
+				char	seq[4];
+				int		seqLen = 1;
+
+				if (key > 0xFF) {
+					// a full unicode codepoint (eg from clipboard paste):
+					// store it as UTF-8 like everything else in the game...
+					seqLen = Q_UTF8_Encode((unsigned int)key, seq);
+				}
+				else {
+					seq[0] = (char)key;
+				}
+
+				if (len + ((seqLen == 1 && TextField_ReadsUTF8()) ? Q_UTF8_LengthFromLeadByte((byte)seq[0]) : seqLen) > MAX_EDITFIELD - 1) {
+					return qtrue;	// hard capacity cap
+				}
+
 			if (!DC->getOverstrikeMode()) {
-				if (( len == MAX_EDITFIELD - 1 ) || (editPtr->maxChars && len >= editPtr->maxChars)) {
+					// soft maxChars may only be exceeded by continuation bytes,
+					// so multi-byte characters are never cut in half...
+					if (editPtr->maxChars && len + seqLen > editPtr->maxChars &&
+						!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
-				memmove( &buff[item->cursorPos + 1], &buff[item->cursorPos], len + 1 - item->cursorPos );
 			} else {
-				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars) {
+				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars &&
+					!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
 					return qtrue;
 				}
+					// UTF-8 aware overstrike: a lead byte or whole codepoint consumes
+					// the codepoint under the cursor, continuation bytes just insert...
+					if (buff[item->cursorPos] &&
+						!(seqLen == 1 && TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte((byte)seq[0]) && Q_UTF8_CharUnfinished(buff, item->cursorPos))) {
+						int oldLen = 1;
+						oldLen = TextField_CharLength(&buff[item->cursorPos]);
+						memmove(&buff[item->cursorPos], &buff[item->cursorPos + oldLen], len - item->cursorPos - oldLen + 1);
+						len -= oldLen;
+					}
 			}
 
-			buff[item->cursorPos] = key;
-
-			//rww - nul-terminate!
-			if (item->cursorPos+1 < 2048)
-			{
-				buff[item->cursorPos+1] = 0;
-			}
-			else
-			{
-				buff[item->cursorPos] = 0;
-			}
+				memmove(&buff[item->cursorPos + seqLen], &buff[item->cursorPos], len + 1 - item->cursorPos);
+				memcpy(&buff[item->cursorPos], seq, seqLen);
 
 			DC->setCVar(item->cvar, buff);
 
-			if (item->cursorPos < len + 1) {
-				item->cursorPos++;
+				item->cursorPos += seqLen;
 				if (editPtr->maxPaintChars && item->cursorPos > editPtr->maxPaintChars) {
-					editPtr->paintOffset++;
+					editPtr->paintOffset += seqLen;
 				}
 			}
+			// the checks below are for keys: some bytes have the same numbers, like
+			// the cursor keys, which end the editing of this field
+			return qtrue;
 
 		} else {
 
 			if ( key == A_DELETE || key == A_KP_PERIOD ) {
 				if ( item->cursorPos < len ) {
-					memmove( buff + item->cursorPos, buff + item->cursorPos + 1, len - item->cursorPos);
+					const int seqLen = TextField_CharLength(&buff[item->cursorPos]);
+					memmove(buff + item->cursorPos, buff + item->cursorPos + seqLen, len - item->cursorPos - seqLen + 1);
 					DC->setCVar(item->cvar, buff);
 				}
 				return qtrue;
@@ -3625,13 +3680,12 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
 			if ( key == A_CURSOR_RIGHT || key == A_KP_6 )
 			{
-				if (editPtr->maxPaintChars && item->cursorPos >= editPtr->maxPaintChars && item->cursorPos < len) {
-					item->cursorPos++;
-					editPtr->paintOffset++;
-					return qtrue;
-				}
 				if (item->cursorPos < len) {
-					item->cursorPos++;
+					const int seqLen = TextField_CharLength(&buff[item->cursorPos]);
+					if (editPtr->maxPaintChars && item->cursorPos >= editPtr->maxPaintChars) {
+						editPtr->paintOffset += seqLen;
+				}
+					item->cursorPos += seqLen;
 				}
 				return qtrue;
 			}
@@ -3639,10 +3693,10 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			if ( key == A_CURSOR_LEFT || key == A_KP_4 )
 			{
 				if ( item->cursorPos > 0 ) {
-					item->cursorPos--;
+					item->cursorPos = TextField_PrevCharStart(buff, item->cursorPos);
 				}
 				if (item->cursorPos < editPtr->paintOffset) {
-					editPtr->paintOffset--;
+					editPtr->paintOffset = item->cursorPos;
 				}
 				return qtrue;
 			}
@@ -3662,6 +3716,12 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			}
 
 			if ( key == A_INSERT || key == A_KP_0 ) {
+#ifdef UI_BUILD
+				if ( trap->Key_IsDown( A_SHIFT ) || trap->Key_IsDown( A_SHIFT2 ) ) {	// shift-insert is paste
+					Item_TextField_Paste( item );
+					return qtrue;
+				}
+#endif
 				DC->setOverstrikeMode(!DC->getOverstrikeMode());
 				return qtrue;
 			}
@@ -4606,9 +4666,9 @@ void Item_TextColor(itemDef_t *item, vec4_t *newColor) {
 }
 
 void Item_Text_AutoWrapped_Paint(itemDef_t *item) {
-	char text[2048];
+	char text[4096];
 	const char *p, *textPtr, *newLinePtr;
-	char buff[2048];
+	char buff[4096];
 	int height, len, textWidth, newLine, newLineWidth;	//int width;
 	float y;
 	vec4_t color;
@@ -8794,7 +8854,7 @@ qboolean Item_Parse(int handle, itemDef_t *item) {
 
 static void Item_TextScroll_BuildLines ( itemDef_t* item )
 {
-	char text[2048];
+	char text[4096];	// translations in UTF-8 run to twice or three times the bytes
 
 #if 1
 
@@ -8855,13 +8915,14 @@ static void Item_TextScroll_BuildLines ( itemDef_t* item )
 				continue;	// unless it's a space at the start of a line, in which case ignore it.
 			}
 
-			if (uiLetter > 255)
+			// add the whole character, however many bytes it has
 			{
-				Q_strcat(sLineForDisplay, sizeof(sLineForDisplay),va("%c%c",uiLetter >> 8, uiLetter & 0xFF));
-			}
-			else
-			{
-				Q_strcat(sLineForDisplay, sizeof(sLineForDisplay),va("%c",uiLetter & 0xFF));
+				const int iLineLen = strlen(sLineForDisplay);
+				if (iLineLen + iAdvanceCount < (int)sizeof(sLineForDisplay))
+				{
+					memcpy(&sLineForDisplay[iLineLen], psLastGood_s, iAdvanceCount);
+					sLineForDisplay[iLineLen + iAdvanceCount] = '\0';
+				}
 			}
 
 			if (uiLetter == '\n')

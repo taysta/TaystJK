@@ -359,6 +359,7 @@ typedef struct clientStatic_s {
 	qhandle_t	whiteShader;
 	qhandle_t	consoleShader;
 	int			consoleFont;
+	int			gridFont;			// outline version of the charset grid, for the console and the chat input line; 0 if there is none
 
 	// Cursor
 	qboolean	cursorActive;
@@ -541,6 +542,9 @@ void CL_ClearPing( int n );
 int CL_GetPingQueueCount( void );
 
 void CL_InitRef( void );
+qboolean CL_ReadsUTF8( void );
+unsigned int CL_LegacyByteToUnicode( byte ch );
+unsigned int CL_AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceCount, qboolean *pbIsTrailingPunctuation );
 
 int CL_ServerStatus( const char *serverAddress, char *serverStatusString, int maxLen );
 
@@ -630,6 +634,17 @@ void Con_SetFrac(const float conFrac);
 void Con_Copy(void);
 void Con_CopyLink(void);
 
+// text in fonts on the console's grid
+int Con_FontMode(void);
+float Con_FontScale(int iFontIndex, float fCellWidth);
+float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float fStretch);
+void Con_GridFontLayout(int iFontIndex, float fCellWidth, float fCellHeight, float *pfScale, float *pfStretch, float *pfRise);
+qboolean Con_GridHasChar(byte ch);
+qboolean Con_FontIsMono(int iFontIndex);
+int Con_CharLength(const char *psText, int iLen, int iFontIndex);
+int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWidth, float fLetterStretch, float *pfStretch, float *pfOffset);
+int Field_ClusterEnd(const char *psBuffer, int iPos, int iLen);
+
 #ifdef _WIN32
 extern qboolean con_alert;
 #endif
@@ -654,6 +669,7 @@ void	SCR_DrawStringExt2(float x, float y, float charWidth, float charHeight, con
 void	SCR_DrawBigStringColor( int x, int y, const char *s, vec4_t color, qboolean noColorEscape );	// ignores embedded color control characters
 void	SCR_DrawSmallStringExt( int x, int y, const char *string, float *setColor, qboolean forceColor, qboolean noColorEscape );
 void	SCR_DrawSmallChar( int x, int y, int ch );
+void	SCR_DrawFontString( float x, float y, const char *text, const float *rgba, int font, int iCharLimit, float scale, float stretch, qboolean shadow );	// virtual 640x480 units, fractions kept
 
 
 //
