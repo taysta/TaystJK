@@ -919,6 +919,13 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 					*pbIsTrailingPunctuation = Taiwanese_IsTrailingPunctuation( uiLetter ) ? qtrue : qfalse;
 				}
 
+				// the full-width space has no place in the glyph pages: with a font for
+				// Unicode text it is a blank, without one it looks as it always did
+				//
+				if (uiLetter == ((BIG5_HIBYTE_START0<<8)|BIG5_LOBYTE_LOBOUND0) && RE_Font_ReadsUTF8())
+				{
+					return 0x3000;
+				}
 				return uiLetter;
 			}
 		}
