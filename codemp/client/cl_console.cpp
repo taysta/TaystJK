@@ -400,7 +400,7 @@ static void Con_Resize(int rowwidth)
 
 				if (i == lineLen) {
 					// Erase remaining chars in case newline wrapped
-					for (; j < con.rowwidth - 1; j++)
+					for (; j < con.rowwidth; j++)
 						con.text[newline + j] = CON_BLANK;
 
 					ni++;
