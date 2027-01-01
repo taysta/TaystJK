@@ -1818,6 +1818,12 @@ void CL_KeyEvent (int key, qboolean down, unsigned time) {
 		CL_KeyUpEvent( key, time );
 }
 
+// UI modules take the low byte of a character for their text fields, and then go on to
+// compare all of it with the cursor and mouse keys. Bytes of UTF-8 letters can have the
+// number of such a key, which makes the field lose the focus. With this bit they are
+// above MAX_KEYS, and the low byte stays the same.
+#define CHAR_NOT_A_KEY	0x100
+
 /*
 ===================
 CL_CharEvent
@@ -1830,9 +1836,11 @@ void CL_CharEvent( int key ) {
 	if ( key == 127 )
 		return;
 
+	const int uiKey = ( !Q_isascii( key ) && CL_ReadsUTF8() ) ? key|CHAR_NOT_A_KEY : key;
+
 	// distribute the key down event to the appropriate handler
 		 if ( Key_GetCatcher() & KEYCATCH_CONSOLE )		Field_CharEvent( &g_consoleField, key );
-	else if ( Key_GetCatcher() & KEYCATCH_UI )			UIVM_KeyEvent( key|K_CHAR_FLAG, qtrue );
+	else if ( Key_GetCatcher() & KEYCATCH_UI )			UIVM_KeyEvent( uiKey|K_CHAR_FLAG, qtrue );
 	else if ( Key_GetCatcher() & KEYCATCH_CGAME )		CGVM_KeyEvent( key|K_CHAR_FLAG, qtrue );
 	else if ( Key_GetCatcher() & KEYCATCH_MESSAGE )		Field_CharEvent( &chatField, key );
 	else if ( cls.state == CA_DISCONNECTED )			Field_CharEvent( &g_consoleField, key );
