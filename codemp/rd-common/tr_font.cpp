@@ -532,6 +532,161 @@ static bool Font_UTF8RunAhead( const byte *psString )
 	return iSequences > 0;
 }
 
+// Chinese, Taiwanese and Thai text in the game's own codepages against UTF-8 text in the
+// same game. Every byte of those codepages above 0x7F is at least 0xA1, while most UTF-8
+// letters have a byte from 0x80 to 0xA0 in them.
+//
+enum textEncoding_t
+{
+	TEXT_UNSURE,	// reads well as either
+	TEXT_ACCENTED,	// unsure, but would be accented Latin letters in UTF-8
+	TEXT_CODEPAGE,
+	TEXT_UTF8
+};
+
+// Judges the characters up to the next ASCII one, *ppsEnd gets where that is.
+//
+static textEncoding_t Font_RunEncoding( const byte *psString, const byte **ppsEnd )
+{
+	textEncoding_t eEncoding = TEXT_UNSURE;
+	bool bUTF8Byte = false;	// has a byte that the codepages don't have
+	bool bValid = true;
+	bool bAccented = true;	// U+00C0 to U+017F
+	bool bCyrillic = true;	// U+0410 to U+043F
+	bool bVowel = false;	// Cyrillic a, e, i or o
+	int iLetters = 0;
+
+	while (!Q_isascii( *psString ))
+	{
+		int iAdvance = 1;
+		const unsigned int uiCode = Q_UTF8_ReadCharFromString( (const char *)psString, &iAdvance );
+		if (iAdvance == 1 && bValid)
+		{
+			// a message that was cut off inside its last character is still UTF-8
+			//
+			bValid = bUTF8Byte && (int)strlen( (const char *)psString ) < Q_UTF8_LengthFromLeadByte( *psString );
+			if (bValid)
+			{
+				psString += strlen( (const char *)psString );
+				break;
+			}
+		}
+		else
+		if (iAdvance >= 3)
+		{
+			// Thai, Chinese characters, hangul and full-width forms. Three bytes that make
+			// anything else are more likely one and a half characters of a codepage
+			//
+			if (	(uiCode >= 0x0E00 && uiCode <= 0x0E7F) || (uiCode >= 0x4E00 && uiCode <= 0x9FFF) ||
+					(uiCode >= 0xAC00 && uiCode <= 0xD7A3) || (uiCode >= 0xFF00 && uiCode <= 0xFFEF) )
+			{
+				eEncoding = TEXT_UTF8;
+			}
+			else
+			if (eEncoding == TEXT_UNSURE)
+			{
+				eEncoding = TEXT_CODEPAGE;
+			}
+		}
+		bAccented = bAccented && uiCode >= 0xC0 && uiCode <= 0x17F;
+		bCyrillic = bCyrillic && uiCode >= 0x0410 && uiCode <= 0x043F;
+		bVowel = bVowel || uiCode == 0x0430 || uiCode == 0x0435 || uiCode == 0x0438 || uiCode == 0x043E;
+		iLetters++;
+		for (int i = 0; i < iAdvance; i++)
+		{
+			bUTF8Byte = bUTF8Byte || psString[i] <= 0xA0;
+		}
+		psString += iAdvance;
+	}
+	*ppsEnd = psString;
+	if (!bValid)
+	{
+		return TEXT_CODEPAGE;
+	}
+	// short Cyrillic words: in a codepage those vowels are characters that are hardly used
+	//
+	if (bUTF8Byte || (bCyrillic && bVowel && iLetters > 1))
+	{
+		return TEXT_UTF8;
+	}
+	return (eEncoding == TEXT_UNSURE && bAccented) ? TEXT_ACCENTED : eEncoding;
+}
+
+// True if the character at psString is UTF-8 in one of those languages. Two-byte
+// characters can be unsure: those go by the text before them, or else by what follows.
+//
+static bool Font_IsUTF8Text( const byte *psString )
+{
+	static const byte		*psLast = NULL;		// the last character that was read, if its text went on after it
+	static byte				sLast[2];
+	static textEncoding_t	eText = TEXT_UNSURE;
+
+	if (!RE_Font_ReadsUTF8())
+	{
+		return false;
+	}
+
+	int iLength;
+	Q_UTF8_ReadCharFromString( (const char *)psString, &iLength );
+	if (iLength == 1 && !Q_isascii( psString[0] ) && psString[1])
+	{
+		iLength = 2;	// in a codepage
+	}
+
+	const byte *psEnd;
+	const bool bSameChar = psString[0] == sLast[0] && psString[1] == sLast[1];
+	if (bSameChar && psString == psLast)
+	{
+		return eText == TEXT_UTF8;	// read twice
+	}
+	const bool bSameText = psLast && psString > psLast && psString <= psLast + 4;	// a character has 4 bytes at most
+	if (!bSameText && (!psString[0] || !psString[iLength]))
+	{
+		// The console and the chat line draw a text one character at a time, from a
+		// copy: those read as they did in the text.
+		//
+		if (bSameChar)
+		{
+			return eText == TEXT_UTF8;
+		}
+		return !Q_isascii( psString[0] ) && Font_RunEncoding( psString, &psEnd ) == TEXT_UTF8;
+	}
+
+	if (!bSameText)
+	{
+		eText = TEXT_UNSURE;
+	}
+	if (!Q_isascii( psString[0] ) && (eText == TEXT_UNSURE || Q_isascii( sLast[0] )))
+	{
+		textEncoding_t eEncoding = Font_RunEncoding( psString, &psEnd );
+		if (eEncoding <= TEXT_ACCENTED && eText != TEXT_UNSURE)
+		{
+			eEncoding = eText;
+		}
+		if (eEncoding == TEXT_ACCENTED && ((bSameText && Q_isalpha( sLast[0] )) || Q_isalpha( *psEnd )))
+		{
+			eEncoding = TEXT_UTF8;	// next to plain letters
+		}
+		while (eEncoding <= TEXT_ACCENTED && *psEnd)
+		{
+			if (Q_isascii( *psEnd ))
+			{
+				psEnd++;
+			}
+			else
+			{
+				eEncoding = Font_RunEncoding( psEnd, &psEnd );
+			}
+		}
+		eText = (eEncoding == TEXT_UTF8) ? TEXT_UTF8 : TEXT_CODEPAGE;
+	}
+
+	psLast = psString[iLength] ? psString : NULL;
+	sLast[0] = psString[0];
+	sLast[1] = psString[1];
+	return eText == TEXT_UTF8;
+}
+
 static int Japanese_InitFields(int &iGlyphTPs, const char *&psLang)
 {
 	psLang		= "jap";
@@ -752,7 +907,7 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 		case eTaiwanese:
 		{
-			if ( Taiwanese_ValidBig5Code( (psString[0] * 256) + psString[1] ))
+			if ( !Font_IsUTF8Text( psString ) && Taiwanese_ValidBig5Code( (psString[0] * 256) + psString[1] ))
 			{
 				uiLetter = (psString[0] * 256) + psString[1];
 				*piAdvanceCount = 2;
@@ -793,7 +948,7 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 		case eChinese:
 		{
-			if ( Chinese_ValidGBCode( (psString[0] * 256) + psString[1] ))
+			if ( !Font_IsUTF8Text( psString ) && Chinese_ValidGBCode( (psString[0] * 256) + psString[1] ))
 			{
 				uiLetter = (psString[0] * 256) + psString[1];
 				*piAdvanceCount = 2;
@@ -812,15 +967,9 @@ unsigned int AnyLanguage_ReadCharFromString( const char *psText, int *piAdvanceC
 
 		case eThai:
 		{
-			// Thai in UTF-8 (U+0E00-U+0E7F, E0 B8/B9 xx) and emoji (F0 9F xx xx, whose first
-			// byte is a digit in TIS-620) are read as UTF-8 below, and the TIS-620 codes
-			// only mean something when the game's Thai glyph data is installed
+			// the TIS-620 codes only mean something when the game's Thai glyph data is installed
 			//
-			int iUTF8Advance = 1;
-			const unsigned int uiUTF8 = Q_UTF8_ReadCharFromString( (const char *)psString, &iUTF8Advance );
-			const bool bThaiOrEmoji = (iUTF8Advance == 3 && uiUTF8 >= 0x0E00 && uiUTF8 <= 0x0E7F)
-				|| (iUTF8Advance == 4 && uiUTF8 <= 0x1FFFF);
-			if ( (RE_Font_ReadsUTF8() && bThaiOrEmoji) || g_ThaiCodes.m_mapValidCodes.empty() )
+			if ( Font_IsUTF8Text( psString ) || g_ThaiCodes.m_mapValidCodes.empty() )
 			{
 				break;
 			}
