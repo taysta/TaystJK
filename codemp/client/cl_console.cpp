@@ -830,7 +830,11 @@ int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWi
 {
 	int iAdvance;
 	const unsigned int uiCode = Q_UTF8_ReadCharFromString(psChar, &iAdvance);
-	const qboolean bLetter = (qboolean)(uiCode < 0x2000 && iAdvance == (int)strlen(psChar));	// else CJK, or a legacy double-byte code
+	// many double-byte codes of Asian codepages are also valid UTF-8: go by what
+	// the renderer draws
+	int iDrawn;
+	const qboolean bCodepage = (qboolean)(iAdvance > 1 && re->AnyLanguage_ReadCharFromString(psChar, &iDrawn, NULL) != uiCode);
+	const qboolean bLetter = (qboolean)(uiCode < 0x2000 && iAdvance == (int)strlen(psChar) && !bCodepage);	// else CJK or a symbol
 	const float fAspect = bLetter ? fLetterAspect : fNaturalAspect;
 	const float fWidth = Con_FontStrWidth(psChar, iFontIndex, fScale, fAspect);
 
