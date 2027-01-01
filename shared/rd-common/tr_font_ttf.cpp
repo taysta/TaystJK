@@ -78,6 +78,18 @@ static bool		g_bFallbacksLoaded = false;
 // usual Noto Color Emoji on Linux. Those can't be drawn here.
 static bool Font_IsUsable(const FT_Face pFace, const char* psPath)
 {
+	// Newer colour emoji fonts are made of gradients, and the outlines of their
+	// characters are empty. Fonts for text have outlines behind the colours
+	byte		header[4];	// version and number of glyphs in the older format, two bytes each
+	FT_ULong	iLen = sizeof(header);
+	if (!FT_Get_Char_Index(pFace, 'a')
+		&& !FT_Load_Sfnt_Table(pFace, FT_MAKE_TAG('C', 'O', 'L', 'R'), 0, header, &iLen)
+		&& (header[0] || header[1]) && !header[2] && !header[3])
+	{
+		ri.Printf(PRINT_WARNING, "%s is a COLRv1 colour font, which is not supported\n", psPath);
+		return false;
+	}
+
 	bool bPictures = !FT_IS_SCALABLE(pFace);
 #ifdef FT_HAS_SBIX	// FreeType 2.12
 	bPictures = bPictures || FT_HAS_SBIX(pFace);
