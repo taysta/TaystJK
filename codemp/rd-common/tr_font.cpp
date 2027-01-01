@@ -252,9 +252,14 @@ static int Korean_CollapseKSC5601HangulCode(unsigned int uiCode)
 
 // Korean text is handed around as Unicode like everything else, so that an
 // outline font can draw it; these convert at the edges. 0 = no such character.
+// Without such a font it keeps its own codes, and looks as it always did.
 //
 static unsigned int Korean_KSCToUnicode( unsigned int uiCode )
 {
+	if (!RE_Font_ReadsUTF8())
+	{
+		return uiCode;
+	}
 	const int iIndex = Korean_CollapseKSC5601HangulCode( uiCode );
 	return (iIndex > 0 && iIndex < KSC_TABLE_SIZE) ? g_kscToUnicode[iIndex] : 0;
 }
@@ -263,6 +268,10 @@ static unsigned int Korean_KSCToUnicode( unsigned int uiCode )
 //
 static int Korean_CollapseUnicode( unsigned int uiLetter )
 {
+	if (!RE_Font_ReadsUTF8())
+	{
+		return Korean_CollapseKSC5601HangulCode( uiLetter );
+	}
 	static unsigned short pReverse[0x10000];
 	static bool bBuilt = false;
 	if (!bBuilt)
@@ -456,9 +465,14 @@ static int Japanese_CollapseShiftJISCode( unsigned int uiCode )
 
 // Japanese text is handed around as Unicode like everything else, so that an
 // outline font can draw it; these convert at the edges. 0 = no such character.
+// Without such a font it keeps its own codes, and looks as it always did.
 //
 static unsigned int Japanese_ShiftJISToUnicode( unsigned int uiCode )
 {
+	if (!RE_Font_ReadsUTF8())
+	{
+		return uiCode;
+	}
 	const int iIndex = Japanese_CollapseShiftJISCode( uiCode );
 	return (iIndex > 0 && iIndex < SJIS_TABLE_SIZE) ? g_sjisToUnicode[iIndex] : 0;
 }
@@ -467,6 +481,10 @@ static unsigned int Japanese_ShiftJISToUnicode( unsigned int uiCode )
 //
 static int Japanese_CollapseUnicode( unsigned int uiLetter )
 {
+	if (!RE_Font_ReadsUTF8())
+	{
+		return Japanese_CollapseShiftJISCode( uiLetter );
+	}
 	static unsigned short pReverse[0x10000];
 	static bool bBuilt = false;
 	if (!bBuilt)
@@ -1684,6 +1702,15 @@ CFontInfo *GetFont(int index)
 	return pFont;
 }
 
+// The characters of Asian languages are drawn smaller than the Latin ones. The
+// Japanese glyph pages have a few that Unicode counts as Latin, like the degree
+// sign: they are drawn like the rest of their page
+static bool Font_IsScaledAsianLetter( const CFontInfo *pFont, unsigned int uiLetter )
+{
+	return uiLetter > (unsigned)g_iNonScaledCharRange
+		|| (GetLanguageEnum() == eJapanese && !pFont->IsTTF() && pFont->GetCollapsedAsianCode( uiLetter ));
+}
+
 float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const float fScaleIn ) {
 	float fScale = fScaleIn;
 	CFontInfo *curfont = GetFont(iFontHandle);
@@ -1723,7 +1750,7 @@ float RE_Font_StrLenPixelsNew( const char *psText, const int iFontHandle, const 
 				? (float)pSeqGlyph->horizAdvance
 				: (float)curfont->GetLetterHorizAdvance(uiLetter);
 
-			float fValue = iPixelAdvance * ((uiLetter > (unsigned)g_iNonScaledCharRange) ? fScaleAsian : fScale);
+			float fValue = iPixelAdvance * (Font_IsScaledAsianLetter( curfont, uiLetter ) ? fScaleAsian : fScale);
 
 			if ( r_aspectCorrectFonts->integer == 1 ) {
 				fValue *= ((float)(SCREEN_WIDTH * glConfig.vidHeight) / (float)(SCREEN_HEIGHT * glConfig.vidWidth));
@@ -2001,7 +2028,8 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 				pLetter = curfont->GetLetter('.', &hShader);
 			}
 
-			float fThisScale = uiLetter > (unsigned)g_iNonScaledCharRange ? fScaleAsian : fScale;
+			const bool bScaledAsian = Font_IsScaledAsianLetter( curfont, uiLetter );
+			float fThisScale = bScaledAsian ? fScaleAsian : fScale;
 
 			// sigh, super-language-specific hack...
 			//
@@ -2044,7 +2072,7 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 				}
 #endif
 				RE_StretchPic(curfont->mbRoundCalcs ? fx + Round(pLetter->horizOffset * fThisScale * fAspect) : fx + pLetter->horizOffset * fThisScale * fAspect, // float x
-								(uiLetter > (unsigned)g_iNonScaledCharRange) ? fy - fAsianYAdjust : fy,	// float y
+								bScaledAsian ? fy - fAsianYAdjust : fy,	// float y
 								curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale * fAspect) : pLetter->width * fThisScale * fAspect,	// float w
 								curfont->mbRoundCalcs ? Round(pLetter->height * fThisScale) : pLetter->height * fThisScale, // float h
 								pLetter->s,						// float s1
