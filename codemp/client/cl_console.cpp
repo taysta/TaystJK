@@ -1049,6 +1049,11 @@ void Con_DrawNotify (void)
 	int		currentColor;
 	const char* chattext;
 
+	if (con_timestamps->integer == 2) {
+		// the timestamps that are left out below take up a part of the row
+		lineLimit -= CON_TIMESTAMP_LEN;
+	}
+
 	currentColor = 7;
 	re->SetColor( g_color_table[currentColor] );
 
@@ -1076,7 +1081,6 @@ void Con_DrawNotify (void)
 		if (con_timestamps->integer == 0 || con_timestamps->integer == 2) {
 			// don't show timestamps in the notify lines
 			text += CON_TIMESTAMP_LEN;
-			lineLimit -= CON_TIMESTAMP_LEN;
 		}
 
 		if (cl.snap.ps.pm_type != PM_INTERMISSION && Key_GetCatcher( ) & (KEYCATCH_UI | KEYCATCH_CGAME) ) {
