@@ -1306,8 +1306,11 @@ static CFontInfo *RE_Font_GetVariant(CFontInfo *font, float *scale) {
 
 	if (variants > 0) {
 		CFontInfo *variant;
+		// a TTF variant is made for the height of the screen, the _sharp bitmap fonts
+		// have always been picked by whole multiples of 480
+		const float fScreenScale = font->IsTTF() ? (float)glConfig.vidHeight / SCREEN_HEIGHT : glConfig.vidHeight / SCREEN_HEIGHT;
 		int requestedSize = font->GetPointSize() * *scale *
-			r_fontSharpness->value * (glConfig.vidHeight / SCREEN_HEIGHT);
+			r_fontSharpness->value * fScreenScale;
 
 		if (requestedSize <= font->GetPointSize())
 			return font;
