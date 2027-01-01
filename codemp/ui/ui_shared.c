@@ -3500,11 +3500,18 @@ static int TextField_PrevCharStart( const char *text, int pos ) {
 }
 
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
+	static int refused = 0;	// bytes still to come of a character there was no room for
 	char buff[2048];
-	int len;
+	int len, length, replaced;
 	qboolean continues;
 	itemDef_t *newItem = NULL;
 	editFieldDef_t *editPtr = item->typeData.edit;
+
+	if (refused > 0 && (key & K_CHAR_FLAG) && Q_UTF8_IsContinuationByte( (byte)key )) {
+		refused--;
+		return qtrue;
+	}
+	refused = 0;
 
 	if (item->cvar) {
 
@@ -3547,11 +3554,17 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 				}
 			}
 
+			length = TextField_ReadsUTF8() ? Q_UTF8_LengthFromLeadByte( (byte)key ) : 1;
+			refused = length - 1;	// until it is let in
+
 			// UTF-8 arrives one byte at a time. Only the rest of a character that was
 			// let in may go over maxChars, so that it is never cut in half
 			continues = (qboolean)( TextField_ReadsUTF8() && Q_UTF8_IsContinuationByte( (byte)key ) && Q_UTF8_CharUnfinished( buff, item->cursorPos ) );
 
-			if ( len + ( TextField_ReadsUTF8() ? Q_UTF8_LengthFromLeadByte( (byte)key ) : 1 ) > MAX_EDITFIELD - 1 ) {
+			// in overstrike mode the first byte replaces the character under the cursor, the rest are just inserted
+			replaced = (DC->getOverstrikeMode() && buff[item->cursorPos] && !continues) ? TextField_CharLength(&buff[item->cursorPos]) : 0;
+
+			if ( len - replaced + length > MAX_EDITFIELD - 1 ) {
 				return qtrue;
 			}
 			if (!DC->getOverstrikeMode()) {
@@ -3562,13 +3575,13 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 				if (editPtr->maxChars && item->cursorPos >= editPtr->maxChars && !continues) {
 					return qtrue;
 				}
-				// the first byte replaces the character under the cursor, the rest are just inserted
-				if (buff[item->cursorPos] && !continues) {
-					const int seqLen = TextField_CharLength(&buff[item->cursorPos]);
-					memmove( &buff[item->cursorPos], &buff[item->cursorPos + seqLen], len + 1 - item->cursorPos - seqLen );
-					len -= seqLen;
+				if (editPtr->maxChars && len - replaced >= editPtr->maxChars && length > replaced && !continues) {
+					return qtrue;	// takes more bytes than the one it replaces
 				}
+				memmove( &buff[item->cursorPos], &buff[item->cursorPos + replaced], len + 1 - item->cursorPos - replaced );
+				len -= replaced;
 			}
+			refused = 0;
 
 			memmove( &buff[item->cursorPos + 1], &buff[item->cursorPos], len + 1 - item->cursorPos );
 			buff[item->cursorPos] = key;

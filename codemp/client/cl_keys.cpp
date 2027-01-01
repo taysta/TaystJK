@@ -946,7 +946,14 @@ Field_CharEvent
 ==================
 */
 void Field_CharEvent( field_t *edit, int ch ) {
-	int		len;
+	static int	refused = 0;	// bytes still to come of a character there was no room for
+	int			len;
+
+	if ( refused > 0 && Q_UTF8_IsContinuationByte( (byte)ch ) ) {
+		refused--;
+		return;
+	}
+	refused = 0;
 
 	if ( ch == 'v' - 'a' + 1 ) {	// ctrl-v is paste
 		Field_Paste( edit );
@@ -997,6 +1004,7 @@ void Field_CharEvent( field_t *edit, int ch ) {
 	// one under the cursor in overstrike mode, and is only let in when there is
 	// room for the rest of them, so that no character is ever cut in half
 	const qboolean	utf8 = CL_ReadsUTF8();
+	const int		length = utf8 ? Q_UTF8_LengthFromLeadByte( (byte)ch ) : 1;
 	const qboolean	continues = (qboolean)( utf8 && Q_UTF8_IsContinuationByte( (byte)ch ) && Q_UTF8_CharUnfinished( edit->buffer, edit->cursor ) );
 	int				replaced = 0;
 
@@ -1007,7 +1015,8 @@ void Field_CharEvent( field_t *edit, int ch ) {
 		}
 	}
 	// - 2 to leave room for the leading slash and trailing \0
-	if ( len - replaced + ( utf8 ? Q_UTF8_LengthFromLeadByte( (byte)ch ) : 1 ) > MAX_EDIT_LINE - 2 ) {
+	if ( len - replaced + length > MAX_EDIT_LINE - 2 ) {
+		refused = length - 1;
 		return;
 	}
 	memmove( edit->buffer + edit->cursor + 1, edit->buffer + edit->cursor + replaced, len + 1 - edit->cursor - replaced );
