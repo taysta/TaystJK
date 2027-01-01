@@ -870,6 +870,46 @@ static qboolean Con_RowHasUTF8(const conChar_t* rowText, int iNumCells)
 	return qfalse;
 }
 
+// A long line goes on in the next row, which can cut a character of several bytes in
+// two. Returns how many bytes at the start of a row belong to the one before it.
+static int Con_BytesFromAbove(int iRow)
+{
+	static char	sLine[CON_TEXTSIZE + 1];
+	const int	iRowLen = con.rowwidth - 1 - CON_TIMESTAMP_LEN;
+	int			iAbove = 0;		// rows the line has before this one
+	int			iLen = 0;
+	int			iPos = 0;
+
+	while (iAbove < con.totallines - 1
+		&& con.text[((iRow + con.totallines - iAbove - 1) % con.totallines + 1) * con.rowwidth - 1].compare == CON_WRAP.compare)
+	{
+		iAbove++;
+	}
+	if (!iAbove || !CL_ReadsUTF8())
+	{
+		return 0;
+	}
+
+	// where characters start can only be told from the start of the line
+	const int iStart = iAbove * iRowLen;
+	for (int i = iAbove; i >= 0; i--)
+	{
+		const conChar_t *text = con.text + ((iRow + con.totallines - i) % con.totallines) * con.rowwidth + CON_TIMESTAMP_LEN;
+		for (int x = 0; x < iRowLen; x++)
+		{
+			sLine[iLen++] = text[x].f.character;
+		}
+	}
+	sLine[iLen] = '\0';
+	while (iPos < iStart)
+	{
+		int iAdvance;
+		re->AnyLanguage_ReadCharFromString(sLine + iPos, &iAdvance, NULL);
+		iPos += iAdvance;
+	}
+	return iPos - iStart;
+}
+
 /*
 ================
 Con_DrawFontRowGridded
@@ -881,12 +921,15 @@ Multi-byte UTF-8 sequences take one column, or two when they are wide (see
 Con_FitGlyph). With bGridASCII, single-byte characters are still drawn from
 the charset grid and only multi-byte ones use the font, at a size that goes
 with it (fFontScale is not used).
+A character that is cut in two by the end of the row is drawn whole in it, and
+left out of the next one.
 iCellZeroX = real-pixel x of column 0.
 ================
 */
 static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int iCellZeroX, float fY, int iFontIndex, float fFontScale, qboolean bGridASCII)
 {
-	static char	sRow[CON_TEXTSIZE + 1];	// a row can be as long as the screen is wide
+	static conChar_t	cells[CON_TEXTSIZE];	// a row can be as long as the screen is wide
+	static char	sRow[CON_TEXTSIZE + 1];
 	char	sSeq[64];
 	int		x = 0;			// byte cell being read from the buffer
 	int		iColumn = 0;	// visual column being drawn: single bytes always
@@ -902,6 +945,32 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 	{
 		Con_GridFontLayout(iFontIndex, fCellVirtual, con.charHeight * con.yadjust, &fFontScale, &fLetterAspect, &fRise);
 	}
+
+	// rowText can be past the timestamp of its row: these are counted from there
+	const int iOffset = rowText - con.text;
+	const int iRow = iOffset / con.rowwidth;
+	const int iTextStart = iRow * con.rowwidth + CON_TIMESTAMP_LEN - iOffset;
+	const int iWrap = (iRow + 1) * con.rowwidth - 1 - iOffset;
+	const conChar_t *nextText = con.text + ((iRow + 1) % con.totallines) * con.rowwidth + CON_TIMESTAMP_LEN;
+	const int iDrawnAbove = Con_BytesFromAbove(iRow);
+	const int iCutOff = Con_BytesFromAbove((iRow + 1) % con.totallines);
+	int iCells = 0;
+	for (int i = 0; i <= iNumCells; i++)
+	{
+		if (i == iWrap)
+		{
+			for (int j = 0; j < iCutOff; j++)
+			{
+				cells[iCells++] = nextText[j];
+			}
+		}
+		if (i < iNumCells && (i < iTextStart || i >= iTextStart + iDrawnAbove))
+		{
+			cells[iCells++] = rowText[i];
+		}
+	}
+	rowText = cells;
+	iNumCells = iCells;
 
 	for (int i = 0; i < iNumCells; i++)
 	{
