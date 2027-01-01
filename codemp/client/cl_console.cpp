@@ -686,27 +686,38 @@ DRAWING
 Con_FontMode
 
 How console text is drawn (con_useFont):
-0 - the charset grid image only, as always
+0 - the charset grid image only, as always. Asian languages have their rows
+    drawn by the font system, each as one string
 1 - the charset grid, plus the font system for the multi-byte UTF-8
     characters the grid has no glyphs for. With fonts/charsgrid_med.ttf
     installed the grid itself is drawn from that font: same cells and
     typeface, at the display's resolution
-2 - everything in the console font (what asian languages always did)
+2 - everything in the console font, which asian languages need as well
 ================
 */
 int Con_FontMode(void)
 {
-	if (re->Language_IsAsian() || con_useFont->integer >= 2)
+	if (con_useFont->integer >= 2)
 	{
 		return 2;
 	}
-	// without a TTF font there is nothing to add to the grid
-	return (con_useFont->integer > 0 && CL_ReadsUTF8()) ? 1 : 0;
+	// without a TTF font there is nothing to add to what was always drawn
+	if (!CL_ReadsUTF8())
+	{
+		return 0;
+	}
+	return re->Language_IsAsian() ? 2 : (con_useFont->integer > 0);
 }
 
 static qboolean Con_UseFontSystem(void)
 {
 	return (qboolean)(Con_FontMode() == 2);
+}
+
+// asian languages without a TTF font: whole rows, as the game always drew them
+static qboolean Con_AsianRows(void)
+{
+	return (qboolean)(re->Language_IsAsian() && Con_FontMode() == 0);
 }
 
 // width in virtual units of text drawn with SCR_DrawFontString at that aspect,
@@ -734,6 +745,10 @@ float Con_FontScale(int iFontIndex, float fCellWidth)
 
 static float Con_RowFontScale(int iFontIndex)
 {
+	if (Con_AsianRows())
+	{
+		return con.charWidth * 10.0f / re->Font_StrLenPixels("aaaaaaaaaa", iFontIndex, 1.0f) * con.yadjust;
+	}
 	return Con_FontScale(iFontIndex, con.charWidth * con.xadjust);
 }
 
@@ -946,6 +961,35 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 	}
 }
 
+/*
+================
+Con_DrawAsianRow
+
+Draws one console row as a single string, in asian languages without a TTF font
+================
+*/
+static void Con_DrawAsianRow(const conChar_t* rowText, int iNumCells, int iX, int iY, int iFontIndex, float fFontScale)
+{
+	char	sRow[4096];
+	int		iColor = rowText[0].f.color;
+	size_t	iLen = 0;
+
+	// a character can take three bytes, with a colour code before it
+	for (int x = 0; x < iNumCells && iLen + 3 < sizeof(sRow); x++)
+	{
+		if (rowText[x].f.color != iColor)
+		{
+			iColor = rowText[x].f.color;
+			sRow[iLen++] = Q_COLOR_ESCAPE;
+			sRow[iLen++] = '0' + iColor;
+		}
+		sRow[iLen++] = rowText[x].f.character;
+	}
+	sRow[iLen] = '\0';
+
+	re->Font_DrawString(iX, iY, sRow, g_color_table[rowText[0].f.color], iFontIndex, -1, fFontScale);
+}
+
 
 /*
 ================
@@ -1007,7 +1051,7 @@ void Con_DrawNotify (void)
 	int iFontIndex = cls.consoleFont;
 	float fFontScale = 1.0f;
 	int iPixelHeightToAdvance = 0;
-	if (Con_UseFontSystem())
+	if (Con_UseFontSystem() || Con_AsianRows())
 	{
 		fFontScale = Con_RowFontScale(iFontIndex);
 		iPixelHeightToAdvance = 2+(1.3/con.yadjust) * re->Font_HeightPixels(iFontIndex, fFontScale);
@@ -1046,6 +1090,12 @@ void Con_DrawNotify (void)
 		if (Con_UseFontSystem())
 		{
 			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, iFontIndex, fFontScale, qfalse);
+
+			v +=  iPixelHeightToAdvance;
+		}
+		else if (Con_AsianRows())
+		{
+			Con_DrawAsianRow(text, lineLimit, cl_conXOffset->integer + con.xadjust * (con.xadjust + con.charWidth), con.yadjust * v, iFontIndex, fFontScale);
 
 			v +=  iPixelHeightToAdvance;
 		}
@@ -1191,7 +1241,7 @@ void Con_DrawSolidConsole( float frac ) {
 	int iFontIndex = cls.consoleFont;
 	float fFontScale = 1.0f;
 	int iPixelHeightToAdvance = con.charHeight;
-	if (Con_UseFontSystem())
+	if (Con_UseFontSystem() || Con_AsianRows())
 	{
 		fFontScale = Con_RowFontScale(iFontIndex);
 		iPixelHeightToAdvance = 2+(1.3/con.yadjust) * re->Font_HeightPixels(iFontIndex, fFontScale);
@@ -1215,6 +1265,10 @@ void Con_DrawSolidConsole( float frac ) {
 		if (Con_UseFontSystem())
 		{
 			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, iFontIndex, fFontScale, qfalse);
+		}
+		else if (Con_AsianRows())
+		{
+			Con_DrawAsianRow(text, con.linewidth + 1, con.xadjust * (con.xadjust + con.charWidth), con.yadjust * y, iFontIndex, fFontScale);
 		}
 		else if (Con_FontMode() == 1 && cls.gridFont)
 		{
