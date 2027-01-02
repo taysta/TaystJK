@@ -4765,7 +4765,7 @@ void Item_Text_Paint(itemDef_t *item) {
 void Item_TextField_Paint(itemDef_t *item) {
 	char buff[1024];
 	vec4_t newColor, lowLight;
-	int offset;
+	int offset, paintOffset;
 	menuDef_t *parent = (menuDef_t*)item->parent;
 	editFieldDef_t *editPtr = item->typeData.edit;
 
@@ -4793,12 +4793,21 @@ void Item_TextField_Paint(itemDef_t *item) {
 		memcpy(&newColor, &item->window.foreColor, sizeof(vec4_t));
 	}
 
+	// paintOffset goes by bytes: don't start in the middle of a character
+	paintOffset = editPtr->paintOffset;
+	if (TextField_ReadsUTF8()) {
+		const int start = Q_UTF8_CharStart(buff, paintOffset);
+		if (start + TextField_CharLength(buff + start) > paintOffset) {
+			paintOffset = start;
+		}
+	}
+
 	offset = (item->text && *item->text) ? 8 : 0;
 	if (item->window.flags & WINDOW_HASFOCUS && g_editingField) {
 		char cursor = DC->getOverstrikeMode() ? '_' : '|';
-		DC->drawTextWithCursor(item->textRect.x + item->textRect.w + offset, item->textRect.y, item->textscale, newColor, buff + editPtr->paintOffset, item->cursorPos - editPtr->paintOffset , cursor, item->window.rect.w, item->textStyle, item->iMenuFont);
+		DC->drawTextWithCursor(item->textRect.x + item->textRect.w + offset, item->textRect.y, item->textscale, newColor, buff + paintOffset, item->cursorPos - paintOffset , cursor, item->window.rect.w, item->textStyle, item->iMenuFont);
 	} else {
-		DC->drawText(item->textRect.x + item->textRect.w + offset, item->textRect.y, item->textscale, newColor, buff + editPtr->paintOffset, 0, item->window.rect.w, item->textStyle,item->iMenuFont);
+		DC->drawText(item->textRect.x + item->textRect.w + offset, item->textRect.y, item->textscale, newColor, buff + paintOffset, 0, item->window.rect.w, item->textStyle,item->iMenuFont);
 	}
 }
 
