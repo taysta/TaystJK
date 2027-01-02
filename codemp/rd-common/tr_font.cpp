@@ -2263,9 +2263,10 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 #endif
 }
 
-static int RE_RegisterFont_Real(const char *psName)
+// psKey is the name the font is kept under
+static int RE_RegisterFont_Real(const char *psName, const char *psKey)
 {
-	FontIndexMap_t::iterator it = g_mapFontIndexes.find(psName);
+	FontIndexMap_t::iterator it = g_mapFontIndexes.find(psKey);
 	if (it != g_mapFontIndexes.end() )
 	{
 		int iFontIndex = (*it).second;
@@ -2279,13 +2280,13 @@ static int RE_RegisterFont_Real(const char *psName)
 		if (pFont->GetPointSize() > 0)
 		{
 			int iFontIndex = g_iCurrentFontIndex - 1;
-			g_mapFontIndexes[psName] = iFontIndex;
+			g_mapFontIndexes[psKey] = iFontIndex;
 			pFont->m_iThisFont = iFontIndex;
 			return iFontIndex;
 		}
 		else
 		{
-			g_mapFontIndexes[psName] = 0;	// missing/invalid
+			g_mapFontIndexes[psKey] = 0;	// missing/invalid
 		}
 	}
 
@@ -2293,7 +2294,7 @@ static int RE_RegisterFont_Real(const char *psName)
 }
 
 int RE_RegisterFont(const char *psName) {
-	int oriFontHandle = RE_RegisterFont_Real(psName);
+	int oriFontHandle = RE_RegisterFont_Real(psName, psName);
 	if (oriFontHandle) {
 		CFontInfo *oriFont = GetFont_Actual(oriFontHandle);
 
@@ -2308,8 +2309,12 @@ int RE_RegisterFont(const char *psName) {
 					char sBaseName[MAX_QPATH];
 					int iDummy;
 					Font_SplitSizedName(psName, sBaseName, sizeof(sBaseName), &iDummy);
+					// not under its plain name: a menu or cvar can ask for that very
+					// size, and gets a font with a variant of its own
+					char sKey[MAX_QPATH];
+					Com_sprintf(sKey, sizeof(sKey), "*%s@%i", sBaseName, iIdealSize);
 					g_bTTFRegisteringVariant = true;
-					int replacerFontHandle = RE_RegisterFont_Real(va("%s@%i", sBaseName, iIdealSize));
+					int replacerFontHandle = RE_RegisterFont_Real(sKey + 1, sKey);
 					g_bTTFRegisteringVariant = false;
 					if (replacerFontHandle) {
 						CFontInfo* replacerFont = GetFont_Actual(replacerFontHandle);
@@ -2333,7 +2338,7 @@ int RE_RegisterFont(const char *psName) {
 				const char *variantName = va( "%s_sharp%i", psName, i + 1 );
 				const char *fontDatPath = FontDatPath( variantName );
 				if ( ri.FS_ReadFile(fontDatPath, NULL) > 0 ) {
-					int replacerFontHandle = RE_RegisterFont_Real(variantName);
+					int replacerFontHandle = RE_RegisterFont_Real(variantName, variantName);
 					if (replacerFontHandle) {
 						CFontInfo *replacerFont = GetFont_Actual(replacerFontHandle);
 						replacerFont->m_isVariant = qtrue;
