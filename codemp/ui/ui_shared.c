@@ -3645,12 +3645,6 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 			}
 
 			if ( key == A_INSERT || key == A_KP_0 ) {
-#ifdef UI_BUILD
-				if ( trap->Key_IsDown( A_SHIFT ) ) {	// shift-insert is paste
-					Item_TextField_Paste( item );
-					return qtrue;
-				}
-#endif
 				DC->setOverstrikeMode(!DC->getOverstrikeMode());
 				return qtrue;
 			}
