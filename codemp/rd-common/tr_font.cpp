@@ -1212,7 +1212,10 @@ CFontInfo::CFontInfo(const char *_fontName)
 			mHeight = 0;
 			mShader = 0;
 #ifdef USE_FREETYPE
-			TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
+			if (!r_useFreeType || r_useFreeType->integer < 2)	// or looked for it in vain
+			{
+				TTF_Init(_fontName);	// sets m_bTTF and font metrics on success
+			}
 #endif
 		}
 	}
