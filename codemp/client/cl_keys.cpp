@@ -656,7 +656,8 @@ int Field_DrawPrompt( const char *text, int x, int y ) {
 	return x + (int)( cells * ff.cell );
 }
 
-void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean showCursor, qboolean noColorEscape ) {
+// returns whether the text goes on to the right of what fits
+static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean showCursor, qboolean noColorEscape ) {
 	int		drawLen;
 	int		prestep;
 	int		cursorChar;
@@ -671,6 +672,7 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 		ff.room *= BIGCHAR_WIDTH / ff.cell;	// narrower cells: more of them fit
 	}
 	prestep = Field_Scroll( edit, &ff, &drawLen );
+	const qboolean more = (qboolean)( edit->buffer[prestep + drawLen] != '\0' );
 
 	// extract <drawLen> characters from the field at <prestep>
 	if ( drawLen >= MAX_STRING_CHARS ) {
@@ -681,7 +683,7 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 
 	if ( Field_NeedsFont( &ff, str ) ) {
 		Field_DrawGridded( &ff, str, edit->cursor - prestep, x, y, small, showCursor );
-		return;
+		return more;
 	}
 
 	// draw it
@@ -698,7 +700,7 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 	// draw the cursor
 	if ( showCursor ) {
 		if ( (int)( cls.realtime >> 8 ) & 1 ) {
-			return;		// off blink
+			return more;		// off blink
 		}
 
 		if ( kg.key_overstrikeMode ) {
@@ -717,11 +719,12 @@ void Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean sho
 			SCR_DrawBigString( x + ( edit->cursor - prestep - i ) * size, y, str, 1.0, qfalse );
 		}
 	}
+	return more;
 }
 
-void Field_Draw( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape )
+qboolean Field_Draw( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape )
 {
-	Field_VariableSizeDraw( edit, x, y, con.charWidth, showCursor, noColorEscape );
+	return Field_VariableSizeDraw( edit, x, y, con.charWidth, showCursor, noColorEscape );
 }
 
 void Field_BigDraw( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape )

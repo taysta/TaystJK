@@ -62,7 +62,7 @@ extern int			chat_playerNum;
 
 void	Field_KeyDownEvent	( field_t *edit, int key );
 void	Field_CharEvent		( field_t *edit, int ch );
-void	Field_Draw			( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape );
+qboolean	Field_Draw		( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape );	// returns whether the text goes on to the right of what fits
 void	Field_BigDraw		( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape );
 int		Field_DrawPrompt	( const char *text, int x, int y );	// text in front of a big field, returns how many characters wide it is
 

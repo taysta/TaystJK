@@ -1082,7 +1082,7 @@ void Con_DrawInput (void) {
 
 	re->SetColor( con.color );
 
-	Field_Draw( &g_consoleField, 2 * con.charWidth, y, qtrue, qtrue );
+	const qboolean more = Field_Draw( &g_consoleField, 2 * con.charWidth, y, qtrue, qtrue );
 
 	SCR_DrawSmallChar( con.charWidth, y, CONSOLE_PROMPT_CHAR );
 
@@ -1091,9 +1091,7 @@ void Con_DrawInput (void) {
 	if ( g_consoleField.scroll > 0 )
 		SCR_DrawSmallChar( 0, y, CON_SCROLL_L_CHAR );
 
-	int len = Q_PrintStrlen( g_consoleField.buffer );
-	int pos = Q_PrintStrLenTo( g_consoleField.buffer, g_consoleField.scroll, NULL );
-	if ( pos + g_consoleField.widthInChars < len )
+	if ( more )
 		SCR_DrawSmallChar( cls.glconfig.vidWidth - con.charWidth, y, CON_SCROLL_R_CHAR );
 }
 
