@@ -858,7 +858,7 @@ int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWi
 	return iColumns;
 }
 
-static qboolean Con_RowHasUTF8(const conChar_t* rowText, int iNumCells)
+static qboolean Con_RowHasNonASCII(const conChar_t* rowText, int iNumCells)
 {
 	for (int x = 0; x < iNumCells; x++)
 	{
@@ -1063,6 +1063,57 @@ static void Con_DrawAsianRow(const conChar_t* rowText, int iNumCells, int iX, in
 	re->Font_DrawString(iX, iY, sRow, g_color_table[rowText[0].f.color], iFontIndex, -1, fFontScale);
 }
 
+/*
+================
+Con_DrawRow
+
+Draws one console row with the fonts or the charset grid, see Con_FontMode.
+iXOffset and iY are in real pixels, *piColor is the colour the charset grid is
+drawn with from one row to the next
+================
+*/
+static void Con_DrawRow(const conChar_t* rowText, int iNumCells, int iXOffset, int iY, float fFontScale, int *piColor)
+{
+	const int iFontIndex = cls.consoleFont;
+	const int iCellZeroX = iXOffset + con.charWidth;
+
+	if (Con_UseFontSystem())
+	{
+		Con_DrawFontRowGridded(rowText, iNumCells, iCellZeroX, (float)iY, iFontIndex, fFontScale, qfalse);
+	}
+	else if (Con_AsianRows())
+	{
+		Con_DrawAsianRow(rowText, iNumCells, iXOffset + con.xadjust * (con.xadjust + con.charWidth), con.yadjust * iY, iFontIndex, fFontScale);
+	}
+	else if (Con_FontMode() == 1 && cls.gridFont)
+	{
+		// the grid's own typeface as an outline font: same cells, full resolution
+		Con_DrawFontRowGridded(rowText, iNumCells, iCellZeroX, (float)iY, cls.gridFont, Con_RowFontScale(cls.gridFont), qfalse);
+		*piColor = -1;
+	}
+	else if (Con_FontMode() == 1 && Con_RowHasNonASCII(rowText, iNumCells))
+	{
+		Con_DrawFontRowGridded(rowText, iNumCells, iCellZeroX, (float)iY, iFontIndex, Con_RowFontScale(iFontIndex), qtrue);
+		*piColor = -1;
+	}
+	else
+	{
+		for (int x = 0; x < iNumCells; x++)
+		{
+			if (rowText[x].f.character == ' ')
+			{
+				continue;
+			}
+			if (rowText[x].f.color != *piColor)
+			{
+				*piColor = rowText[x].f.color;
+				re->SetColor(g_color_table[*piColor]);
+			}
+			SCR_DrawSmallChar(iCellZeroX + x * con.charWidth, iY, rowText[x].f.character);
+		}
+	}
+}
+
 
 /*
 ================
@@ -1107,7 +1158,7 @@ Draws the last few lines of output transparently over the game top
 */
 void Con_DrawNotify (void)
 {
-	int		x, v;
+	int		v;
 	int		lineLimit = con.linewidth;
 	conChar_t		*text;
 	int		i;
@@ -1126,7 +1177,7 @@ void Con_DrawNotify (void)
 
 	int iFontIndex = cls.consoleFont;
 	float fFontScale = 1.0f;
-	int iPixelHeightToAdvance = 0;
+	int iPixelHeightToAdvance = con.charHeight;
 	if (Con_UseFontSystem() || Con_AsianRows())
 	{
 		fFontScale = Con_RowFontScale(iFontIndex);
@@ -1160,54 +1211,8 @@ void Con_DrawNotify (void)
 			cl_conXOffset = Cvar_Get ("cl_conXOffset", "0", 0);
 		}
 
-		// UTF-8 and asian languages need the font system to print glyphs...
-		//
-		if (Con_UseFontSystem())
-		{
-			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, iFontIndex, fFontScale, qfalse);
-
-			v +=  iPixelHeightToAdvance;
-		}
-		else if (Con_AsianRows())
-		{
-			Con_DrawAsianRow(text, lineLimit, cl_conXOffset->integer + con.xadjust * (con.xadjust + con.charWidth), con.yadjust * v, iFontIndex, fFontScale);
-
-			v +=  iPixelHeightToAdvance;
-		}
-		else if (Con_FontMode() == 1 && cls.gridFont)
-		{
-			// the grid's own typeface as an outline font: same cells, full resolution
-			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, cls.gridFont, Con_RowFontScale(cls.gridFont), qfalse);
-			currentColor = -1;
-
-			v += con.charHeight;
-		}
-		else if (Con_FontMode() == 1 && Con_RowHasUTF8(text, lineLimit))
-		{
-			Con_DrawFontRowGridded(text, lineLimit, cl_conXOffset->integer + con.charWidth, (float)v, iFontIndex, Con_RowFontScale(iFontIndex), qtrue);
-			currentColor = -1;
-
-			v += con.charHeight;
-		}
-		else
-		{
-			for (x = 0 ; x < lineLimit ; x++) {
-				if ( text[x].f.character == ' ' ) {
-					continue;
-				}
-				if ( text[x].f.color != currentColor ) {
-					currentColor = text[x].f.color;
-					re->SetColor( g_color_table[currentColor] );
-				}
-				if (!cl_conXOffset)
-				{
-					cl_conXOffset = Cvar_Get ("cl_conXOffset", "0", 0);
-				}
-				SCR_DrawSmallChar( (int)(cl_conXOffset->integer + (x+1)*con.charWidth), v, text[x].f.character );
-			}
-
-			v += con.charHeight;
-		}
+		Con_DrawRow(text, lineLimit, cl_conXOffset->integer, v, fFontScale, &currentColor);
+		v += iPixelHeightToAdvance;
 	}
 
 	re->SetColor( NULL );
@@ -1335,40 +1340,7 @@ void Con_DrawSolidConsole( float frac ) {
 		if (!con_timestamps->integer)
 			text += CON_TIMESTAMP_LEN;
 
-		// UTF-8 and asian languages need the font system to print glyphs...
-		//
-		if (Con_UseFontSystem())
-		{
-			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, iFontIndex, fFontScale, qfalse);
-		}
-		else if (Con_AsianRows())
-		{
-			Con_DrawAsianRow(text, con.linewidth + 1, con.xadjust * (con.xadjust + con.charWidth), con.yadjust * y, iFontIndex, fFontScale);
-		}
-		else if (Con_FontMode() == 1 && cls.gridFont)
-		{
-			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, cls.gridFont, Con_RowFontScale(cls.gridFont), qfalse);
-			currentColor = -1;
-		}
-		else if (Con_FontMode() == 1 && Con_RowHasUTF8(text, con.linewidth + 1))
-		{
-			Con_DrawFontRowGridded(text, con.linewidth + 1, con.charWidth, (float)y, iFontIndex, Con_RowFontScale(iFontIndex), qtrue);
-			currentColor = -1;
-		}
-		else
-		{
-			for (x = 0; x < con.linewidth + 1 ; x++) {
-				if ( text[x].f.character == ' ' ) {
-					continue;
-				}
-
-				if ( text[x].f.color != currentColor ) {
-					currentColor = text[x].f.color;
-					re->SetColor( g_color_table[currentColor] );
-				}
-				SCR_DrawSmallChar( (x+1)*con.charWidth, y, text[x].f.character );
-			}
-		}
+		Con_DrawRow(text, con.linewidth + 1, 0, y, fFontScale, &currentColor);
 	}
 
 	re->SetColor( NULL );
