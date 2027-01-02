@@ -827,6 +827,8 @@ character in a Windows codepage (see ConvertUTF32ToExpectedCharset), so by
 default a character is still sent that way when this client, with its
 language and r_fontCodepage, shows that byte as the same character. All
 others go out as UTF-8: Cyrillic typed in an English game, emoji, CJK...
+So do letters whose byte would be one character with the letter after it, which
+happens in Japanese and Taiwanese.
 Without a TTF font to show them it is always the byte, as before.
 in_utf8 0 never uses UTF-8, in_utf8 2 always does.
 ===============
@@ -844,7 +846,7 @@ int Sys_EncodeInputChar( uint32_t utf32, char *out )
 	{
 		const uint8_t legacy = ConvertUTF32ToExpectedCharset( utf32 );
 
-		if ( mode <= 0 || !CL_ReadsUTF8() || CL_LegacyByteToUnicode( legacy ) == utf32 )
+		if ( mode <= 0 || !CL_ReadsUTF8() || CL_LegacyByteToUnicode( legacy, 'a' ) == utf32 )
 		{
 			out[0] = (char)legacy;
 			return 1;
