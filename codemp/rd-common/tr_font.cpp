@@ -249,6 +249,23 @@ static int Korean_CollapseKSC5601HangulCode(unsigned int uiCode)
 	return 0;
 }
 
+// Index of a Unicode character in a table of those of a codepage, 0 if it has none.
+// reverse is filled in the first time.
+//
+static int Font_FindInCodepage( const unsigned short *pToUnicode, int iTableSize, std::vector<unsigned short> &reverse, unsigned int uiLetter )
+{
+	if (reverse.empty())
+	{
+		reverse.assign( 0x10000, 0 );
+		for (int i = iTableSize - 1; i > 0; i--)	// backwards: of duplicates, keep the first
+		{
+			reverse[pToUnicode[i]] = (unsigned short)i;
+		}
+		reverse[0] = 0;
+	}
+	return (uiLetter >= 0x80 && uiLetter <= 0xFFFF) ? reverse[uiLetter] : 0;
+}
+
 // Korean text is handed around as Unicode like everything else, so that an
 // outline font can draw it; these convert at the edges. 0 = no such character.
 // Without such a font it keeps its own codes, and looks as it always did.
@@ -271,18 +288,8 @@ static int Korean_CollapseUnicode( unsigned int uiLetter )
 	{
 		return Korean_CollapseKSC5601HangulCode( uiLetter );
 	}
-	static unsigned short pReverse[0x10000];
-	static bool bBuilt = false;
-	if (!bBuilt)
-	{
-		bBuilt = true;
-		for (int i = KSC_TABLE_SIZE - 1; i > 0; i--)	// backwards: of duplicates, keep the first
-		{
-			pReverse[g_kscToUnicode[i]] = (unsigned short)i;
-		}
-		pReverse[0] = 0;
-	}
-	return (uiLetter >= 0x80 && uiLetter <= 0xFFFF) ? pReverse[uiLetter] : 0;
+	static std::vector<unsigned short> reverse;
+	return Font_FindInCodepage( g_kscToUnicode, KSC_TABLE_SIZE, reverse, uiLetter );
 }
 
 static int Korean_InitFields(int &iGlyphTPs, const char *&psLang)
@@ -484,18 +491,8 @@ static int Japanese_CollapseUnicode( unsigned int uiLetter )
 	{
 		return Japanese_CollapseShiftJISCode( uiLetter );
 	}
-	static unsigned short pReverse[0x10000];
-	static bool bBuilt = false;
-	if (!bBuilt)
-	{
-		bBuilt = true;
-		for (int i = SJIS_TABLE_SIZE - 1; i > 0; i--)	// backwards: of duplicates, keep the first
-		{
-			pReverse[g_sjisToUnicode[i]] = (unsigned short)i;
-		}
-		pReverse[0] = 0;
-	}
-	return (uiLetter >= 0x80 && uiLetter <= 0xFFFF) ? pReverse[uiLetter] : 0;
+	static std::vector<unsigned short> reverse;
+	return Font_FindInCodepage( g_sjisToUnicode, SJIS_TABLE_SIZE, reverse, uiLetter );
 }
 
 // A Shift-JIS character and the start of the next one can also be read as one
