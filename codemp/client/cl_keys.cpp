@@ -657,14 +657,14 @@ int Field_DrawPrompt( const char *text, int x, int y ) {
 }
 
 // returns whether the text goes on to the right of what fits
-static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, int size, qboolean showCursor, qboolean noColorEscape ) {
+static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, qboolean small, qboolean showCursor, qboolean noColorEscape ) {
 	int		drawLen;
 	int		prestep;
 	int		cursorChar;
 	char	str[MAX_STRING_CHARS];
 	int		i;
-	const qboolean	small = (qboolean)( size == con.charWidth );
-	fieldFont_t		ff;
+	const int	size = small ? con.charWidth : BIGCHAR_WIDTH;
+	fieldFont_t	ff;
 
 	Field_SetUpFont( &ff, small );
 	ff.room = edit->widthInChars - 1;	// - 1 so there is always a space for the cursor
@@ -687,7 +687,7 @@ static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, int size, q
 	}
 
 	// draw it
-	if ( size == con.charWidth ) {
+	if ( small ) {
 		float	color[4];
 
 		color[0] = color[1] = color[2] = color[3] = 1.0;
@@ -711,7 +711,7 @@ static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, int size, q
 
 		i = drawLen - strlen( str );
 
-		if ( size == con.charWidth ) {
+		if ( small ) {
 			SCR_DrawSmallChar( x + ( edit->cursor - prestep - i ) * size, y, cursorChar );
 		} else {
 			str[0] = cursorChar;
@@ -724,12 +724,12 @@ static qboolean Field_VariableSizeDraw( field_t *edit, int x, int y, int size, q
 
 qboolean Field_Draw( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape )
 {
-	return Field_VariableSizeDraw( edit, x, y, con.charWidth, showCursor, noColorEscape );
+	return Field_VariableSizeDraw( edit, x, y, qtrue, showCursor, noColorEscape );
 }
 
 void Field_BigDraw( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape )
 {
-	Field_VariableSizeDraw( edit, x, y, BIGCHAR_WIDTH, showCursor, noColorEscape );
+	Field_VariableSizeDraw( edit, x, y, qfalse, showCursor, noColorEscape );
 }
 
 /*
