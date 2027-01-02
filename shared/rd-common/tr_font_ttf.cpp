@@ -32,30 +32,9 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include FT_TRUETYPE_TABLES_H	// FT_Load_Sfnt_Table (GSUB, for emoji ZWJ ligatures)
 
 #include <algorithm>	// std::stable_sort (GSUB ligature ordering)
-#include <chrono>
 
 static FT_Library	g_FTLibrary = NULL;
 static int			g_iTTFFonts = 0;
-
-fontStats_t g_fontStats;
-
-double Font_ProfileClock(void)
-{
-	if (!r_fontProfile || !r_fontProfile->integer)
-	{
-		return 0.0;
-	}
-	return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
-}
-
-struct FontProfileScope_t
-{
-	double* pTotal;
-	double	start;
-
-	explicit FontProfileScope_t(double* pTotalMs) : pTotal(pTotalMs), start(Font_ProfileClock()) {}
-	~FontProfileScope_t() { if (start) { *pTotal += Font_ProfileClock() - start; } }
-};
 
 // ---- per-glyph fallback fonts (r_fontFallbacks) ----
 //
@@ -240,7 +219,6 @@ void TTF_FlushUploads(void)
 		return;
 	}
 
-	FontProfileScope_t profile(&g_fontStats.uploadMs);
 	std::vector<TTFUploadRun_t> runs;
 
 	// the shelf packer hands out space left to right, so glyphs queued one
@@ -315,8 +293,6 @@ void TTF_FlushUploads(void)
 			}
 			R_Font_UpdateAtlasImage(first.pImage, run.iX, run.iY, run.iW, run.iH, &merged[0]);
 		}
-		g_fontStats.uploads++;
-		g_fontStats.uploadKB += (unsigned int)(((size_t)run.iW * run.iH * 4) >> 10);
 	}
 
 	g_TTFPendingUploads.clear();
@@ -1138,7 +1114,6 @@ bool CFontInfo::TTF_RenderColorGlyph(FT_Face pFace, FT_UInt uiGlyphIndex, TTFGly
 		{
 			return false;
 		}
-		g_fontStats.colorLayers++;
 
 		layers.push_back(ColorLayer_t());
 		ColorLayer_t& layer = layers.back();
@@ -1219,9 +1194,6 @@ TTFGlyph_t* CFontInfo::TTF_RenderGlyphIndex(FT_Face pFace, FT_UInt uiGlyphIndex,
 {
 	TTFGlyph_t entry;
 	memset(&entry, 0, sizeof(entry));
-
-	FontProfileScope_t profile(&g_fontStats.rasterMs);
-	g_fontStats.rasterized++;
 
 	if (TTF_RenderColorGlyph(pFace, uiGlyphIndex, entry))
 	{

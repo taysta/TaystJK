@@ -13,7 +13,6 @@
 // the cvars are in tr_font.cpp
 extern cvar_t *r_useFreeType;
 extern cvar_t *r_fontFallbacks;
-extern cvar_t *r_fontProfile;
 
 #define TTF_ATLAS_SIZE			512		// smallest atlas page, see CFontInfo::TTF_Init
 #define TTF_ATLAS_MAX_SIZE		2048
@@ -41,18 +40,6 @@ struct TTFAtlasPage_t
 	int			iCursorY;
 	int			iRowHeight;
 };
-
-// r_fontProfile: counters and timings, printed (and reset) by "fontlist"
-struct fontStats_t
-{
-	unsigned int	draws, quads, pageSwitches;
-	unsigned int	rasterized, colorLayers, uploads;
-	unsigned int	uploadKB;
-	double			drawMs, rasterMs, uploadMs;
-};
-extern fontStats_t g_fontStats;
-
-double Font_ProfileClock(void);	// in milliseconds, 0 when r_fontProfile is off
 
 extern bool g_bTTFRegisteringVariant;	// see CFontInfo::TTF_Init
 extern bool g_bFontShadowPass;	// drawing a drop shadow, see tr_font_ttf.cpp

@@ -37,7 +37,6 @@ cvar_t *r_fontCodepage;
 #ifdef USE_FREETYPE
 cvar_t *r_useFreeType;
 cvar_t *r_fontFallbacks;
-cvar_t *r_fontProfile;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2014,18 +2013,6 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 
 	assert (psText);
 
-#ifdef USE_FREETYPE
-	static int iDrawDepth = 0;	// the dropshadow pass recurses: time the outermost call only
-	struct DrawProfile_t
-	{
-		int& iDepth;
-		double start;
-		explicit DrawProfile_t(int& iDepthRef) : iDepth(iDepthRef), start(iDepthRef++ == 0 ? Font_ProfileClock() : 0.0) {}
-		~DrawProfile_t() { iDepth--; if (start) { g_fontStats.drawMs += Font_ProfileClock() - start; } }
-	} drawProfile(iDrawDepth);
-	g_fontStats.draws++;
-#endif
-
 	if(iFontHandle & STYLE_BLINK)
 	{
 		if((ri.Milliseconds() >> 7) & 1)
@@ -2219,17 +2206,6 @@ void RE_Font_DrawStringF(float ox, float oy, const char *psText, const float *rg
 				uiPrevLetter = uiLetter;
 				fPrevHeight = pLetter->height * fThisScale;
 
-#ifdef USE_FREETYPE
-				{
-					static qhandle_t hLastShader = 0;
-					g_fontStats.quads++;
-					if (hShader != hLastShader)
-					{
-						hLastShader = hShader;
-						g_fontStats.pageSwitches++;
-					}
-				}
-#endif
 				RE_StretchPic(curfont->mbRoundCalcs ? fx + Round(pLetter->horizOffset * fThisScale * fAspect) : fx + pLetter->horizOffset * fThisScale * fAspect, // float x
 								bScaledAsian ? fy - fAsianYAdjust : fy,	// float y
 								curfont->mbRoundCalcs ? Round(pLetter->width * fThisScale * fAspect) : pLetter->width * fThisScale * fAspect,	// float w
@@ -2380,11 +2356,7 @@ void R_InitFonts(void)
 	r_fontCodepage = ri.Cvar_Get("r_fontCodepage", "0", CVAR_ARCHIVE_ND, "Windows codepage of text that is not UTF-8 (chat and names from other clients, old string files): 1250, 1251 or 1252; 0 = by se_language");
 #ifdef USE_FREETYPE
 	r_fontFallbacks = ri.Cvar_Get("r_fontFallbacks", "", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts (names of files in fonts/ or of fonts installed on the system, separated by commas) searched, in order, for characters the other fonts lack, the game's bitmap fonts included; ones that are not installed are skipped");
-#endif
-
-#ifdef USE_FREETYPE
 	r_useFreeType = ri.Cvar_Get("r_useFreeType", "2", CVAR_ARCHIVE_ND | CVAR_LATCH, "TTF/OTF fonts: 0 = off, 1 = only for fonts that have no .fontdat, 2 = preferred over a .fontdat of the same name");
-	r_fontProfile = ri.Cvar_Get("r_fontProfile", "0", CVAR_NONE, "Time font drawing, rasterizing and uploads; \"fontlist\" prints and resets the numbers");
 
 	Font_InitFreeType();
 #endif
@@ -2409,22 +2381,6 @@ void R_FontList_f( void ) {
 		}
 	}
 	Com_Printf ("------------------------------------\n");
-#ifdef USE_FREETYPE
-	Com_Printf("Since the last fontlist: %u strings, %u glyph quads, %u shader switches\n",
-		g_fontStats.draws, g_fontStats.quads, g_fontStats.pageSwitches);
-	Com_Printf("  %u glyphs rasterized (%u colour layers), %u atlas uploads (%u KB)\n",
-		g_fontStats.rasterized, g_fontStats.colorLayers, g_fontStats.uploads, g_fontStats.uploadKB);
-	if (r_fontProfile && r_fontProfile->integer)
-	{
-		Com_Printf("  time: drawing %.3f ms, rasterizing %.3f ms, uploading %.3f ms (these overlap)\n",
-			g_fontStats.drawMs, g_fontStats.rasterMs, g_fontStats.uploadMs);
-	}
-	else
-	{
-		Com_Printf("  (set r_fontProfile 1 for timings)\n");
-	}
-	memset(&g_fontStats, 0, sizeof(g_fontStats));
-#endif
 }
 
 void R_ShutdownFonts(void)
