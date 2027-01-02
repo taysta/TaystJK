@@ -769,18 +769,6 @@ backspace, delete and the cursor keys otherwise land inside a sequence and it
 falls apart into components...
 ==================
 */
-static qboolean Field_IsSeqLinker(unsigned int cp) {
-	return (qboolean)(cp == 0x200D							// zero-width joiner
-		|| cp == 0xFE0E || cp == 0xFE0F						// variation selectors 15/16
-		|| (cp >= 0x1F3FB && cp <= 0x1F3FF)					// skin tone modifiers
-		|| cp == 0x20E3										// combining keycap
-		|| (cp >= 0xE0020 && cp <= 0xE007F));				// tag characters
-}
-
-static qboolean Field_IsRegionalIndicator(unsigned int cp) {
-	return (qboolean)(cp >= 0x1F1E6 && cp <= 0x1F1FF);
-}
-
 // start of the emoji cluster (or single codepoint) that ends at iPos...
 static int Field_ClusterStart(const char* psBuffer, int iPos) {
 	int iAdvance;
@@ -798,7 +786,7 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 	for (;;) {
 		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iStart, &iAdvance);
 
-		if (Field_IsSeqLinker(cp)) {
+		if (Q_Unicode_IsEmojiLinker(cp)) {
 			// linker glues to whatever precedes it...
 			if (iStart > 0) {
 				iStart = Field_PrevCharStart(psBuffer, iStart);
@@ -811,11 +799,11 @@ static int Field_ClusterStart(const char* psBuffer, int iPos) {
 			const int iPrev = Field_PrevCharStart(psBuffer, iStart);
 			const unsigned int cpPrev = Q_UTF8_ReadCharFromString(psBuffer + iPrev, &iAdvance);
 
-			if (cpPrev == 0x200D && iPrev > 0) {
+			if (cpPrev == UNICODE_ZERO_WIDTH_JOINER && iPrev > 0) {
 				iStart = Field_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
 				continue;
 			}
-			if (Field_IsRegionalIndicator(cp) && Field_IsRegionalIndicator(cpPrev)) {
+			if (Q_Unicode_IsRegionalIndicator(cp) && Q_Unicode_IsRegionalIndicator(cpPrev)) {
 				iStart = iPrev;	// flag = exactly two regional indicators
 			}
 		}
@@ -844,24 +832,24 @@ int Field_ClusterEnd(const char* psBuffer, int iPos, int iLen) {
 	while (iEnd < iLen) {
 		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iEnd, &iAdvance);
 
-		if (cp == 0x200D) {
+		if (cp == UNICODE_ZERO_WIDTH_JOINER) {
 			// joiner must be followed by another base codepoint...
 			int iAdvance2;
 			if (iEnd + iAdvance >= iLen) {
 				break;
 			}
 			const unsigned int cpNext = Q_UTF8_ReadCharFromString(psBuffer + iEnd + iAdvance, &iAdvance2);
-			if (!cpNext || Field_IsSeqLinker(cpNext)) {
+			if (!cpNext || Q_Unicode_IsEmojiLinker(cpNext)) {
 				break;
 			}
 			iEnd += iAdvance + iAdvance2;
 			continue;
 		}
-		if (Field_IsSeqLinker(cp)) {
+		if (Q_Unicode_IsEmojiLinker(cp)) {
 			iEnd += iAdvance;
 			continue;
 		}
-		if (!bRIPaired && Field_IsRegionalIndicator(cpFirst) && Field_IsRegionalIndicator(cp)) {
+		if (!bRIPaired && Q_Unicode_IsRegionalIndicator(cpFirst) && Q_Unicode_IsRegionalIndicator(cp)) {
 			iEnd += iAdvance;
 			bRIPaired = qtrue;
 			continue;

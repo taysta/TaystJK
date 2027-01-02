@@ -742,3 +742,17 @@ qboolean Q_UTF8_IsMultiByteText( const char *psText )
 	}
 	return bMultiByte;
 }
+
+qboolean Q_Unicode_IsEmojiLinker( unsigned int uiCodepoint )
+{
+	return (qboolean)(uiCodepoint == UNICODE_ZERO_WIDTH_JOINER
+		|| uiCodepoint == 0xFE0E || uiCodepoint == 0xFE0F			// variation selectors 15 and 16
+		|| (uiCodepoint >= 0x1F3FB && uiCodepoint <= 0x1F3FF)		// skin tones
+		|| uiCodepoint == 0x20E3									// combining keycap
+		|| (uiCodepoint >= 0xE0020 && uiCodepoint <= 0xE007F));		// tags, for the flags of regions
+}
+
+qboolean Q_Unicode_IsRegionalIndicator( unsigned int uiCodepoint )
+{
+	return (qboolean)(uiCodepoint >= 0x1F1E6 && uiCodepoint <= 0x1F1FF);
+}

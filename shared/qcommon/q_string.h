@@ -52,6 +52,11 @@ qboolean Q_UTF8_CharUnfinished( const char *psText, int iPos );	// the bytes bef
 qboolean Q_UTF8_IsCodepageText( const char *psText, int iCodepage );	// several characters of a codepage rather than one of UTF-8
 qboolean Q_UTF8_IsMultiByteText( const char *psText );	// has non-ASCII characters, all of them well-formed UTF-8
 
+// parts of an emoji that takes several characters
+#define UNICODE_ZERO_WIDTH_JOINER	0x200D
+qboolean Q_Unicode_IsEmojiLinker( unsigned int uiCodepoint );	// belongs to the character before it
+qboolean Q_Unicode_IsRegionalIndicator( unsigned int uiCodepoint );	// half a flag
+
 #if defined (_MSC_VER)
 	// vsnprintf is ISO/IEC 9899:1999
 	// abstracting this to make it portable

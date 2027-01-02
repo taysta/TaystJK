@@ -733,21 +733,6 @@ static bool GSUB_ApplyLigatures(GSUBData_t* pData, std::vector<FT_UInt>& glyphs)
 	return bAny;
 }
 
-// codepoints that glue an emoji sequence together...
-static inline bool Font_IsSeqLinker(unsigned int cp)
-{
-	return cp == 0x200D							// zero-width joiner
-		|| cp == 0xFE0E || cp == 0xFE0F			// variation selectors 15/16
-		|| (cp >= 0x1F3FB && cp <= 0x1F3FF)		// skin tone modifiers
-		|| cp == 0x20E3							// combining keycap
-		|| (cp >= 0xE0020 && cp <= 0xE007F);	// tag characters (subdivision flags)
-}
-
-static inline bool Font_IsRegionalIndicator(unsigned int cp)
-{
-	return cp >= 0x1F1E6 && cp <= 0x1F1FF;
-}
-
 // Reads the emoji sequence that starts with uiFirst and goes on at psText into
 // seq. Returns where the text goes on after it, NULL if there is no sequence.
 // Everything that continues one is UTF-8, whatever encoding the rest is in.
@@ -756,9 +741,9 @@ static const char* Font_ReadSequence(unsigned int uiFirst, const char* psText, s
 {
 	int iAdvance;
 	unsigned int cp = Q_UTF8_ReadCharFromString(psText, &iAdvance);
-	const bool bFlag = Font_IsRegionalIndicator(uiFirst) && Font_IsRegionalIndicator(cp);
+	const bool bFlag = Q_Unicode_IsRegionalIndicator(uiFirst) && Q_Unicode_IsRegionalIndicator(cp);
 
-	if (!bFlag && !Font_IsSeqLinker(cp))
+	if (!bFlag && !Q_Unicode_IsEmojiLinker(cp))
 	{
 		return NULL;
 	}
@@ -770,14 +755,14 @@ static const char* Font_ReadSequence(unsigned int uiFirst, const char* psText, s
 		return psText + iAdvance;	// a flag is two of these
 	}
 
-	while (seq.size() < 24 && Font_IsSeqLinker(cp))
+	while (seq.size() < 24 && Q_Unicode_IsEmojiLinker(cp))
 	{
-		if (cp == 0x200D)
+		if (cp == UNICODE_ZERO_WIDTH_JOINER)
 		{
 			// joiner must be followed by another emoji...
 			int iAdvance2;
 			const unsigned int cpNext = Q_UTF8_ReadCharFromString(psText + iAdvance, &iAdvance2);
-			if (!cpNext || Font_IsSeqLinker(cpNext))
+			if (!cpNext || Q_Unicode_IsEmojiLinker(cpNext))
 			{
 				break;
 			}
