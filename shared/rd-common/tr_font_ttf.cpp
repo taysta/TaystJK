@@ -543,6 +543,10 @@ static void GSUB_ParseLigSubtable(const byte* pTable, FT_ULong iLen, FT_ULong iO
 	}
 	const FT_ULong	covOff = iOffset + GSUB_U16(pSub + 2);
 	const FT_UInt	ligSetCount = GSUB_U16(pSub + 4);
+	if (iOffset + 6 + (FT_ULong)ligSetCount * 2 > iLen)
+	{
+		return;
+	}
 
 	// coverage table: which glyph starts which LigatureSet (it may list more than there are)...
 	std::vector<FT_UInt> coverage;
@@ -582,11 +586,6 @@ static void GSUB_ParseLigSubtable(const byte* pTable, FT_ULong iLen, FT_ULong iO
 		}
 	}
 	else
-	{
-		return;
-	}
-
-	if (iOffset + 6 + (FT_ULong)ligSetCount * 2 > iLen)
 	{
 		return;
 	}
