@@ -34,6 +34,7 @@ function(openjk_target_use_freetype target)
 		set(FT_DISABLE_PNG      ON CACHE BOOL "" FORCE)
 		set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
 		set(FT_DISABLE_BROTLI   ON CACHE BOOL "" FORCE)
+		set(FT_DISABLE_HVF      ON CACHE BOOL "" FORCE)	# its library is missing on older macOS
 		set(SKIP_INSTALL_ALL    ON)
 		# FreeType includes CPack itself; keep it from overwriting our own
 		# package configuration.
@@ -51,7 +52,7 @@ function(openjk_target_use_freetype target)
 		set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 		FetchContent_Declare(freetype
 			GIT_REPOSITORY "https://github.com/freetype/freetype.git"
-			GIT_TAG "42608f77f20749dd6ddc9e0536788eaad70ea4b5") # VER-2-13-3
+			GIT_TAG "37515cf56ba3349656049edbed89ffc6f6466f2d") # VER-2-15-0
 		FetchContent_MakeAvailable(freetype)
 	endif()
 
