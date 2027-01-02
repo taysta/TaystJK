@@ -556,20 +556,6 @@ int Q_UTF8_Encode(unsigned int uiCodepoint, char* psOutput)
 	return 4;
 }
 
-int Q_UTF8_Strlen(const char* psText)
-{
-	int iChars = 0;
-	int iAdvance;
-
-	while (*psText)
-	{
-		Q_UTF8_ReadCharFromString(psText, &iAdvance);
-		psText += iAdvance;
-		iChars++;
-	}
-	return iChars;
-}
-
 // Start of the character that ends at iPos: 1 byte back, or the whole sequence
 // when those bytes are one. Codepage letters can look like continuation bytes,
 // so stepping back over those alone would swallow the letter before as well.

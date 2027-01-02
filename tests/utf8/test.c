@@ -16,7 +16,6 @@ int main(void) {
  }
  n=Q_UTF8_Encode(0xD800,text);text[n]=0;check(text,0xFFFD,3);
  n=Q_UTF8_Encode(0x110000,text);text[n]=0;check(text,0xFFFD,3);
- assert(Q_UTF8_Strlen("A\xD0\xAF\xF0\x9F\x98\x80")==3);
  // stepping back: whole sequences, but one byte at a time through codepage text
  assert(Q_UTF8_PrevCharStart("A\xD0\xAF",3)==1); assert(Q_UTF8_PrevCharStart("A\xF0\x9F\x98\x80",5)==1);
  assert(Q_UTF8_PrevCharStart("pi\xB3",3)==2); assert(Q_UTF8_PrevCharStart("\xB3\xB9",2)==1);

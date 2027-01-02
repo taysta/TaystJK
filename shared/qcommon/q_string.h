@@ -44,7 +44,6 @@ void Q_strstrip( char *string, const char *strip, const char *repl );
 // UTF-8 text (anything that is not valid UTF-8 reads as single bytes)
 unsigned int Q_UTF8_ReadCharFromString( const char *psText, int *piAdvanceCount );
 int Q_UTF8_Encode( unsigned int uiCodepoint, char *psOutput );	// psOutput: at least 4 bytes, returns bytes written
-int Q_UTF8_Strlen( const char *psText );	// length in characters, not bytes
 qboolean Q_UTF8_IsContinuationByte( byte b );
 int Q_UTF8_LengthFromLeadByte( byte b );	// bytes a character starting with b takes, 1 if none does
 int Q_UTF8_PrevCharStart( const char *psText, int iPos );	// start of the character that ends at iPos
