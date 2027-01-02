@@ -1012,10 +1012,7 @@ void Field_CharEvent( field_t *edit, int ch ) {
 	int				replaced = 0;
 
 	if ( kg.key_overstrikeMode && edit->buffer[edit->cursor] && !continues ) {
-		replaced = 1;
-		if ( utf8 ) {
-			replaced = Field_CharLength( edit->buffer + edit->cursor );
-		}
+		replaced = Field_ClusterEnd( edit->buffer, edit->cursor, len ) - edit->cursor;
 	}
 	// - 2 to leave room for the leading slash and trailing \0
 	if ( len - replaced + length > MAX_EDIT_LINE - 2 ) {
