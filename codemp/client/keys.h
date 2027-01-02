@@ -65,6 +65,7 @@ void	Field_CharEvent		( field_t *edit, int ch );
 qboolean	Field_Draw		( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape );	// returns whether the text goes on to the right of what fits
 void	Field_BigDraw		( field_t *edit, int x, int y, qboolean showCursor, qboolean noColorEscape );
 int		Field_DrawPrompt	( const char *text, int x, int y );	// text in front of a big field, returns where it ends
+int		Field_ClusterEnd	( const char *psBuffer, int iPos, int iLen );	// end of the character or emoji that starts at iPos
 
 void		Key_SetBinding			( int keynum, const char *binding );
 char *		Key_GetBinding			( int keynum );

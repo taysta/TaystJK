@@ -554,6 +554,7 @@ void Con_Bottom( void );
 void Con_Close( void );
 
 // text in fonts on the console's grid
+#define MAX_CHAR_LENGTH	64	// bytes of the longest emoji sequence that is drawn as one character, and its \0
 int Con_FontMode(void);
 float Con_FontScale(int iFontIndex, float fCellWidth);
 float Con_FontStrWidth(const char *psText, int iFontIndex, float fScale, float fAspect);
@@ -562,7 +563,6 @@ qboolean Con_GridHasChar(byte ch);
 qboolean Con_FontIsMono(int iFontIndex);
 int Con_CharLength(const char *psText, int iLen, int iFontIndex);
 int Con_FitGlyph(const char *psChar, int iFontIndex, float fScale, float fCellWidth, float fLetterAspect, float fNaturalAspect, float *pfAspect, float *pfOffset);
-int Field_ClusterEnd(const char *psBuffer, int iPos, int iLen);
 
 
 //

@@ -784,7 +784,7 @@ qboolean Con_GridHasChar(byte ch)
 // characters by what comes before them as well.
 int Con_CharLength(const char *psText, int iLen, int iFontIndex)
 {
-	char	sSeq[64];
+	char	sSeq[MAX_CHAR_LENGTH];
 	int		iAdvance, iUTF8Advance;
 
 	re->AnyLanguage_ReadCharFromString(psText, &iAdvance, NULL);
@@ -930,7 +930,7 @@ static void Con_DrawFontRowGridded(const conChar_t* rowText, int iNumCells, int 
 {
 	static conChar_t	cells[CON_TEXTSIZE];	// a row can be as long as the screen is wide
 	static char	sRow[CON_TEXTSIZE + 1];
-	char	sSeq[64];
+	char	sSeq[MAX_CHAR_LENGTH];
 	int		x = 0;			// byte cell being read from the buffer
 	int		iColumn = 0;	// visual column being drawn: single bytes always
 							// advance exactly 1 (mod tables stay aligned), wider

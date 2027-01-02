@@ -430,7 +430,7 @@ static void Field_DrawGridded( const fieldFont_t *ff, const char *str, int curso
 	int			column = 0;
 	int			cursorColumn = -1;
 	const char	*end = str + strlen( str );
-	char		seq[64];
+	char		seq[MAX_CHAR_LENGTH];
 
 	for (;;) {
 		int advance;
@@ -504,9 +504,110 @@ static int Field_PrevCharStart(const char *psText, int iPos) {
 	return (iPos - iStart > 1 && Field_CharLength(psText + iStart) == 1) ? iPos - 1 : iStart;
 }
 
+/*
+==================
+Emoji grapheme clusters
+
+The renderer collapses ZWJ / variation-selector / flag / keycap sequences into
+a single glyph, so editing has to treat those byte runs as one character too:
+backspace, delete and the cursor keys otherwise land inside a sequence and it
+falls apart into components...
+==================
+*/
+// start of the emoji cluster (or single codepoint) that ends at iPos...
+static int Field_ClusterStart(const char* psBuffer, int iPos) {
+	int iAdvance;
+
+	if (iPos <= 0) {
+		return 0;
+	}
+
+	if (!CL_ReadsUTF8()) {
+		return iPos - 1;
+	}
+
+	int iStart = Field_PrevCharStart(psBuffer, iPos);
+
+	for (;;) {
+		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iStart, &iAdvance);
+
+		if (Q_Unicode_IsEmojiLinker(cp)) {
+			// linker glues to whatever precedes it...
+			if (iStart > 0) {
+				iStart = Field_PrevCharStart(psBuffer, iStart);
+				continue;
+			}
+			break;
+		}
+
+		if (iStart > 0) {
+			const int iPrev = Field_PrevCharStart(psBuffer, iStart);
+			const unsigned int cpPrev = Q_UTF8_ReadCharFromString(psBuffer + iPrev, &iAdvance);
+
+			if (cpPrev == UNICODE_ZERO_WIDTH_JOINER && iPrev > 0) {
+				iStart = Field_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
+				continue;
+			}
+			if (Q_Unicode_IsRegionalIndicator(cp) && Q_Unicode_IsRegionalIndicator(cpPrev)) {
+				iStart = iPrev;	// flag = exactly two regional indicators
+			}
+		}
+		break;
+	}
+
+	return iStart;
+}
+
+// end position of the emoji cluster (or single codepoint) starting at iPos...
+int Field_ClusterEnd(const char* psBuffer, int iPos, int iLen) {
+	int iAdvance;
+
+	if (iPos >= iLen) {
+		return iLen;
+	}
+
+	if (!CL_ReadsUTF8()) {
+		return iPos + 1;
+	}
+
+	const unsigned int cpFirst = Q_UTF8_ReadCharFromString(psBuffer + iPos, &iAdvance);
+	int iEnd = iPos + Field_CharLength(psBuffer + iPos);
+	qboolean bRIPaired = qfalse;
+
+	while (iEnd < iLen) {
+		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iEnd, &iAdvance);
+
+		if (cp == UNICODE_ZERO_WIDTH_JOINER) {
+			// joiner must be followed by another base codepoint...
+			int iAdvance2;
+			if (iEnd + iAdvance >= iLen) {
+				break;
+			}
+			const unsigned int cpNext = Q_UTF8_ReadCharFromString(psBuffer + iEnd + iAdvance, &iAdvance2);
+			if (!cpNext || Q_Unicode_IsEmojiLinker(cpNext)) {
+				break;
+			}
+			iEnd += iAdvance + iAdvance2;
+			continue;
+		}
+		if (Q_Unicode_IsEmojiLinker(cp)) {
+			iEnd += iAdvance;
+			continue;
+		}
+		if (!bRIPaired && Q_Unicode_IsRegionalIndicator(cpFirst) && Q_Unicode_IsRegionalIndicator(cp)) {
+			iEnd += iAdvance;
+			bRIPaired = qtrue;
+			continue;
+		}
+		break;
+	}
+
+	return iEnd;
+}
+
 // width in grid cells of the character at p, *advance gets its length in bytes
 static float Field_CharCells( const fieldFont_t *ff, const char *p, int *advance ) {
-	char	seq[64];
+	char	seq[MAX_CHAR_LENGTH];
 
 	*advance = 1;
 	if ( ff->font ) {
@@ -533,7 +634,6 @@ static float Field_CharCells( const fieldFont_t *ff, const char *p, int *advance
 // Scrolls the field so that the cursor is visible and no room is wasted.
 // Returns the first byte to draw, *drawLen gets the number of bytes that fit.
 // Goes by the width of the characters, as they can take several bytes each.
-static int Field_ClusterStart( const char *psBuffer, int iPos );
 static int Field_Scroll( field_t *edit, const fieldFont_t *ff, int *drawLen ) {
 	const float	room = ff->room + 0.1f;	// for rounding errors in the sum of the widths
 	const char	*buffer = edit->buffer;
@@ -757,107 +857,6 @@ void Field_Paste( field_t *edit ) {
 	}
 
 	Z_Free( cbd );
-}
-
-/*
-==================
-Emoji grapheme clusters
-
-The renderer collapses ZWJ / variation-selector / flag / keycap sequences into
-a single glyph, so editing has to treat those byte runs as one character too:
-backspace, delete and the cursor keys otherwise land inside a sequence and it
-falls apart into components...
-==================
-*/
-// start of the emoji cluster (or single codepoint) that ends at iPos...
-static int Field_ClusterStart(const char* psBuffer, int iPos) {
-	int iAdvance;
-
-	if (iPos <= 0) {
-		return 0;
-	}
-
-	if (!CL_ReadsUTF8()) {
-		return iPos - 1;
-	}
-
-	int iStart = Field_PrevCharStart(psBuffer, iPos);
-
-	for (;;) {
-		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iStart, &iAdvance);
-
-		if (Q_Unicode_IsEmojiLinker(cp)) {
-			// linker glues to whatever precedes it...
-			if (iStart > 0) {
-				iStart = Field_PrevCharStart(psBuffer, iStart);
-				continue;
-			}
-			break;
-		}
-
-		if (iStart > 0) {
-			const int iPrev = Field_PrevCharStart(psBuffer, iStart);
-			const unsigned int cpPrev = Q_UTF8_ReadCharFromString(psBuffer + iPrev, &iAdvance);
-
-			if (cpPrev == UNICODE_ZERO_WIDTH_JOINER && iPrev > 0) {
-				iStart = Field_PrevCharStart(psBuffer, iPrev);	// consume "<base> ZWJ" and keep walking
-				continue;
-			}
-			if (Q_Unicode_IsRegionalIndicator(cp) && Q_Unicode_IsRegionalIndicator(cpPrev)) {
-				iStart = iPrev;	// flag = exactly two regional indicators
-			}
-		}
-		break;
-	}
-
-	return iStart;
-}
-
-// end position of the emoji cluster (or single codepoint) starting at iPos...
-int Field_ClusterEnd(const char* psBuffer, int iPos, int iLen) {
-	int iAdvance;
-
-	if (iPos >= iLen) {
-		return iLen;
-	}
-
-	if (!CL_ReadsUTF8()) {
-		return iPos + 1;
-	}
-
-	const unsigned int cpFirst = Q_UTF8_ReadCharFromString(psBuffer + iPos, &iAdvance);
-	int iEnd = iPos + Field_CharLength(psBuffer + iPos);
-	qboolean bRIPaired = qfalse;
-
-	while (iEnd < iLen) {
-		const unsigned int cp = Q_UTF8_ReadCharFromString(psBuffer + iEnd, &iAdvance);
-
-		if (cp == UNICODE_ZERO_WIDTH_JOINER) {
-			// joiner must be followed by another base codepoint...
-			int iAdvance2;
-			if (iEnd + iAdvance >= iLen) {
-				break;
-			}
-			const unsigned int cpNext = Q_UTF8_ReadCharFromString(psBuffer + iEnd + iAdvance, &iAdvance2);
-			if (!cpNext || Q_Unicode_IsEmojiLinker(cpNext)) {
-				break;
-			}
-			iEnd += iAdvance + iAdvance2;
-			continue;
-		}
-		if (Q_Unicode_IsEmojiLinker(cp)) {
-			iEnd += iAdvance;
-			continue;
-		}
-		if (!bRIPaired && Q_Unicode_IsRegionalIndicator(cpFirst) && Q_Unicode_IsRegionalIndicator(cp)) {
-			iEnd += iAdvance;
-			bRIPaired = qtrue;
-			continue;
-		}
-		break;
-	}
-
-	return iEnd;
 }
 
 // ctrl for shortcuts with letters. AltGr is ctrl+alt on Windows, and types
