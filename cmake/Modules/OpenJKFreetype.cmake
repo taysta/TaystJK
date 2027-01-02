@@ -11,7 +11,7 @@ function(openjk_target_use_freetype target)
 	endif()
 
 	if(NOT UseInternalFreeType AND NOT TARGET freetype)
-		find_package(Freetype 2.10)	# (colour glyph layers)
+		find_package(Freetype 2.10)	# colour glyph layers
 		if(FREETYPE_FOUND)
 			target_include_directories(${target} PRIVATE ${FREETYPE_INCLUDE_DIRS})
 			target_link_libraries(${target} ${FREETYPE_LIBRARIES})

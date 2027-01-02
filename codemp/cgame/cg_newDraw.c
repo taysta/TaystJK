@@ -285,7 +285,6 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 		const char *psText = text;
 		char *psOut = &sTemp[0];
 		char *psOutLastGood = psOut;
-		unsigned int uiLetter;
 
 		while (*psText && (x + trap->R_Font_StrLenPixels(sTemp, iFontIndex, scale)<=*maxX)
 			&& psOut < &sTemp[sizeof(sTemp)-1]	// sanity
@@ -294,7 +293,7 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 			int iAdvanceCount;
 			psOutLastGood = psOut;
 
-			uiLetter = trap->R_AnyLanguage_ReadCharFromString(psText, &iAdvanceCount, &bIsTrailingPunctuation);
+			trap->R_AnyLanguage_ReadCharFromString(psText, &iAdvanceCount, &bIsTrailingPunctuation);
 
 			while (iAdvanceCount-- > 0 && psOut < &sTemp[sizeof(sTemp)-1])
 			{

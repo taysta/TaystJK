@@ -571,8 +571,8 @@ int Q_UTF8_Strlen(const char* psText)
 }
 
 // Start of the character that ends at iPos: 1 byte back, or the whole sequence
-// when those bytes are one. (codepage letters can look like continuation bytes,
-// so stepping back over those alone would swallow the letter before as well)
+// when those bytes are one. Codepage letters can look like continuation bytes,
+// so stepping back over those alone would swallow the letter before as well.
 int Q_UTF8_PrevCharStart(const char* psText, int iPos)
 {
 	int iLen, iAdvance;
@@ -605,7 +605,7 @@ int Q_UTF8_CharStart(const char* psText, int iPos)
 }
 
 // true if the bytes before iPos are the start of a multi-byte character that
-// still lacks some of its continuation bytes (text arrives one byte at a time)
+// still lacks some of its continuation bytes: text arrives one byte at a time
 qboolean Q_UTF8_CharUnfinished(const char* psText, int iPos)
 {
 	int iHave = 1, iNeed;
@@ -713,7 +713,7 @@ static qboolean Q_UTF8_Is1251Letters( byte b0, byte b1, byte b2 )
 
 // Text in a single-byte codepage can pass for UTF-8: O-acute and L-stroke of
 // Windows-1250, as in the Polish for "half", are D3 A3, U+04E3. True if psText
-// starts with characters of iCodepage (1250, 1251 or 1252, or 0 for any of them)
+// starts with characters of iCodepage, 1250, 1251 or 1252, or 0 for any of them,
 // that often go together, and the UTF-8 character is one that is hardly ever
 // written. This only goes by the bytes of that one character, as text is also
 // drawn and measured in pieces.
@@ -744,7 +744,7 @@ qboolean Q_UTF8_IsMultiByteText( const char *psText )
 	{
 		int iAdvance;
 		Q_UTF8_ReadCharFromString( psText, &iAdvance );
-		if ((byte)*psText >= 0x80)
+		if (!Q_isascii(*psText))
 		{
 			if (iAdvance == 1)
 			{

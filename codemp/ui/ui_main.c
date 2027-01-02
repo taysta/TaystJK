@@ -785,7 +785,6 @@ static void Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4_t 
 		const char *psText = text;
 		char *psOut = &sTemp[0];
 		char *psOutLastGood = psOut;
-		unsigned int uiLetter;
 
 		while (*psText && (x + trap->R_Font_StrLenPixels(sTemp, iFontIndex, scale)<=*maxX)
 			   && psOut < &sTemp[sizeof(sTemp)-1]	// sanity
@@ -794,7 +793,7 @@ static void Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4_t 
 			int iAdvanceCount;
 			psOutLastGood = psOut;
 
-			uiLetter = trap->R_AnyLanguage_ReadCharFromString(psText, &iAdvanceCount, NULL);
+			trap->R_AnyLanguage_ReadCharFromString(psText, &iAdvanceCount, NULL);
 
 			while (iAdvanceCount-- > 0 && psOut < &sTemp[sizeof(sTemp)-1])
 			{

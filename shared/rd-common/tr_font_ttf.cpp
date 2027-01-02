@@ -245,7 +245,7 @@ void TTF_FlushUploads(void)
 
 	// the shelf packer hands out space left to right, so glyphs queued one
 	// after another on the same shelf are neighbours with nothing but padding
-	// (and the unused space below shorter glyphs) between them...
+	// and the unused space below shorter glyphs between them...
 	for (size_t i = 0; i < iNumUploads; )
 	{
 		const TTFPendingUpload_t& first = g_TTFPendingUploads[i];
