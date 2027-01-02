@@ -1,3 +1,25 @@
+/*
+===========================================================================
+Copyright (C) 2000 - 2013, Raven Software, Inc.
+Copyright (C) 2001 - 2013, Activision, Inc.
+Copyright (C) 2013 - 2015, OpenJK contributors
+
+This file is part of the OpenJK source code.
+
+OpenJK is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License version 2 as
+published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, see <http://www.gnu.org/licenses/>.
+===========================================================================
+*/
+
 #pragma once
 
 // The font class of the renderers' tr_font.cpp, and the languages it knows.
@@ -53,7 +75,7 @@ private:
 
 #ifdef USE_FREETYPE
 	FT_Face			m_ftFace;
-	byte* m_pFaceData;		// FreeType requires the font file data to stay alive
+	byte			*m_pFaceData;			// FreeType requires the font file data to stay alive
 	TTFAtlasPage_t	m_TTFPages[TTF_ATLAS_MAX_PAGES];
 	int				m_iTTFNumPages;
 	TTFAtlasPage_t	m_TTFColorPages[TTF_ATLAS_MAX_PAGES];	// identity-colour pages for emoji/colour glyphs
@@ -112,21 +134,7 @@ public:
 
 	CFontInfo(const char *fontName);
 //	CFontInfo(int fill) { memset(this, fill, sizeof(*this)); }	// wtf?
-	~CFontInfo(void)
-	{
-#ifdef USE_FREETYPE
-		if (m_ftFace)
-		{
-			FT_Done_Face(m_ftFace);
-			m_ftFace = NULL;
-		}
-		if (m_pFaceData)
-		{
-			ri.FS_FreeFile(m_pFaceData);
-			m_pFaceData = NULL;
-		}
-#endif
-	}
+	~CFontInfo(void);
 
 	const int GetPointSize(void) const { return(mPointSize); }
 	const int GetHeight(void) const { return(mHeight); }

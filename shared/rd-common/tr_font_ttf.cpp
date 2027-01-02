@@ -49,7 +49,7 @@ static int			g_iTTFFonts = 0;
 #define FONT_MAX_FALLBACKS	8
 
 static FT_Face	g_FallbackFaces[FONT_MAX_FALLBACKS];
-static byte* g_FallbackData[FONT_MAX_FALLBACKS];
+static byte		*g_FallbackData[FONT_MAX_FALLBACKS];
 static int		g_iNumFallbacks = 0;
 static bool		g_bFallbacksLoaded = false;
 
@@ -137,7 +137,7 @@ static FT_Face Font_OpenFace(const char* psName, bool bSystem, byte** ppData)
 static void Font_LoadFallbacks(void)
 {
 	char	sList[MAX_STRING_CHARS];
-	char* psName;
+	char	*psName;
 
 	if (!g_FTLibrary)
 	{
@@ -388,7 +388,7 @@ bool CFontInfo::TTF_Init(const char* psName)
 void CFontInfo::TTF_SetAtlasSize(int iPixelSize)
 {
 	m_iTTFAtlasSize = TTF_ATLAS_SIZE;
-	while (m_iTTFAtlasSize < TTF_ATLAS_MAX_SIZE && iPixelSize * 18 > m_iTTFAtlasSize)
+	while (m_iTTFAtlasSize < TTF_ATLAS_MAX_SIZE && iPixelSize * TTF_ATLAS_LETTERS > m_iTTFAtlasSize)
 	{
 		m_iTTFAtlasSize <<= 1;
 	}
@@ -1194,7 +1194,7 @@ TTFGlyph_t* CFontInfo::TTF_RenderGlyphIndex(FT_Face pFace, FT_UInt uiGlyphIndex,
 	}
 
 	FT_GlyphSlot	pSlot = pFace->glyph;
-	FT_Bitmap* pBitmap = &pSlot->bitmap;
+	FT_Bitmap		*pBitmap = &pSlot->bitmap;
 
 	const int iW = (int)pBitmap->width;
 	const int iH = (int)pBitmap->rows;
@@ -1347,6 +1347,20 @@ const glyphInfo_t* CFontInfo::TTF_GetLetter(const unsigned int uiLetter, int* pi
 	return &pEntry->glyph;
 }
 #endif // USE_FREETYPE
+
+CFontInfo::~CFontInfo(void)
+{
+#ifdef USE_FREETYPE
+	if (m_ftFace)
+	{
+		FT_Done_Face(m_ftFace);
+	}
+	if (m_pFaceData)
+	{
+		ri.FS_FreeFile(m_pFaceData);
+	}
+#endif
+}
 
 #define TTF_DEFAULT_POINTSIZE	16
 

@@ -1696,7 +1696,7 @@ const glyphInfo_t *CFontInfo::GetLetter(const unsigned int uiLetter, int *piShad
 		}
 	}
 
-	const glyphInfo_t* pGlyph = &mGlyphs[uiSlot & 0xff];
+	const glyphInfo_t *pGlyph = &mGlyphs[ uiSlot & 0xff ];
 	//
 	// SBCS language substitution?...
 	//
